@@ -25,7 +25,7 @@ interface MarqueeCycle {
   dir: "ltr" | "rtl";
 }
 
-const FADE_OPACITY_PROPERTY = "--msh-marquee-fade-opacity";
+const FADE_OPACITY_PROPERTY = "--marquee-fade-opacity";
 let fadeOpacityRegistered = false;
 
 function registerFadeOpacity(): boolean {
@@ -76,7 +76,6 @@ export function useMarqueeAnimation({
   const reducedMotionRef = useRef(false);
   const widthsRef = useRef(new WeakMap<Element, number>());
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: className changes the text metrics, so measurements must be redone
   useLayoutEffect(() => {
     if (!enabled) return;
     const viewport = viewportRef.current;
@@ -256,7 +255,6 @@ export function useMarqueeAnimation({
     const intersectionObserver =
       typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(([entry]) => {
-            if (!entry) return;
             inViewRef.current = entry.isIntersecting;
             reconcile();
           })

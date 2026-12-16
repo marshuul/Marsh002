@@ -1,0 +1,1417 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Universal button click effect.
+ *
+ * Driven by ButtonClickEffect.tsx, which toggles the class below on
+ * pointerdown. It's a fixed keyframe animation (not a CSS :active
+ * transition), so every click plays the exact same bounce regardless of
+ * how long the button is held or how "hard" it was clicked.
+ */
+@keyframes msh-btn-click {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(calc(1 - 0.08 * var(--msh-btn-click-x, 1)), 0.92);
+  }
+  60% {
+    transform: scale(calc(1 + 0.04 * var(--msh-btn-click-x, 1)), 1.04);
+  }
+  80% {
+    transform: scale(calc(1 - 0.015 * var(--msh-btn-click-x, 1)), 0.985);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.msh-btn-clicked {
+  animation: msh-btn-click 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation-fill-mode: backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msh-btn-clicked {
+    animation: none;
+  }
+}
+
+/*
+ * Icon-level click bounces (e.g. Timers.tsx). Applied via a `key` change
+ * on the icon so React remounts it on every click, restarting the
+ * animation reliably even on rapid repeat clicks.
+ */
+@keyframes msh-icon-scale-pop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.55);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  80% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.icon-bounce-scale {
+  /* Same dip-then-overshoot shape as before, just stretched out and with a
+     gentler overshoot on the easing curve itself (1.56 -> 1.18)  -  less of
+     a jolt on the way in, still clearly springy on the way out. */
+  animation: msh-icon-scale-pop 520ms cubic-bezier(0.33, 1.18, 0.6, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-bounce-scale {
+    animation: none;
+  }
+}
+
+/*
+ * Model dropdown trigger (AgentLayout.tsx): opted out of the global
+ * msh-btn-clicked effect (.no-click-effect) and given its own bounce
+ * instead, restarted via a React `key` remount on pointerdown rather than
+ * the global class toggle  -  same fixed-duration idea (plays the same way
+ * regardless of press length), just owned by the component.
+ */
+@keyframes model-btn-click-bounce {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  80% {
+    transform: scale(0.985);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.model-btn-click-bounce {
+  animation: model-btn-click-bounce 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .model-btn-click-bounce {
+    animation: none;
+  }
+}
+
+/*
+ * Library search result rows (Cleo's library-search chat card): opted out
+ * of the global msh-btn-clicked bounce (.no-click-effect) in favor of a
+ * gentler press of their own  -  same spring shape and timing style, much
+ * smaller dip, since these are dense list rows rather than standalone
+ * action buttons.
+ */
+
+@keyframes msh-blob-click {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  30% {
+    transform: var(--blob-k30, scale(0.88) rotate(-12deg));
+  }
+  60% {
+    transform: var(--blob-k60, scale(1.05) rotate(3deg));
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.agent-blob-click-anim {
+  animation: msh-blob-click 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-blob-click-anim {
+    animation: none;
+  }
+}
+
+/* Shared sizing for every footer rendered by MshModal. */
+.modal-footer-buttons button {
+  height: 32px !important;
+  padding-inline: 10px !important;
+  border-radius: 12px !important;
+  font-size: 16px !important;
+}
+
+.modal-footer-buttons button :where(span, p) {
+  font-size: 16px !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .app-tooltip,
+  [role="tooltip"] {
+    display: none !important;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  size-adjust: 101%;
+  src: url("/fonts/tajawal-arabic-400.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  size-adjust: 101%;
+  src: url("/fonts/tajawal-latin-400.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  size-adjust: 101%;
+  src: url("/fonts/tajawal-arabic-500.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  size-adjust: 101%;
+  src: url("/fonts/tajawal-latin-500.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  size-adjust: 101%;
+  src: url("/fonts/tajawal-arabic-700.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  size-adjust: 101%;
+  src: url("/fonts/tajawal-latin-700.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .agent-msg-actions {
+    opacity: 1 !important;
+  }
+  .agent-msg-actions-child {
+    opacity: 1 !important;
+  }
+}
+
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  text-decoration: none;
+  scrollbar-color: var(--gray) transparent;
+  scrollbar-width: thin;
+  font-family: var(--default-font);
+}
+div,
+section,
+nav,
+aside,
+table,
+textarea {
+  scrollbar-width: thin;
+}
+::selection {
+  background: var(--out);
+  color: var(--in);
+}
+button,
+input,
+textarea,
+Link {
+  outline: 3px solid transparent;
+  transition: outline 0.3s ease;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+Link:focus-visible {
+  outline: 3px solid var(--transparency);
+}
+
+/* The sidebar intentionally opts out of the app-wide signature focus outline.
+   Electron can restore focus to its last sidebar control as the window becomes
+   active, so force those controls to remain outline-free. */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* fonts - primary */
+@font-face {
+  font-family: "RedditSans";
+  src: url("/fonts/reddit/RedditSans-VariableFont_wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 100%;
+  ascent-override: 93%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+/* root */
+:root {
+  /* FFF/000 colors */
+  --white: #ffffff;
+  --black: #000000;
+  /* typography colors */
+  --text: #424242;
+  --gray: #737373;
+  /* main color */
+  --solid: #f3f2f2;
+  --shiny: #eaeaea;
+  --border: #d4d4d4;
+  /* secondary hover/focus colors */
+  --hover: #00000008;
+  --focus: #00000012;
+  /* secondary hover/focus colors */
+  --secondary-hover: #00000014;
+  --secondary-focus: #00000025;
+  /* primary colors */
+  --primary: #000000;
+  --primary-shade: #454545;
+  --color: #827642;
+  --color-shade: #655b32;
+  /* Lock Gate rays inherit the palette accent unless a palette overrides it. */
+  --transparency: #8276424d;
+  --shade: #e0e0e0;
+  --shot: #aaaaaa;
+  /* error */
+  --bad: #ff695e;
+  --error-background: #ac2a2132;
+  --error-shade: #a9231948;
+  --error-border: #c02b215b;
+  --error-text: #8d4540;
+  /* success */
+  --success: #69bd5c;
+  --success-background: #69bd5c3f;
+  --success-shade: #69bd5c5f;
+  --success-border: #69bd5c44;
+  --success-text: #4d7f46;
+  /* weak */
+  --weak: #ff1100;
+  --weak-text: #b66d67;
+  /* good */
+  --good: #37e914;
+  --good-text: #68995f;
+  /* warning */
+  --warning: #ff9c2c;
+  --warning-text: #ad804e;
+  /* link */
+  --link-color: #7396c2;
+  --link-color-2: #ce5454;
+  --link-color-3: #9559c3;
+  --link-color-4: #639e80;
+  /* suggestions */
+  --suggestion-color: #b07454;
+  --suggestion-color-2: #87ac4f;
+  --suggestion-color-3: #9b63af;
+  --suggestion-color-4: #6865ca;
+  /* selection */
+  --out: #cde2fb;
+  --in: #3668a6;
+  --scroll: #00000056;
+
+  --primary-font: "Nunito";
+  --default-font: var(--primary-font), "Tajawal", sans-serif;
+  --font-tajawal: var(--primary-font), "Tajawal", sans-serif;
+  --jet-font:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
+}
+
+/* Light theme (default) */
+:root {
+  /* FFF/000 colors */
+  --white: #ffffff;
+  --black: #000000;
+  /* home page hero/section heading gradient accent */
+  /* typography colors */
+  --text: #424242;
+  --gray: #737373;
+  /* main color */
+  --solid: #f3f2f2;
+  --shiny: #eaeaea;
+  --border: #d4d4d4;
+  /* secondary hover/focus colors */
+  --hover: #00000008;
+  --focus: #00000012;
+  /* secondary hover/focus colors */
+  --secondary-hover: #00000014;
+  --secondary-focus: #00000025;
+  /* primary colors */
+  --primary: #000000;
+  --primary-shade: #454545;
+  --color: #2563eb;
+  --color-shade: #1d4cb1;
+  --transparency: #2564eb4e;
+  --shade: #e0e0e0;
+  --shot: #aaaaaa;
+  /* error */
+  --bad: #ff695e;
+  --error-background: #ac2a2132;
+  --error-shade: #a9231948;
+  --error-border: #c02b215b;
+  --error-text: #8d4540;
+  /* success */
+  --success: #69bd5c;
+  --success-background: #69bd5c3f;
+  --success-shade: #69bd5c5f;
+  --success-border: #69bd5c44;
+  --success-text: #4d7f46;
+  /* weak */
+  --weak: #ff1100;
+  --weak-text: #b66d67;
+  /* good */
+  --good: #37e914;
+  --good-text: #68995f;
+  /* warning */
+  --warning: #ff9c2c;
+  --warning-text: #ad804e;
+  /* link */
+  --link-color: #7396c2;
+  --link-color-2: #ce5454;
+  --link-color-3: #9559c3;
+  --link-color-4: #639e80;
+  /* suggestions */
+  --suggestion-color: #b07454;
+  --suggestion-color-2: #87ac4f;
+  --suggestion-color-3: #9b63af;
+  --suggestion-color-4: #6865ca;
+  /* selection */
+  --out: #cde2fb;
+  --in: #3668a6;
+  --scroll: #00000056;
+  /* modal/sheet backdrop */
+  --overlay: #ffffff30;
+  --overlay-solid: #ffffff;
+}
+
+/* Dark theme */
+.dark {
+  /* FFF/000 colors */
+  --white: #141414;
+  --black: #cacaca;
+  /* home page hero/section heading gradient accent */
+  /* typography colors */
+  --text: #b4b4b4;
+  --gray: #929292;
+  /* main color */
+  --solid: #191919;
+  --shiny: #282828;
+  --border: #2a2a2a;
+  /* secondary hover/focus colors */
+  --hover: #ffffff09;
+  --focus: #ffffff10;
+  /* secondary hover/focus colors */
+  --secondary-hover: #ffffff14;
+  --secondary-focus: #ffffff25;
+  /* primary colors */
+  --primary: #ffffff;
+  --primary-shade: #c5c5c5;
+  --color: #dcd7ba;
+  --color-shade: #aba378;
+  --transparency: #dcd7ba4d;
+  --shade: #585858;
+  --shot: #4f4f4f;
+  /* candy bar */
+  --green: #35ec5a29;
+  --orange: #ffa13d2b;
+  --red: #ff423521;
+  /* error */
+  --success: #d7fbb8;
+  --success-background: #beff562d;
+  --success-shade: #a7ff2c4b;
+  --success-border: #a5ff5630;
+  --success-text: #d7fbb8;
+  /* success */
+  --bad: #fbbdb8;
+  --error-background: #ff62564b;
+  --error-shade: #ff3a2c4b;
+  --error-border: #ff615670;
+  --error-text: #fbbdb8;
+  /* weak */
+  --weak: #da5248;
+  --weak-text: #fbbdb8;
+  /* good */
+  --good: #6fda5a;
+  --good-text: #c9ffbe;
+  /* warning */
+  --warning: #eea148;
+  --warning-text: #ffd5a4;
+  /* link */
+  --link-color: #b9d8ff;
+  --link-color-2: #ffb9b9;
+  --link-color-3: #ebc9ff;
+  --link-color-4: #cfffe7;
+  /* suggestions */
+  --suggestion-color: #ffd1b9;
+  --suggestion-color-2: #dfffae;
+  --suggestion-color-3: #ecb9ff;
+  --suggestion-color-4: #96aaff;
+  /* selection */
+  --out: #032042;
+  --in: #5d92d2;
+  --scroll: #ffffff56;
+  /* modal/sheet backdrop */
+  --overlay: #00000030;
+  --overlay-solid: #000000;
+}
+
+/* Color Accent Variations - Light Theme */
+[data-color="blue"] {
+  --white: rgb(239, 242, 255);
+  --solid: #e3e9f8;
+  --shiny: #dae0ef;
+  --border: #c0cfdb;
+  --color: #3b82f6;
+  --color-shade: #2563eb;
+  --transparency: #3b82f64d;
+  --out: #cde2fb;
+  --in: #3668a6;
+}
+
+[data-color="red"] {
+  --white: #ffebeb;
+  --solid: #f4e1e1;
+  --shiny: #ebd8d8;
+  --border: #e0c5c5;
+  --color: #e13030;
+  --color-shade: #dc2626;
+  --transparency: #ef44444d;
+  --out: #ffdfdf;
+  --in: #a63636;
+}
+
+[data-color="orange"] {
+  --white: #fcf0e3;
+  --solid: #f4e6d2;
+  --shiny: #ebddc9;
+  --border: #e2c8ae;
+  --color: #f97316;
+  --color-shade: #ea580c;
+  --transparency: #f973164d;
+  --out: #fff0df;
+  --in: #a68436;
+}
+
+[data-color="green"] {
+  --white: #f3fef4;
+  --solid: #e6f6e8;
+  --shiny: #ddeddf;
+  --border: #c3d8c4;
+  --color: #10b981;
+  --color-shade: #059669;
+  --transparency: #10b9814d;
+  --out: #e8ffe9;
+  --in: #72a656;
+}
+
+[data-color="purple"] {
+  --white: #eeedff;
+  --solid: #e1dff5;
+  --shiny: #d8d6ec;
+  --border: #bfbbd7;
+  --color: #6734ff;
+  --color-shade: #3900e6;
+  --transparency: #8b5cf64d;
+  --out: #eadfff;
+  --in: #6c36a6;
+}
+
+[data-color="pink"] {
+  --white: #fce5f8;
+  --solid: #f2daed;
+  --shiny: #e9d1e4;
+  --border: #dbbad6;
+  --color: #ee3692;
+  --color-shade: #db2777;
+  --transparency: #ec48994d;
+  --out: #ffdff8;
+  --in: #a63690;
+}
+
+[data-color="gray"] {
+  --white: #f1f1f1;
+  --solid: #e2e2e2;
+  --shiny: #d9d9d9;
+  --border: #bebebe;
+  --color: #6b7280;
+  --color-shade: #4b5563;
+  --transparency: #6b72804d;
+}
+
+[data-color="mono"] {
+  --white: #ffffff;
+  --solid: #f4f4f4;
+  --shiny: #ebebeb;
+  --border: #d6d6d6;
+  --color: #5a6a8f;
+  --color-shade: #4b5563;
+  --transparency: #6b72804d;
+}
+
+[data-color="ipon"] {
+  --white: #fbfaf5;
+  --solid: #f2f0e3;
+  --shiny: #e8e4d2;
+  --border: #d7d0ae;
+  --color: #827642;
+  --color-shade: #655b32;
+  --transparency: #8276424d;
+  --transparency-m: #82764223;
+  --out: #eee8cc;
+  --in: #655b32;
+}
+
+[data-follow-accent="false"][data-color] {
+  --white: #ffffff;
+  --solid: #f3f2f2;
+  --shiny: #eaeaea;
+  --border: #d4d4d4;
+  color: rgb(255, 196, 18);
+}
+
+/* Color Accent Variations - Dark Theme */
+.dark[data-color="blue"] {
+  --white: #0c1116;
+  --solid: #10131c;
+  --shiny: #1f222b;
+  --border: #1e2128;
+  --color: #60a5fa;
+  --color-shade: #3b82f6;
+  --transparency: #60a5fa4d;
+  --transparency-m: #60a5fa23;
+  --out: #032042;
+  --in: #5d92d2;
+}
+
+.dark[data-color="red"] {
+  --white: #140c0c;
+  --solid: #191010;
+  --shiny: #281f1f;
+  --border: #281e1e;
+  --color: #f94040;
+  --color-shade: #b32424;
+  --transparency: #f871714d;
+  --transparency-m: #f8717124;
+  --out: #3a1414;
+  --in: #e2807c;
+}
+
+.dark[data-color="orange"] {
+  --white: #140e05;
+  --solid: #19120c;
+  --shiny: #28211b;
+  --border: #28231f;
+  --color: #fb923c;
+  --color-shade: #f97316;
+  --transparency: #fb923c4d;
+  --transparency-m: #fb923c25;
+  --out: #3a2410;
+  --in: #e0a868;
+}
+
+.dark[data-color="green"] {
+  --white: #0c140c;
+  --solid: #111912;
+  --shiny: #202821;
+  --border: #1e281f;
+  --color: #34d399;
+  --color-shade: #0b9768;
+  --transparency: #34d3994d;
+  --transparency-m: #34d39920;
+  --out: #0f2b21;
+  --in: #7fd9b0;
+}
+
+.dark[data-color="purple"] {
+  --white: #0d0f17;
+  --solid: #11111e;
+  --shiny: #20202d;
+  --border: #222129;
+  --color: #a78bfa;
+  --color-shade: #8b5cf6;
+  --transparency: #a78bfa4d;
+  --transparency-m: #a78bfa1e;
+  --out: #241f42;
+  --in: #b6a3ea;
+}
+
+.dark[data-color="pink"] {
+  --white: #0f090fff;
+  --solid: #140d14;
+  --shiny: #231c23;
+  --border: #231d22;
+  --color: #f472b6;
+  --color-shade: #ec4899;
+  --transparency: #f472b64d;
+  --transparency-m: #f472b526;
+  --out: #3a1830;
+  --in: #e192c0;
+}
+
+.dark[data-color="gray"] {
+  --white: #101010;
+  --solid: #151515;
+  --shiny: #242424;
+  --border: #242424;
+  --color: #dddddd;
+  --color-shade: #959595;
+  --transparency: #9ca3af4d;
+  --transparency-m: #9ca3af24;
+}
+
+.dark[data-color="mono"] {
+  --white: #090909;
+  --solid: #101010;
+  --shiny: #1f1f1f;
+  --border: #222222;
+  --color: #a0b3df;
+  --color-shade: #4b5563;
+  --transparency: #6b72804d;
+}
+
+.dark[data-color="ipon"] {
+  --white: #111116;
+  --solid: #17171e;
+  --shiny: #1f1f28;
+  --border: #282d36;
+  --color: #dcd7ba;
+  --color-shade: #aba378;
+  --transparency: #dcd7ba4d;
+  --transparency-m: #dcd7ba24;
+  --out: #363426;
+  --in: #ece7ca;
+}
+
+.dark[data-follow-accent="false"][data-color] {
+  --white: #141414;
+  --solid: #191919;
+  --shiny: #282828;
+  --border: #2a2a2a;
+}
+
+/* body */
+html {
+  scroll-behavior: smooth;
+}
+body {
+  position: relative;
+  background: var(--white);
+  color: #f3f3f3;
+  width: 100%;
+  height: 100%;
+  scroll-behavior: smooth;
+}
+img,
+svg {
+  pointer-events: none;
+  user-select: none;
+  transition: color 0.3s ease;
+}
+
+/* buttons */
+button {
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+button p,
+button span {
+  white-space: nowrap;
+}
+button:active {
+  transition: all 0.3s ease;
+}
+
+.bottom-sheet-content,
+.bottom-sheet-content * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.bottom-sheet-content input,
+.bottom-sheet-content textarea,
+.bottom-sheet-content select,
+.bottom-sheet-content [contenteditable="true"],
+.bottom-sheet-content [data-drag-ignore] {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* intro animation */
+@keyframes intro {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.page {
+  animation: intro 0.4s ease forwards;
+}
+@keyframes library {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auth {
+  from {
+    opacity: 0;
+    transform: translateX(100px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes notify {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--gray) 0%,
+    var(--gray) 35%,
+    var(--primary) 50%,
+    var(--gray) 65%,
+    var(--gray) 100%
+  );
+  background-size: 300% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 2.5s linear infinite;
+}
+@keyframes shimmer {
+  0% {
+    background-position: 150% center;
+  }
+  100% {
+    background-position: -150% center;
+  }
+}
+@keyframes iconPulse {
+  0%,
+  100% {
+    color: var(--gray);
+  }
+  50% {
+    color: var(--primary);
+  }
+}
+
+@keyframes scrollBtnGlow {
+  0% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 0.4;
+  }
+}
+
+/* Chat page intro */
+@keyframes chat-intro {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.chat-intro {
+  animation: chat-intro 200ms ease forwards;
+}
+
+@keyframes chat-chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes title-type {
+  from {
+    max-width: 0;
+    opacity: 0;
+  }
+  to {
+    max-width: 100%;
+    opacity: 1;
+  }
+}
+.title-type {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: title-type 300ms steps(30, end) forwards;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Crimson Pro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 123%;
+  src: url("/fonts/crimson-pro-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Crimson Pro";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  size-adjust: 123%;
+  src: url("/fonts/crimson-pro-latin-600.woff2") format("woff2");
+}
+
+.chat-font-normal {
+  --default-font: var(--chat-font-normal), var(--chat-arabic-font, "Tajawal"), sans-serif;
+}
+.chat-font-playful {
+  --default-font: var(--chat-font-playful), var(--chat-arabic-font, "Tajawal"), sans-serif;
+}
+.chat-font-google {
+  --default-font: var(--chat-font-google), var(--chat-arabic-font, "Tajawal"), sans-serif;
+}
+.chat-font-outfit {
+  --default-font: var(--chat-font-outfit), var(--chat-arabic-font, "Tajawal"), sans-serif;
+}
+.chat-font-dynapuff {
+  --default-font: var(--chat-font-dynapuff), var(--chat-arabic-font, "Tajawal"), sans-serif;
+}
+.chat-font-grandstander {
+  --default-font: var(--chat-font-grandstander), var(--chat-arabic-font, "Tajawal"), sans-serif;
+}
+.chat-font-bookish {
+  --default-font:
+    var(--chat-font-bookish), var(--chat-arabic-font, "Tajawal"), Georgia, "Times New Roman", serif;
+}
+.chat-font-mono {
+  --default-font:
+    var(--chat-font-mono), var(--chat-arabic-font, "Tajawal"), ui-monospace, SFMono-Regular,
+    "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.chat-font-mono[dir="rtl"],
+.chat-font-mono [dir="rtl"] {
+  --default-font:
+    var(--chat-arabic-space-font, "TajawalSpace"), var(--chat-font-mono),
+    var(--chat-arabic-font, "Tajawal"), ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+}
+
+@font-face {
+  font-family: "Amiri";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("/fonts/amiri-arabic-400.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Amiri";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("/fonts/amiri-arabic-700.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "TajawalSpace";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  size-adjust: 101%;
+  src: url("/fonts/tajawal-arabic-400.woff2") format("woff2");
+  unicode-range: U+0020;
+}
+@font-face {
+  font-family: "AmiriSpace";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/amiri-arabic-400.woff2") format("woff2");
+  unicode-range: U+0020;
+}
+
+.chat-font-ar-tajawal {
+  --chat-arabic-font: var(--chat-font-arabic-tajawal);
+  --chat-arabic-space-font: "TajawalSpace";
+  --font-tajawal: var(--chat-font-arabic-tajawal), sans-serif;
+}
+.chat-font-ar-amiri {
+  --chat-arabic-font: var(--chat-font-arabic-amiri);
+  --chat-arabic-space-font: "AmiriSpace";
+  --font-tajawal: var(--chat-font-arabic-amiri), serif;
+}
+
+.chat-text-small {
+  zoom: 0.8;
+}
+.chat-text-normal {
+  zoom: 1;
+}
+.chat-text-big {
+  zoom: 1.2;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]:focus,
+input[type="range"]:focus-visible {
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  -webkit-appearance: none;
+  height: 3px;
+  background: linear-gradient(
+    to right,
+    var(--primary) 0 var(--range-progress, 0%),
+    var(--secondary-focus) var(--range-progress, 0%) 100%
+  );
+  border-radius: 999px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 30px;
+  height: 16px;
+  margin-top: -6.5px;
+  border-radius: 999px;
+  background: var(--primary);
+  border: 4px solid var(--solid);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
+}
+input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.05);
+}
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(0.96);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 3px;
+  background: var(--secondary-focus);
+  border: none;
+  border-radius: 999px;
+}
+input[type="range"]::-moz-range-progress {
+  height: 3px;
+  background: var(--primary);
+  border-radius: 999px;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 30px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--primary);
+  border: 4px solid var(--solid);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
+}
+input[type="range"]:hover::-moz-range-thumb {
+  transform: scale(1.05);
+}
+input[type="range"]:active::-moz-range-thumb {
+  transform: scale(0.96);
+}
+:root {
+  --chat-font-normal: "RedditSans";
+  --chat-font-playful: "Nunito";
+  --chat-font-google: "Google Sans";
+  --chat-font-outfit: "Outfit";
+  --chat-font-dynapuff: "DynaPuff";
+  --chat-font-grandstander: "Grandstander";
+  --chat-font-bookish: "Crimson Pro";
+  --chat-font-mono: "JetBrains Mono";
+  --chat-font-arabic-tajawal: "Tajawal";
+  --chat-font-arabic-amiri: "Amiri";
+}
+
+.agent-msg-content,
+.agent-msg-content * {
+  font-family: var(--default-font);
+}
+
+.agent-codeblock,
+.agent-codeblock * {
+  font-family: var(--jet-font);
+}
+
+.agent-codeblock .shiki {
+  margin: 0;
+  padding: 24px 28px 24px 12px;
+  font-size: 16px;
+  line-height: 1.7;
+  tab-size: 2;
+  background-color: var(--solid) !important;
+  display: inline-block;
+  min-width: 100%;
+}
+.agent-codeblock .shiki span {
+  color: var(--shiki-light);
+}
+.dark .agent-codeblock .shiki span {
+  color: var(--shiki-dark) !important;
+}
+
+.agent-codeblock .shiki code {
+  counter-reset: line;
+}
+.agent-codeblock .shiki .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 3ch;
+  margin-right: 32px;
+  text-align: right;
+  color: var(--gray);
+  user-select: none;
+}
+.katex {
+  font-size: 1em;
+  display: inline-block;
+  color: var(--primary);
+  vertical-align: baseline;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.katex * {
+  font-family: inherit;
+}
+.katex .msupsub {
+  font-size: 0.92em;
+}
+.katex-display {
+  margin: 20px 0;
+  padding: 10px 2px;
+  overflow-x: auto;
+}
+.settings-field-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 80px;
+}
+
+.katex-display > .katex {
+  font-size: 1.2em;
+}
+
+/* Portaled menus sit above Electron draggable titlebar regions. */
+[data-smart-dropdown-panel] {
+  -webkit-app-region: no-drag;
+}
+/* Font scopes are explicit so switching fonts never needs a DOM scan. */
+[data-text-font="nunito"] {
+  --primary-font: "Nunito";
+  --default-font: var(--primary-font), "Tajawal", sans-serif;
+  --font-size-offset: 2px;
+}
+
+[data-text-font="reddit"] {
+  --primary-font: "RedditSans";
+  --default-font: var(--primary-font), "Tajawal", sans-serif;
+  --font-size-offset: 0px;
+}
+
+[data-text-font="bookish"] {
+  --primary-font: "Crimson Pro";
+  --default-font: var(--primary-font), "Tajawal", Georgia, serif;
+  --font-size-offset: -2px;
+}
+
+[data-text-font="mono"] {
+  --primary-font: "JetBrains Mono";
+  --default-font: var(--primary-font), "Tajawal", monospace;
+  --font-size-offset: -2px;
+}
+
+/* Only the workspace layout opts into these fonts, including body portals.
+   Marketing and auth pages keep their own typography. Arabic keeps Tajawal. */
+html:has([data-workspace])[data-workspace-font="reddit"]:not([lang="ar"]) {
+  --primary-font: "RedditSans";
+  --default-font: var(--primary-font), "Tajawal", sans-serif;
+}
+html:has([data-workspace])[data-workspace-font="playful"]:not([lang="ar"]) {
+  --primary-font: "Nunito";
+  --default-font: var(--primary-font), "Tajawal", sans-serif;
+}
+html:has([data-workspace])[data-workspace-font="bookish"]:not([lang="ar"]) {
+  --primary-font: "Crimson Pro";
+  --default-font: var(--primary-font), "Tajawal", Georgia, serif;
+  --font-size-offset: -2px;
+}
+html:has([data-workspace])[data-workspace-font="mono"]:not([lang="ar"]) {
+  --primary-font: "JetBrains Mono";
+  --default-font: var(--primary-font), "Tajawal", monospace;
+  --font-size-offset: -2px;
+}
+
+/* Locally hosted variable fonts, loaded only when used. */
+@font-face {
+  font-family: "Google Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/fonts/google-latin-ext-variable.woff2) format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Google Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/fonts/google-latin-variable.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+[data-text-font="google"],
+html:has([data-workspace])[data-workspace-font="google"]:not([lang="ar"]) {
+  --primary-font: "Google Sans";
+  --default-font: var(--primary-font), "Tajawal", sans-serif;
+  --font-size-offset: 0px;
+}
+
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/outfit-latin-ext-variable.woff2) format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/outfit-latin-variable.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+[data-text-font="outfit"],
+html:has([data-workspace])[data-workspace-font="outfit"]:not([lang="ar"]) {
+  --primary-font: "Outfit";
+  --default-font: var(--primary-font), "Tajawal", sans-serif;
+  --font-size-offset: 0px;
+}
+
+@font-face {
+  font-family: "DynaPuff";
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(/fonts/dynapuff-latin-ext-variable.woff2) format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "DynaPuff";
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(/fonts/dynapuff-latin-variable.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+[data-text-font="dynapuff"],
+html:has([data-workspace])[data-workspace-font="dynapuff"]:not([lang="ar"]) {
+  --primary-font: "DynaPuff";
+  --default-font: var(--primary-font), "Tajawal", sans-serif;
+  --font-size-offset: -2px;
+}
+
+@font-face {
+  font-family: "Grandstander";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/grandstander-latin-ext-variable.woff2) format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Grandstander";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/grandstander-latin-variable.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+[data-text-font="grandstander"],
+html:has([data-workspace])[data-workspace-font="grandstander"]:not([lang="ar"]) {
+  --primary-font: "Grandstander";
+  --default-font: var(--primary-font), "Tajawal", sans-serif;
+  --font-size-offset: 0px;
+}
+
+/* Arabic and explicitly selected display/monospace fonts keep their sizing. */
+html[lang="ar"] [data-text-font],
+:is([data-text-font], html:has([data-workspace]))
+  :where([dir="rtl"], .font-tajawal, [class*="[font-family:"], [style*="font-family:"]) {
+  --font-size-offset: 0px;
+}
+
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/nunito-variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+}
+html[data-sharp-corners="true"] *,
+html[data-sharp-corners="true"] *::before,
+html[data-sharp-corners="true"] *::after {
+  border-radius: 0 !important;
+}

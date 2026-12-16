@@ -1,8 +1,8 @@
 import type { PointerEvent, RefObject } from "react";
 import { useCallback, useEffect, useRef } from "react";
-import type { MshDropdownItem } from "../components/msh/dropdownTypes";
-import type { PointerPoint } from "../lib/dropdownGeometry";
-import { isInDropdownBranch, isInSubmenuCorridor } from "../lib/dropdownGeometry";
+import type { MshDropdownItem } from "../components/ui/MshDropdown";
+import type { DropdownPointerPoint } from "../lib/dropdownSubmenu";
+import { isInDropdownBranch, isInSubmenuCorridor } from "../lib/dropdownSubmenu";
 
 interface SubmenuPointerIntentOptions {
   isOpen: boolean;
@@ -22,9 +22,9 @@ export function useSubmenuPointerIntent(options: SubmenuPointerIntentOptions) {
   latest.current = options;
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingRef = useRef<number | null>(null);
-  const originRef = useRef<PointerPoint | null>(null);
+  const originRef = useRef<DropdownPointerPoint | null>(null);
   const regionRef = useRef<"anchor" | "submenu">("anchor");
-  const lastPointRef = useRef<PointerPoint | null>(null);
+  const lastPointRef = useRef<DropdownPointerPoint | null>(null);
 
   const cancel = useCallback(() => {
     if (timerRef.current !== null) clearTimeout(timerRef.current);
@@ -47,13 +47,17 @@ export function useSubmenuPointerIntent(options: SubmenuPointerIntentOptions) {
   );
 
   const handleMove = useCallback(
-    (target: EventTarget | null, point: PointerPoint) => {
+    (target: EventTarget | null, point: DropdownPointerPoint) => {
       const current = latest.current;
       lastPointRef.current = point;
       const row =
-        target instanceof Element ? target.closest<HTMLElement>("[data-msh-dropdown-item]") : null;
+        target instanceof Element
+          ? target.closest<HTMLElement>("[data-smart-dropdown-item]")
+          : null;
       const index =
-        row && current.panelRef.current?.contains(row) ? Number(row.dataset.mshDropdownItem) : null;
+        row && current.panelRef.current?.contains(row)
+          ? Number(row.dataset.smartDropdownItem)
+          : null;
       const item = index === null ? undefined : current.items[index];
       const candidate =
         item?.submenu && !item.disabled && (item.submenu.openOn ?? "hover") === "hover"
@@ -90,7 +94,6 @@ export function useSubmenuPointerIntent(options: SubmenuPointerIntentOptions) {
     [cancel, schedule],
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: restart pointer tracking when the open submenu changes
   useEffect(() => {
     cancel();
     originRef.current = lastPointRef.current;

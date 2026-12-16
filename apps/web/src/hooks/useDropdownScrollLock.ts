@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { isInDropdownBranch } from "../lib/dropdownGeometry";
+import { isInDropdownBranch } from "../lib/dropdownSubmenu";
 
 /** Keep native scrolling inside the open menu tree. */
 export function useDropdownScrollLock(active: boolean, treeId: string): void {
@@ -8,7 +8,7 @@ export function useDropdownScrollLock(active: boolean, treeId: string): void {
 
     const canScroll = (target: EventTarget | null, deltaX: number, deltaY: number): boolean => {
       if (!isInDropdownBranch(target, treeId) || !(target instanceof Element)) return false;
-      const panel = target.closest<HTMLElement>("[data-msh-dropdown-tree]");
+      const panel = target.closest<HTMLElement>("[data-smart-dropdown-tree]");
       for (let element: Element | null = target; element; element = element.parentElement) {
         const style = getComputedStyle(element);
         if (deltaY && /^(auto|scroll)$/.test(style.overflowY)) {

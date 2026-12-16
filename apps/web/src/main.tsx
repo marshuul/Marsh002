@@ -1,23 +1,31 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router";
-import { App } from "./App";
-import "./styles.css";
+import App from "./App";
+import { DEFAULT_ACCENT_PALETTE_ID } from "./lib/accentPalettes";
+import {
+  applyColor,
+  applySharpCorners,
+  applyTheme,
+  applyWorkspaceFont,
+  getGuestTheme,
+  readStoredColor,
+  readStoredFollowAccent,
+  readStoredSharpCorners,
+  readStoredWorkspaceFont,
+} from "./lib/preferences";
+import { DEFAULT_WORKSPACE_FONT } from "./lib/workspaceFont";
+import "./index.css";
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 5_000, refetchOnWindowFocus: false, retry: 1 } },
-});
+// The last known look, before the saved settings arrive from the server.
+applyTheme(getGuestTheme());
+applyColor(readStoredColor() ?? DEFAULT_ACCENT_PALETTE_ID, readStoredFollowAccent() ?? true);
+applySharpCorners(readStoredSharpCorners() ?? false);
+applyWorkspaceFont(readStoredWorkspaceFont() ?? DEFAULT_WORKSPACE_FONT);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element");
-
 createRoot(root).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </QueryClientProvider>
+    <App />
   </StrictMode>,
 );
