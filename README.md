@@ -1,0 +1,78 @@
+# Marsh002
+
+A local-first, bring-your-own-key chat shell for your own AI agent.
+
+Give it an API key and a name for your assistant, and you get a fast chat UI with
+conversation history, streaming replies, token usage, rate limits and themes. It
+runs entirely on your machine: your chats live in a local SQLite file and your key
+never reaches the browser.
+
+> **Status: early (0.1).** The foundation is in place and tested. See the
+> [roadmap](docs/ROADMAP.md) for what's coming and what's missing.
+
+## What works today
+
+- Streaming chat with a message tree (the storage model for edit/regenerate branches)
+- Providers: Anthropic, any OpenAI-compatible API (OpenAI, Ollama, OpenRouter, xAI, Groq…), and an offline `echo` provider for trying it without a key
+- Per-message token usage and a total usage view
+- Configurable assistant name, system prompt, theme and accent color
+- Per-minute request limiting
+- Web UI served by one local process, plus an Electron desktop app wrapping the same server
+
+## Quick start
+
+Requires Node.js 22+ and [pnpm](https://pnpm.io).
+
+```bash
+pnpm install
+pnpm build
+node packages/server/dist/main.js
+```
+
+Open http://127.0.0.1:4317, open **Settings**, pick a provider, and paste your API key.
+With the default `echo` provider the app works without any key.
+
+For development with hot reload:
+
+```bash
+pnpm dev            # server on :4317 and web UI on :5173
+pnpm dev:desktop    # Electron window pointing at the dev UI
+```
+
+## Configuration
+
+Settings are edited in the UI and stored as JSON in the data directory.
+Environment variables (see [.env.example](.env.example)):
+
+| Variable                          | Purpose                                                                             |
+| --------------------------------- | ----------------------------------------------------------------------------------- |
+| `MARSH002_API_KEY`                | Provider key. Takes priority over a key saved in the UI.                            |
+| `MARSH002_DATA_DIR`               | Where chats, settings and secrets are stored.                                       |
+| `MARSH002_PORT` / `MARSH002_HOST` | Listen address (default `127.0.0.1:4317`).                                          |
+| `MARSH002_ACCESS_TOKEN`           | Required for every API call. **Mandatory** if you listen on anything but localhost. |
+
+## Security model
+
+Marsh002 is built to run on your own machine. The server listens on localhost only,
+rejects unexpected `Host` headers (DNS rebinding) and cross-site writes, keeps API keys
+server-side in a `0600` file, validates every request body, and renders model output as
+Markdown without raw HTML. Details and limits: [SECURITY.md](SECURITY.md) and
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Project layout
+
+```
+apps/web        React 19 + Vite + Tailwind v4 UI
+apps/desktop    Electron shell (runs the same server)
+packages/core   Shared Zod schemas and the provider interface
+packages/providers  Provider adapters (anthropic, openai-compatible, echo)
+packages/server Hono + SQLite (Drizzle) server
+```
+
+## Contributing
+
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[Apache-2.0](LICENSE). The project name and logo are not covered by the license grant, see [NOTICE](NOTICE).

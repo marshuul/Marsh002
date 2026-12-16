@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Dependencies that are allowed to run install scripts (native modules, binaries).
+onlyBuiltDependencies:
+  - better-sqlite3
+  - electron
+  - esbuild

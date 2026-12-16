@@ -1,0 +1,18 @@
+appId: dev.marsh002.app
+productName: Marsh002
+directories:
+  output: release
+files:
+  - dist/**
+  - package.json
+asarUnpack:
+  - "**/node_modules/better-sqlite3/**"
+npmRebuild: true
+linux:
+  target: [AppImage]
+  category: Utility
+mac:
+  target: [dmg]
+  category: public.app-category.productivity
+win:
+  target: [nsis]

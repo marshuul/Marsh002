@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --accent: #8b5cf6;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+}
+
+button,
+input,
+textarea,
+select {
+  @apply outline-none;
+}
+
+.prose-chat p {
+  @apply my-2 leading-relaxed;
+}
+.prose-chat ul {
+  @apply my-2 list-disc pl-6;
+}
+.prose-chat ol {
+  @apply my-2 list-decimal pl-6;
+}
+.prose-chat a {
+  @apply underline;
+  color: var(--accent);
+}
+.prose-chat code {
+  @apply rounded bg-zinc-200 px-1 py-0.5 text-[0.9em] dark:bg-zinc-800;
+}
+.prose-chat pre {
+  @apply my-3 overflow-x-auto rounded-lg bg-zinc-100 p-3 dark:bg-zinc-900;
+}
+.prose-chat pre code {
+  @apply bg-transparent p-0;
+}

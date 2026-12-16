@@ -1,0 +1,43 @@
+import { z } from "zod";
+
+export const providerKindSchema = z.enum(["echo", "openai-compatible", "anthropic"]);
+export type ProviderKind = z.infer<typeof providerKindSchema>;
+
+/**
+ * User-editable settings (stored as JSON in the data directory).
+ * Secrets such as API keys are intentionally NOT part of this schema.
+ */
+export const settingsSchema = z.object({
+  assistant: z
+    .object({
+      name: z.string().trim().min(1).max(40).default("Void"),
+      systemPrompt: z.string().max(20_000).default("You are a helpful, concise assistant."),
+    })
+    .prefault({}),
+  provider: z
+    .object({
+      kind: providerKindSchema.default("echo"),
+      baseUrl: z.url().optional(),
+      model: z.string().trim().min(1).max(200).default("echo-1"),
+      maxOutputTokens: z.number().int().min(1).max(200_000).default(4096),
+    })
+    .prefault({}),
+  theme: z
+    .object({
+      mode: z.enum(["system", "light", "dark"]).default("system"),
+      accent: z
+        .string()
+        .regex(/^#[0-9a-fA-F]{6}$/)
+        .default("#8b5cf6"),
+    })
+    .prefault({}),
+  limits: z
+    .object({
+      requestsPerMinute: z.number().int().min(1).max(10_000).default(30),
+    })
+    .prefault({}),
+});
+
+export type Settings = z.infer<typeof settingsSchema>;
+
+export const defaultSettings: Settings = settingsSchema.parse({});
