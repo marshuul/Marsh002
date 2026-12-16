@@ -123,11 +123,11 @@ describe("conversations and chat", () => {
     const res = await app.request(`/api/v1/conversations/${id}/messages`, {
       method: "POST",
       headers: JSON_H,
-      body: JSON.stringify({ content: "hello void" }),
+      body: JSON.stringify({ content: "hello world" }),
     });
     const events = await readEvents(res);
     const text = events.flatMap((e) => (e.type === "text" ? [e.delta] : [])).join("");
-    expect(text).toBe("You said: hello void");
+    expect(text).toBe("You said: hello world");
     const done = events.find((e) => e.type === "done");
     expect(done?.type === "done" && done.message.outputTokens).toBeGreaterThan(0);
 
@@ -137,7 +137,7 @@ describe("conversations and chat", () => {
       conversation: { title: string };
       messages: { role: string; parentId: string | null }[];
     };
-    expect(thread.conversation.title).toBe("hello void");
+    expect(thread.conversation.title).toBe("hello world");
     expect(thread.messages.map((m) => m.role)).toEqual(["user", "assistant"]);
     expect(thread.messages[1]?.parentId).not.toBeNull();
 
