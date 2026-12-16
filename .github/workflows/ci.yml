@@ -16,12 +16,15 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the leak scan also reads new commit messages
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm leak-scan
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

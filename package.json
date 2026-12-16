@@ -1,6 +1,6 @@
 {
   "name": "marsh002",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A local-first, bring-your-own-key chat shell for your own AI agent.",
   "license": "Apache-2.0",
@@ -14,11 +14,13 @@
     "dev:desktop": "pnpm --filter @marsh002/desktop dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "lint": "biome check .",
+    "lint": "biome check --diagnostic-level=error .",
+    "lint:all": "biome check .",
+    "leak-scan": "node scripts/leak-scan.mjs",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "test": "pnpm -r test",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm leak-scan && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

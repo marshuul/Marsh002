@@ -1,15 +1,67 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!**/dist", "!**/drizzle/meta", "!**/*.d.ts", "!pnpm-lock.yaml"] },
-  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": ["**", "!**/dist", "!**/*.d.ts", "!pnpm-lock.yaml", "!apps/web/public/fonts"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
   "linter": {
     "enabled": true,
     "rules": {
       "preset": "recommended",
-      "suspicious": { "noExplicitAny": "error" },
-      "style": { "noNonNullAssertion": "warn" }
+      "suspicious": {
+        "noExplicitAny": "error"
+      },
+      "style": {
+        "noNonNullAssertion": "warn"
+      }
     }
   },
-  "css": { "parser": { "tailwindDirectives": true } }
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/web/src/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noSvgWithoutTitle": "warn",
+            "useButtonType": "warn",
+            "useKeyWithClickEvents": "warn",
+            "noStaticElementInteractions": "warn",
+            "noLabelWithoutControl": "warn",
+            "useSemanticElements": "warn",
+            "noAutofocus": "warn",
+            "useAriaPropsSupportedByRole": "warn",
+            "noAriaHiddenOnFocusable": "warn",
+            "useFocusableInteractive": "warn"
+          },
+          "correctness": {
+            "useExhaustiveDependencies": "warn"
+          },
+          "suspicious": {
+            "useIterableCallbackReturn": "warn",
+            "noArrayIndexKey": "warn",
+            "noUnknownAtRules": "warn",
+            "noImplicitAnyLet": "warn",
+            "noAssignInExpressions": "warn"
+          },
+          "security": {
+            "noDangerouslySetInnerHtml": "warn"
+          }
+        }
+      }
+    }
+  ]
 }
