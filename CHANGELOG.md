@@ -26,6 +26,7 @@ All notable changes to this project are documented here. The format follows
 
 - The desktop app keeps drafts and window preferences between launches, can be started from any folder,
   and has a right-click menu for text
+- Text typed right after the app opens is no longer wiped by the saved draft
 - Attachments above a message scroll instead of being cut off, with a fade on the side that has more
 - A message bubble fits its own text, whatever is attached above it
 

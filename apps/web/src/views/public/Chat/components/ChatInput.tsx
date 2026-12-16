@@ -463,6 +463,7 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
       return;
     }
     let cancelled = false;
+    const before = latestDraftRef.current;
     (async () => {
       const [draft, pastedDraft, imageDraft] = await Promise.all([
         getDraft(user.uid, draftKey),
@@ -470,9 +471,14 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
         getImageDraft<PendingImage>(user.uid, draftKey),
       ]);
       if (cancelled) return;
-      setValue(draft);
-      setPendingPastes(pastedDraft);
-      setPendingImages(imageDraft);
+      // Reading the draft takes a moment. Anything added meanwhile belongs after it, never under it.
+      setValue((current) => (current === before.value ? draft : draft + current));
+      setPendingPastes((current) =>
+        current === before.pendingPastes ? pastedDraft : [...pastedDraft, ...current],
+      );
+      setPendingImages((current) =>
+        current === before.pendingImages ? imageDraft : [...imageDraft, ...current],
+      );
       loadedDraftRef.current = true;
       requestAnimationFrame(grow);
     })();
