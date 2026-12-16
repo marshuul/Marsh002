@@ -28,7 +28,7 @@ _Shown with the built-in offline `echo` provider, which repeats your message bac
 - Streaming chat with edit, regenerate and version switching (branches are stored as a message tree)
 - Providers: Anthropic, any OpenAI-compatible API (OpenAI, Ollama, OpenRouter, xAI, Groq…), and an offline `echo` provider for trying it without a key
 - Per-message token usage, monthly usage, cost estimates from your own prices, and a monthly token budget
-- Conversation search and code blocks with a copy button
+- Conversation search, rename and delete, and code blocks with a copy button
 - Configurable assistant name, system prompt, suggestion chips, light/dark theme and accent color
 - Per-minute request limiting
 - Web UI served by one local process, plus an Electron desktop app wrapping the same server
@@ -72,6 +72,11 @@ rejects unexpected `Host` headers (DNS rebinding) and cross-site writes, keeps A
 server-side in a `0600` file, validates every request body, and renders model output as
 Markdown without raw HTML. Details and limits: [SECURITY.md](SECURITY.md) and
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## UI components
+
+The interface is built on a small set of reusable components (dropdown, modal, tooltip, toast bars and a marquee
+text). See [docs/COMPONENTS.md](docs/COMPONENTS.md).
 
 ## Project layout
 

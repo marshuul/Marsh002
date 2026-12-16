@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpIcon, StopIcon } from "./Icons";
+import { MshTooltip } from "./msh";
 
 interface Props {
   busy: boolean;
@@ -54,28 +55,32 @@ export function Composer({ busy, onSend, onStop, autoFocus, placeholder = "Messa
       />
       <div className="flex shrink-0 items-center pb-px">
         {busy ? (
-          <button
-            type="button"
-            onClick={onStop}
-            aria-label="Stop"
-            className="flex h-[31px] w-[40px] shrink-0 items-center justify-center rounded-[14px] bg-[var(--error-background)] text-[var(--error-text)] transition-colors duration-200 hover:opacity-80"
-          >
-            <StopIcon size={18} />
-          </button>
+          <MshTooltip label="Stop" side="top">
+            <button
+              type="button"
+              onClick={onStop}
+              aria-label="Stop"
+              className="flex h-[31px] w-[40px] shrink-0 items-center justify-center rounded-[14px] bg-[var(--error-background)] text-[var(--error-text)] transition-colors duration-200 hover:opacity-80"
+            >
+              <StopIcon size={18} />
+            </button>
+          </MshTooltip>
         ) : (
-          <button
-            type="button"
-            onClick={submit}
-            disabled={!canSend}
-            aria-label="Send"
-            className={`flex h-[31px] w-[40px] shrink-0 items-center justify-center rounded-[14px] transition-all duration-200 ${
-              canSend
-                ? "bg-[var(--color)] text-[var(--white)] hover:opacity-90"
-                : "cursor-not-allowed bg-[var(--focus)] text-[var(--gray)]"
-            }`}
-          >
-            <ArrowUpIcon size={20} />
-          </button>
+          <MshTooltip label="Send" side="top">
+            <button
+              type="button"
+              onClick={submit}
+              disabled={!canSend}
+              aria-label="Send"
+              className={`flex h-[31px] w-[40px] shrink-0 items-center justify-center rounded-[14px] transition-all duration-200 ${
+                canSend
+                  ? "bg-[var(--color)] text-[var(--white)] hover:opacity-90"
+                  : "cursor-not-allowed bg-[var(--focus)] text-[var(--gray)]"
+              }`}
+            >
+              <ArrowUpIcon size={20} />
+            </button>
+          </MshTooltip>
         )}
       </div>
     </div>

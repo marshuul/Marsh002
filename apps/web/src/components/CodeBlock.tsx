@@ -1,5 +1,6 @@
 import { isValidElement, type ReactNode, useState } from "react";
 import { CheckIcon, CopyIcon } from "./Icons";
+import { MshTooltip } from "./msh";
 
 function textOf(node: ReactNode): string {
   if (typeof node === "string") return node;
@@ -31,14 +32,16 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
         <span className="text-[16px] font-semibold text-[var(--gray)] select-none">
           {language ?? "code"}
         </span>
-        <button
-          type="button"
-          onClick={copy}
-          aria-label="Copy code"
-          className="flex size-[36px] items-center justify-center rounded-[12px] border border-[var(--focus)] bg-[var(--hover)] text-[var(--gray)] transition-colors duration-150 hover:bg-[var(--secondary-hover)]"
-        >
-          {copied ? <CheckIcon size={18} /> : <CopyIcon size={16} />}
-        </button>
+        <MshTooltip label="Copy code" side="top">
+          <button
+            type="button"
+            onClick={copy}
+            aria-label="Copy code"
+            className="flex size-[36px] items-center justify-center rounded-[12px] border border-[var(--focus)] bg-[var(--hover)] text-[var(--gray)] transition-colors duration-150 hover:bg-[var(--secondary-hover)]"
+          >
+            {copied ? <CheckIcon size={18} /> : <CopyIcon size={16} />}
+          </button>
+        </MshTooltip>
       </div>
       <div dir="ltr" className="overflow-x-auto rounded-b-[24px]">
         <pre className="m-0 inline-block min-w-full bg-[var(--solid)] px-5 py-6 text-[16px] leading-[1.7] whitespace-pre text-[var(--black)]">

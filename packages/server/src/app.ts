@@ -360,6 +360,8 @@ export function createApp(deps: AppDeps) {
           defaultSrc: ["'self'"],
           styleSrc: ["'self'", "'unsafe-inline'"],
           imgSrc: ["'self'", "data:"],
+          // Vite inlines very small font files as data: URIs.
+          fontSrc: ["'self'", "data:"],
           connectSrc: ["'self'"],
           frameAncestors: ["'none'"],
         },

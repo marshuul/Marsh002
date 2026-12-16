@@ -4,6 +4,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CodeBlock } from "./CodeBlock";
 import { CheckIcon, CopyIcon, EditIcon, ResetIcon } from "./Icons";
+import { MshTooltip } from "./msh";
 import { actionButton, miniButton } from "./ui";
 
 interface Props {
@@ -52,13 +53,17 @@ export function Message({
         <div className="flex min-h-[26px] items-center gap-0.5 px-5 pt-1">
           {switcher}
           <div className={`flex items-center gap-0.5 ${hoverReveal}`}>
-            <button type="button" onClick={copy} aria-label="Copy" className={miniButton}>
-              {copied ? <CheckIcon size={18} /> : <CopyIcon size={14} />}
-            </button>
-            {onEdit && (
-              <button type="button" onClick={onEdit} aria-label="Edit" className={miniButton}>
-                <EditIcon size={16} />
+            <MshTooltip label="Copy" side="top">
+              <button type="button" onClick={copy} aria-label="Copy" className={miniButton}>
+                {copied ? <CheckIcon size={18} /> : <CopyIcon size={14} />}
               </button>
+            </MshTooltip>
+            {onEdit && (
+              <MshTooltip label="Edit" side="top">
+                <button type="button" onClick={onEdit} aria-label="Edit" className={miniButton}>
+                  <EditIcon size={16} />
+                </button>
+              </MshTooltip>
             )}
           </div>
         </div>
@@ -87,18 +92,22 @@ export function Message({
       <div className="mt-2 flex items-center gap-1">
         {switcher}
         <div className={`flex items-center gap-1 ${persistActions ? "opacity-100" : hoverReveal}`}>
-          <button type="button" onClick={copy} aria-label="Copy" className={actionButton}>
-            {copied ? <CheckIcon size={18} /> : <CopyIcon size={18} />}
-          </button>
-          {onRegenerate && (
-            <button
-              type="button"
-              onClick={onRegenerate}
-              aria-label="Regenerate"
-              className={actionButton}
-            >
-              <ResetIcon size={18} />
+          <MshTooltip label="Copy" side="top">
+            <button type="button" onClick={copy} aria-label="Copy" className={actionButton}>
+              {copied ? <CheckIcon size={18} /> : <CopyIcon size={18} />}
             </button>
+          </MshTooltip>
+          {onRegenerate && (
+            <MshTooltip label="Regenerate" side="top">
+              <button
+                type="button"
+                onClick={onRegenerate}
+                aria-label="Regenerate"
+                className={actionButton}
+              >
+                <ResetIcon size={18} />
+              </button>
+            </MshTooltip>
           )}
         </div>
         {tokens?.output != null && (

@@ -1,6 +1,9 @@
 import type { Conversation } from "@marsh002/core";
+import { useState } from "react";
 import { NavLink } from "react-router";
-import { AddIcon, DeleteIcon, GearIcon, SearchIcon } from "./Icons";
+import { ChatRowMenu } from "./ChatRowMenu";
+import { AddIcon, GearIcon, SearchIcon } from "./Icons";
+import { MshMarqueeText } from "./msh";
 import { Orb } from "./Orb";
 
 interface Props {
@@ -9,12 +12,48 @@ interface Props {
   onSearch: (value: string) => void;
   usageLine?: string | undefined;
   onNew: () => void;
-  onDelete: (id: string) => void;
+  onRename: (conversation: Conversation) => void;
+  onDelete: (conversation: Conversation) => void;
   onOpenSettings: () => void;
 }
 
 const row =
   "flex h-[36px] w-full items-center gap-2 rounded-[10px] px-2 text-[14px] font-medium text-[var(--primary)] transition-colors";
+
+/** One chat in the list. Long titles scroll sideways while the row is hovered or focused. */
+function ChatRow({
+  conversation,
+  onRename,
+  onDelete,
+}: {
+  conversation: Conversation;
+  onRename: Props["onRename"];
+  onDelete: Props["onDelete"];
+}) {
+  const [active, setActive] = useState(false);
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: tracks hover and focus within the row to drive the marquee
+    <div
+      className="group relative"
+      onMouseEnter={() => setActive(true)}
+      onMouseLeave={() => setActive(false)}
+      onFocus={() => setActive(true)}
+      onBlur={() => setActive(false)}
+    >
+      <NavLink
+        to={`/c/${conversation.id}`}
+        className={({ isActive }) =>
+          `${row} pr-9 ${isActive ? "bg-[var(--secondary-hover)]" : "hover:bg-[var(--focus)]"}`
+        }
+      >
+        <MshMarqueeText text={conversation.title} animate={active} />
+      </NavLink>
+      <div className="absolute top-1/2 right-1 -translate-y-1/2 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+        <ChatRowMenu conversation={conversation} onRename={onRename} onDelete={onDelete} />
+      </div>
+    </div>
+  );
+}
 
 export function Sidebar({
   conversations,
@@ -22,6 +61,7 @@ export function Sidebar({
   onSearch,
   usageLine,
   onNew,
+  onRename,
   onDelete,
   onOpenSettings,
 }: Props) {
@@ -55,24 +95,7 @@ export function Sidebar({
           <p className="px-2 py-2 text-[14px] text-[var(--gray)]">No chats match.</p>
         )}
         {conversations.map((c) => (
-          <div key={c.id} className="group relative">
-            <NavLink
-              to={`/c/${c.id}`}
-              className={({ isActive }) =>
-                `${row} pr-9 ${isActive ? "bg-[var(--secondary-hover)]" : "hover:bg-[var(--focus)]"}`
-              }
-            >
-              <span className="block truncate">{c.title}</span>
-            </NavLink>
-            <button
-              type="button"
-              aria-label={`Delete ${c.title}`}
-              onClick={() => onDelete(c.id)}
-              className="absolute top-1/2 right-1 flex size-[26px] -translate-y-1/2 items-center justify-center rounded-full text-[var(--gray)] opacity-0 transition-all group-hover:opacity-100 hover:bg-[var(--focus)] hover:text-[var(--black)] focus:opacity-100 [@media(hover:none)]:opacity-100"
-            >
-              <DeleteIcon size={14} />
-            </button>
-          </div>
+          <ChatRow key={c.id} conversation={c} onRename={onRename} onDelete={onDelete} />
         ))}
       </nav>
 

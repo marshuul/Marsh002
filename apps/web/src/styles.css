@@ -25,11 +25,14 @@
   --primary: #000000;
   --primary-shade: #454545;
   --color: #827642;
+  --transparency: color-mix(in srgb, var(--color) 30%, transparent);
   --error-background: #ac2a2132;
   --error-border: #c02b215b;
   --error-text: #8d4540;
   --success-text: #4d7f46;
   --scroll: #00000056;
+  --overlay: #0000003a;
+  --bad: #ff695e;
   --link-color: #7396c2;
   --default-font: "Nunito Variable", ui-sans-serif, system-ui, sans-serif;
   /* Conversation text uses its own typeface; the surrounding interface stays Nunito. */
@@ -57,6 +60,8 @@
   --error-text: #fbbdb8;
   --success-text: #d7fbb8;
   --scroll: #ffffff56;
+  --overlay: #00000030;
+  --bad: #fbbdb8;
   --link-color: #b9d8ff;
 }
 

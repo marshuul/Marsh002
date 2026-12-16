@@ -1,8 +1,11 @@
+import type { Conversation } from "@marsh002/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router";
 import { ChatView } from "./components/ChatView";
+import { DeleteDialog, RenameDialog } from "./components/ConversationDialogs";
 import { EmptyState } from "./components/EmptyState";
+import { candybar, MshCandybarHost } from "./components/msh";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { Sidebar } from "./components/Sidebar";
 import { api } from "./lib/api";
@@ -32,6 +35,8 @@ export function App() {
   const navigate = useNavigate();
   const applyTheme = useTheme((s) => s.apply);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [renaming, setRenaming] = useState<Conversation | null>(null);
+  const [deleting, setDeleting] = useState<Conversation | null>(null);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
@@ -76,10 +81,23 @@ export function App() {
     navigate(`/c/${conversation.id}`, initialMessage ? { state: { initialMessage } } : undefined);
   };
 
-  const remove = async (id: string) => {
-    await api.conversations[":id"].$delete({ param: { id } });
+  const rename = async (id: string, title: string) => {
+    const res = await api.conversations[":id"].$patch({ param: { id }, json: { title } });
+    setRenaming(null);
+    if (!res.ok)
+      return void candybar.show({ message: "Couldn't rename the chat", theme: "colored" });
+    await queryClient.invalidateQueries({ queryKey: ["conversations"] });
+    candybar.show({ message: "Chat renamed" });
+  };
+
+  const remove = async (conversation: Conversation) => {
+    const res = await api.conversations[":id"].$delete({ param: { id: conversation.id } });
+    setDeleting(null);
+    if (!res.ok)
+      return void candybar.show({ message: "Couldn't delete the chat", theme: "colored" });
     await queryClient.invalidateQueries({ queryKey: ["conversations"] });
     navigate("/");
+    candybar.show({ message: "Chat deleted" });
   };
 
   return (
@@ -90,7 +108,8 @@ export function App() {
         onSearch={setSearch}
         usageLine={usage.data ? formatUsageLine(usage.data) : undefined}
         onNew={() => navigate("/")}
-        onDelete={remove}
+        onRename={setRenaming}
+        onDelete={setDeleting}
         onOpenSettings={() => setSettingsOpen(true)}
       />
       <main className="min-w-0 flex-1">
@@ -110,6 +129,9 @@ export function App() {
         </Routes>
       </main>
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <RenameDialog conversation={renaming} onClose={() => setRenaming(null)} onSave={rename} />
+      <DeleteDialog conversation={deleting} onClose={() => setDeleting(null)} onConfirm={remove} />
+      <MshCandybarHost />
     </div>
   );
 }

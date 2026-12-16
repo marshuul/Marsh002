@@ -8,5 +8,5 @@ export default defineConfig({
     port: 5173,
     proxy: { "/api": "http://127.0.0.1:4317" },
   },
-  test: { environment: "jsdom" },
+  test: { environment: "jsdom", setupFiles: ["./test/setup.ts"] },
 });

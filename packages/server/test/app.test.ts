@@ -49,7 +49,9 @@ describe("security", () => {
     const res = await app.request("/api/v1/health", { headers: H });
     expect(res.status).toBe(200);
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
-    expect(res.headers.get("content-security-policy")).toContain("default-src 'self'");
+    const csp = res.headers.get("content-security-policy") ?? "";
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("font-src 'self' data:");
   });
 
   it("rejects unexpected Host headers (DNS rebinding)", async () => {
