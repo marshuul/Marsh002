@@ -21,7 +21,7 @@ electronLanguages: [en, en-US]
 publish: null
 # This AppImage runtime carries FUSE itself. The default one needs a library newer systems dropped.
 toolsets:
-  appimage: 1.0.2
+  appimage: 1.0.3
 linux:
   executableName: marsh002
   syncDesktopName: true
