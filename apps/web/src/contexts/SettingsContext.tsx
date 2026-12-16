@@ -1,6 +1,9 @@
 import type { Settings } from "@marsh002/core";
-import { type Dispatch, type SetStateAction, useCallback, useMemo } from "react";
+import { createContext, type Dispatch, type SetStateAction, useCallback, useMemo } from "react";
 import { useAuth } from "./AuthContext";
+
+/** True while Settings uses its small-screen layout. */
+export const CompactSettingsContext = createContext(false);
 
 type Appearance = Settings["appearance"];
 export type AppSettings = Pick<

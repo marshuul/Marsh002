@@ -56,7 +56,7 @@ function Workspace() {
                 <Route path="/" element={<Chat />} />
                 <Route path="/chats" element={<AgentChats />} />
                 <Route path="/archives" element={<AgentArchives />} />
-                <Route path="/settings" element={<SettingsView />} />
+                <Route path="/settings/:page?" element={<SettingsView />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>

@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Settings have a side menu on big screens, and a list that opens pages on small ones. Each page has its own address
 - Settings fields fade in an outline when focused, like the other text fields
 - Themes, palettes and fonts each have their own stylesheet
 

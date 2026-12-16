@@ -168,7 +168,7 @@ function ChatSidebar({
   const groups = useMemo(() => groupConversations(index), [index]);
   const isSearch = pathname === "/chats";
   const isArchives = pathname === "/archives";
-  const isSettings = pathname === "/settings";
+  const isSettings = pathname.startsWith("/settings");
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {

@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
+import { CompactSettingsContext } from "../../contexts/SettingsContext";
 
 interface SettingsPageLayoutProps {
   children: ReactNode;
@@ -20,13 +21,17 @@ export default function SettingsPageLayout({
   headerClassName = "",
   withTopPadding = true,
 }: SettingsPageLayoutProps) {
+  // Small screens already show the title next to the back button.
+  const compact = useContext(CompactSettingsContext);
   return (
-    <div className={`page w-full flex flex-col ${withTopPadding ? "pt-2" : "pt-0"} ${className}`}>
-      {title && (
+    <div
+      className={`page w-full flex flex-col ${withTopPadding && !compact ? "pt-2" : "pt-0"} ${compact ? "!animate-none" : ""} ${className}`}
+    >
+      {title && (!compact || actions) && (
         <div
           className={`mb-[20px] ${actions ? "flex items-center justify-between gap-[20px]" : ""} ${headerClassName}`}
         >
-          <h2 className={titleClassName}>{title}</h2>
+          {!compact && <h2 className={titleClassName}>{title}</h2>}
           {actions}
         </div>
       )}

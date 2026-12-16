@@ -1,57 +1,36 @@
-import { type ReactNode, useState } from "react";
-import AssistantSection from "./sections/AssistantSection";
-import ConversationSection from "./sections/agent/ConversationSection";
-import MemorySection from "./sections/agent/MemorySection";
-import CustomizationSection from "./sections/CustomizationSection";
-import ProviderSection from "./sections/ProviderSection";
-import UsageSection from "./sections/UsageSection";
+import { useLayoutEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
+import MobileSettings from "./MobileSettings";
+import SettingsMenu from "./SettingsMenu";
+import { DEFAULT_SETTINGS_PAGE, settingsPageFromPath } from "./settingsNavigation";
+import { useCompactSettings } from "./useCompactSettings";
 
-const SECTIONS: { id: string; label: string; render: () => ReactNode }[] = [
-  { id: "providers", label: "Providers", render: () => <ProviderSection /> },
-  { id: "assistant", label: "Assistant", render: () => <AssistantSection /> },
-  { id: "usage", label: "Usage", render: () => <UsageSection /> },
-  { id: "conversation", label: "Conversation", render: () => <ConversationSection /> },
-  { id: "memory", label: "Memory", render: () => <MemorySection /> },
-  { id: "customization", label: "Themes & Colors", render: () => <CustomizationSection /> },
-];
-
+/** Settings: a menu beside the page, or a list that opens pages when there is little room. */
 export default function SettingsView() {
-  const [active, setActive] = useState(SECTIONS[0].id);
-  const section = SECTIONS.find((item) => item.id === active) ?? SECTIONS[0];
+  const { pathname } = useLocation();
+  const { compact, viewportRef } = useCompactSettings();
+  const page = settingsPageFromPath(pathname) ?? DEFAULT_SETTINGS_PAGE;
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Each page starts at the top. The menu stays mounted, so it keeps its focus.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the page changes
+  useLayoutEffect(() => {
+    scrollRef.current?.scrollTo(0, 0);
+  }, [page.id]);
+
   return (
-    <div className="page flex-1 flex flex-col min-h-0 overflow-hidden">
-      <div
-        role="tablist"
-        aria-label="Settings"
-        className="shrink-0 mt-[70px] px-[20px] flex flex-wrap gap-[6px] max-w-[940px] w-full mx-auto"
-      >
-        {SECTIONS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={item.id === active}
-            onClick={() => setActive(item.id)}
-            className={`outline-none h-[32px] px-[12px] rounded-[12px] text-[15px] font-[500] border transition-colors ${
-              item.id === active
-                ? "bg-[var(--color)] border-[var(--color)] text-[var(--white)]"
-                : "bg-[var(--hover)] border-[var(--focus)] text-[var(--black)] hover:bg-[var(--secondary-hover)]"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-      <div className="flex-1 overflow-y-auto px-[20px] py-[24px]">
-        <div
-          key={section.id}
-          role="tabpanel"
-          aria-label={section.label}
-          className="@container max-w-[900px] mx-auto pb-[40px]"
-        >
-          {section.render()}
+    <div ref={viewportRef} className="flex-1 min-h-0 w-full">
+      {compact === true && <MobileSettings />}
+      {compact === false && (
+        <div ref={scrollRef} className="h-full overflow-y-auto">
+          <div className="mx-auto w-full max-w-[1200px] flex items-start gap-[40px] px-[40px] pt-[70px] pb-[40px]">
+            <SettingsMenu activeId={page.id} />
+            <div key={page.id} className="@container flex-1 min-w-0">
+              {page.content}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
