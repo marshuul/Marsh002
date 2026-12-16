@@ -3,8 +3,8 @@ import { type ReactNode, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CodeBlock } from "./CodeBlock";
-import { CheckIcon, CopyIcon, EditIcon, RefreshIcon } from "./Icons";
-import { iconButton } from "./ui";
+import { CheckIcon, CopyIcon, EditIcon, ResetIcon } from "./Icons";
+import { actionButton, miniButton } from "./ui";
 
 interface Props {
   author: MessageType["role"];
@@ -12,14 +12,24 @@ interface Props {
   tokens?: { input: number | null; output: number | null };
   /** Version switcher, shown under the message when it has siblings. */
   switcher?: ReactNode;
+  /** Keep the action row visible (used for the latest reply). */
+  persistActions?: boolean;
   onEdit?: () => void;
   onRegenerate?: () => void;
 }
 
-const actionsVisibility =
+const hoverReveal =
   "opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100";
 
-export function Message({ author, content, tokens, switcher, onEdit, onRegenerate }: Props) {
+export function Message({
+  author,
+  content,
+  tokens,
+  switcher,
+  persistActions,
+  onEdit,
+  onRegenerate,
+}: Props) {
   const isUser = author === "user";
   const [copied, setCopied] = useState(false);
 
@@ -33,33 +43,24 @@ export function Message({ author, content, tokens, switcher, onEdit, onRegenerat
     }
   };
 
-  const actions = (
-    <div className={`flex items-center gap-0.5 ${actionsVisibility}`}>
-      <button type="button" onClick={copy} aria-label="Copy" className={iconButton}>
-        {copied ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
-      </button>
-      {onEdit && (
-        <button type="button" onClick={onEdit} aria-label="Edit" className={iconButton}>
-          <EditIcon size={15} />
-        </button>
-      )}
-      {onRegenerate && (
-        <button type="button" onClick={onRegenerate} aria-label="Regenerate" className={iconButton}>
-          <RefreshIcon size={15} />
-        </button>
-      )}
-    </div>
-  );
-
   if (isUser) {
     return (
       <div className="group flex w-full flex-col items-end">
-        <div className="max-w-[80%] rounded-[32px] border border-[var(--secondary-hover)] bg-[var(--shiny)] px-5 py-3.5 text-[16px] leading-[1.4] font-medium break-words whitespace-pre-wrap text-[var(--black)] shadow-sm">
+        <div className="chat-font w-full max-w-[80%] self-end rounded-[32px] border border-[var(--secondary-hover)] bg-[var(--shiny)] px-5 py-3.5 text-[16px] leading-[1.4] font-medium break-words whitespace-pre-wrap text-[var(--black)] shadow-sm">
           {content}
         </div>
-        <div className="mt-1 flex min-h-[26px] items-center gap-1 px-3">
+        <div className="flex min-h-[26px] items-center gap-0.5 px-5 pt-1">
           {switcher}
-          {actions}
+          <div className={`flex items-center gap-0.5 ${hoverReveal}`}>
+            <button type="button" onClick={copy} aria-label="Copy" className={miniButton}>
+              {copied ? <CheckIcon size={18} /> : <CopyIcon size={14} />}
+            </button>
+            {onEdit && (
+              <button type="button" onClick={onEdit} aria-label="Edit" className={miniButton}>
+                <EditIcon size={16} />
+              </button>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -67,20 +68,44 @@ export function Message({ author, content, tokens, switcher, onEdit, onRegenerat
 
   return (
     <div className="group flex w-full min-w-0 flex-col">
-      <div className="prose-chat max-w-full break-words">
+      <div className="chat-font prose-chat max-w-full break-words">
         {/* react-markdown does not render raw HTML, so model output cannot inject markup. */}
-        <Markdown remarkPlugins={[remarkGfm]} components={{ pre: CodeBlock }}>
+        <Markdown
+          remarkPlugins={[remarkGfm]}
+          components={{
+            pre: CodeBlock,
+            table: ({ children }) => (
+              <div className="table-wrap">
+                <table>{children}</table>
+              </div>
+            ),
+          }}
+        >
           {content}
         </Markdown>
       </div>
-      <div className="mt-1 flex min-h-[26px] items-center gap-1">
+      <div className="mt-2 flex items-center gap-1">
         {switcher}
+        <div className={`flex items-center gap-1 ${persistActions ? "opacity-100" : hoverReveal}`}>
+          <button type="button" onClick={copy} aria-label="Copy" className={actionButton}>
+            {copied ? <CheckIcon size={18} /> : <CopyIcon size={18} />}
+          </button>
+          {onRegenerate && (
+            <button
+              type="button"
+              onClick={onRegenerate}
+              aria-label="Regenerate"
+              className={actionButton}
+            >
+              <ResetIcon size={18} />
+            </button>
+          )}
+        </div>
         {tokens?.output != null && (
-          <span className="px-1 text-[12px] text-[var(--gray)]">
+          <span className="px-1 text-[12px] font-medium text-[var(--gray)]">
             {tokens.input ?? 0} in · {tokens.output} out
           </span>
         )}
-        {actions}
       </div>
     </div>
   );

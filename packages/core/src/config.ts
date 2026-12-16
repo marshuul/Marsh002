@@ -10,7 +10,7 @@ export type ProviderKind = z.infer<typeof providerKindSchema>;
 export const settingsSchema = z.object({
   assistant: z
     .object({
-      name: z.string().trim().min(1).max(40).default("Void"),
+      name: z.string().trim().min(1).max(40).default("Assistant"),
       systemPrompt: z.string().max(20_000).default("You are a helpful, concise assistant."),
       /** Quick-start chips on the empty screen. */
       suggestions: z

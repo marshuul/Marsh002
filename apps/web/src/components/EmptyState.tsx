@@ -1,6 +1,6 @@
 import { Composer } from "./Composer";
+import { Orb } from "./Orb";
 import { SuggestionChips } from "./SuggestionChips";
-import { VoidOrb } from "./VoidOrb";
 
 interface Props {
   assistantName: string;
@@ -14,9 +14,9 @@ export function EmptyState({ assistantName, suggestions, busy = false, onSend }:
   return (
     <div className="flex h-full flex-col items-center justify-center overflow-hidden px-4">
       <div className="animate-fade-up flex w-full max-w-[680px] flex-col items-center gap-[30px]">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <VoidOrb size={64} label={assistantName} />
-          <p className="text-[22px] font-semibold text-[var(--primary)]">What are we working on?</p>
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Orb size={44} label={assistantName} />
+          <p className="px-3.5 text-[20px] text-[var(--primary)]">What are we working on?</p>
         </div>
         <Composer
           busy={busy}

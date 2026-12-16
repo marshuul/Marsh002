@@ -52,7 +52,7 @@ export function EditMessageComposer({ initialValue, onCancel, onSave }: Props) {
             onCancel();
           }
         }}
-        className="max-h-[200px] min-h-[40px] w-full resize-none rounded-[14px] border border-[var(--focus)] bg-[var(--hover)] px-4 py-2.5 text-[16px] leading-[20px] font-medium text-[var(--primary)] focus:border-[var(--secondary-focus)]"
+        className="chat-font max-h-[200px] min-h-[40px] w-full resize-none rounded-[14px] border border-[var(--focus)] bg-[var(--hover)] px-4 py-2.5 text-[16px] leading-[20px] font-medium text-[var(--primary)] focus:border-[var(--secondary-focus)]"
       />
       <div className="flex items-end justify-between gap-6 pr-0.5">
         <p className="max-w-[440px] text-[12px] leading-[1.4] font-medium text-[var(--gray)]">

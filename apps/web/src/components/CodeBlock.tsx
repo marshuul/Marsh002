@@ -1,6 +1,5 @@
 import { isValidElement, type ReactNode, useState } from "react";
 import { CheckIcon, CopyIcon } from "./Icons";
-import { iconButton } from "./ui";
 
 function textOf(node: ReactNode): string {
   if (typeof node === "string") return node;
@@ -9,7 +8,7 @@ function textOf(node: ReactNode): string {
   return "";
 }
 
-/** Renders a fenced code block with a language label and a copy button. */
+/** Renders a fenced code block: a language header, a copy button and roomy padding. */
 export function CodeBlock({ children }: { children?: ReactNode }) {
   const [copied, setCopied] = useState(false);
   const child = Array.isArray(children) ? children[0] : children;
@@ -27,14 +26,25 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
   };
 
   return (
-    <div className="my-3 overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--solid)]">
-      <div className="flex items-center justify-between border-b border-[var(--border)] py-1 pr-1.5 pl-3.5 text-[12px] font-semibold text-[var(--gray)]">
-        <span>{language ?? "code"}</span>
-        <button type="button" onClick={copy} aria-label="Copy code" className={iconButton}>
-          {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+    <div className="relative my-[14px] rounded-[24px] border border-[var(--border)]">
+      <div className="flex h-[50px] items-center justify-between rounded-t-[24px] bg-[var(--solid)] pr-4 pl-[18px]">
+        <span className="text-[16px] font-semibold text-[var(--gray)] select-none">
+          {language ?? "code"}
+        </span>
+        <button
+          type="button"
+          onClick={copy}
+          aria-label="Copy code"
+          className="flex size-[36px] items-center justify-center rounded-[12px] border border-[var(--focus)] bg-[var(--hover)] text-[var(--gray)] transition-colors duration-150 hover:bg-[var(--secondary-hover)]"
+        >
+          {copied ? <CheckIcon size={18} /> : <CopyIcon size={16} />}
         </button>
       </div>
-      <pre className="overflow-x-auto px-3.5 py-3 text-[14px] leading-[1.55]">{children}</pre>
+      <div dir="ltr" className="overflow-x-auto rounded-b-[24px]">
+        <pre className="m-0 inline-block min-w-full bg-[var(--solid)] px-5 py-6 text-[16px] leading-[1.7] whitespace-pre text-[var(--black)]">
+          {children}
+        </pre>
+      </div>
     </div>
   );
 }

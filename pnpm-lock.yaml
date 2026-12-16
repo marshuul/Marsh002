@@ -222,7 +222,13 @@ importers:
 
   apps/web:
     dependencies:
+      '@fontsource-variable/jetbrains-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource-variable/nunito':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/reddit-sans':
         specifier: ^5.3.1
         version: 5.3.1
       '@marsh002/core':
@@ -930,8 +936,14 @@ packages:
       '@noble/hashes':
         optional: true
 
+  '@fontsource-variable/jetbrains-mono@5.3.1':
+    resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
+
   '@fontsource-variable/nunito@5.3.1':
     resolution: {integrity: sha512-u19JtI1Qw2Hn0875WF1a3ggiLj+hy5pgS+/JDuYOh/YpzK9cOa4M+DyIWXveA23BMaPKXzacelgz7RSswOXjPQ==}
+
+  '@fontsource-variable/reddit-sans@5.3.1':
+    resolution: {integrity: sha512-RxZVR5U1C7D5GOWgE9V1X1EfzFudSEzOg7Oo/2CPxo3nlYAUSddH9S3CTB1EwofBcozrbesVPlV5eTXPo6xVew==}
 
   '@hono/node-server@2.1.12':
     resolution: {integrity: sha512-OgjlUO5pFUPNRYfymDdtefyUZyzD8cEf5PspbyL/zypoJpQnJVpkllrVA52JUhIM4te4f7atommq9hqij4MqHQ==}
@@ -3873,7 +3885,11 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 1.8.2
 
+  '@fontsource-variable/jetbrains-mono@5.3.1': {}
+
   '@fontsource-variable/nunito@5.3.1': {}
+
+  '@fontsource-variable/reddit-sans@5.3.1': {}
 
   '@hono/node-server@2.1.12(hono@5.0.3)':
     dependencies:

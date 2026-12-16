@@ -65,7 +65,7 @@ export function App() {
     if (theme) applyTheme(theme.mode, theme.accent);
   }, [theme, applyTheme]);
 
-  const assistantName = settings.data?.settings.assistant.name ?? "Void";
+  const assistantName = settings.data?.settings.assistant.name ?? "Assistant";
   const suggestions = settings.data?.settings.assistant.suggestions ?? [];
 
   const startChat = async (initialMessage?: string) => {
@@ -85,7 +85,6 @@ export function App() {
   return (
     <div className="flex h-full">
       <Sidebar
-        assistantName={assistantName}
         conversations={conversations.data?.conversations ?? []}
         search={search}
         onSearch={setSearch}

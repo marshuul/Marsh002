@@ -6,7 +6,7 @@ interface Props {
 }
 
 /** The assistant's mark: a slowly morphing orb tinted with the accent color. */
-export function VoidOrb({ size = 44, active = false, label }: Props) {
+export function Orb({ size = 44, active = false, label }: Props) {
   const a11y = label ? { role: "img", "aria-label": label } : { "aria-hidden": true };
   return (
     <div {...a11y} className="relative shrink-0" style={{ width: size, height: size }}>

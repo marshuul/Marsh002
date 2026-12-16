@@ -3,7 +3,7 @@ import { defaultSettings, settingsSchema } from "../src";
 
 describe("settings", () => {
   it("fills every default from an empty object", () => {
-    expect(defaultSettings.assistant.name).toBe("Void");
+    expect(defaultSettings.assistant.name).toBe("Assistant");
     expect(defaultSettings.provider.kind).toBe("echo");
     expect(defaultSettings.limits.requestsPerMinute).toBe(30);
   });

@@ -9,7 +9,7 @@ interface Props {
   placeholder?: string;
 }
 
-const MAX_HEIGHT = 200;
+const MAX_HEIGHT = 400;
 
 /** The message box: rounded card with an auto-growing textarea and a send/stop button. */
 export function Composer({ busy, onSend, onStop, autoFocus, placeholder = "Message" }: Props) {
@@ -34,7 +34,7 @@ export function Composer({ busy, onSend, onStop, autoFocus, placeholder = "Messa
   const canSend = text.trim().length > 0 && !busy;
 
   return (
-    <div className="flex w-full items-end gap-2 rounded-[24px] border border-[var(--border)] bg-[var(--solid)] py-2.5 pr-3.5 pl-4 shadow-[0px_4px_14px_#00000020] transition-colors duration-300 focus-within:border-[var(--secondary-focus)]">
+    <div className="flex w-full items-end gap-2 rounded-[24px] border border-[var(--border)] bg-[var(--solid)] py-2.5 pr-3.5 pl-[18px] shadow-[0px_4px_14px_#00000020] transition-all duration-300 ease-out focus-within:border-[var(--secondary-hover)]">
       <textarea
         ref={ref}
         rows={1}
@@ -50,28 +50,34 @@ export function Composer({ busy, onSend, onStop, autoFocus, placeholder = "Messa
         }}
         placeholder={placeholder}
         aria-label="Message"
-        className="max-h-[200px] min-h-[34px] flex-1 resize-none bg-transparent py-1 text-[16px] leading-[24px] font-medium text-[var(--primary)] placeholder:text-[var(--gray)]"
+        className="chat-font block max-h-[400px] min-h-[34px] w-full resize-none overscroll-contain bg-transparent py-[5px] text-[16px] leading-[1.5] font-medium text-[var(--primary)] placeholder:text-[var(--gray)]"
       />
-      {busy ? (
-        <button
-          type="button"
-          onClick={onStop}
-          aria-label="Stop"
-          className="flex h-[34px] w-[42px] shrink-0 items-center justify-center rounded-[14px] bg-[var(--secondary-focus)] text-[var(--primary)] transition-colors hover:bg-[var(--focus)]"
-        >
-          <StopIcon size={16} />
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={submit}
-          disabled={!canSend}
-          aria-label="Send"
-          className="flex h-[34px] w-[42px] shrink-0 items-center justify-center rounded-[14px] bg-[var(--color)] text-[var(--white)] transition-opacity hover:opacity-90 disabled:opacity-30"
-        >
-          <ArrowUpIcon size={20} />
-        </button>
-      )}
+      <div className="flex shrink-0 items-center pb-px">
+        {busy ? (
+          <button
+            type="button"
+            onClick={onStop}
+            aria-label="Stop"
+            className="flex h-[31px] w-[40px] shrink-0 items-center justify-center rounded-[14px] bg-[var(--error-background)] text-[var(--error-text)] transition-colors duration-200 hover:opacity-80"
+          >
+            <StopIcon size={18} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={submit}
+            disabled={!canSend}
+            aria-label="Send"
+            className={`flex h-[31px] w-[40px] shrink-0 items-center justify-center rounded-[14px] transition-all duration-200 ${
+              canSend
+                ? "bg-[var(--color)] text-[var(--white)] hover:opacity-90"
+                : "cursor-not-allowed bg-[var(--focus)] text-[var(--gray)]"
+            }`}
+          >
+            <ArrowUpIcon size={20} />
+          </button>
+        )}
+      </div>
     </div>
   );
 }

@@ -140,6 +140,7 @@ export function ChatView({
         author={m.role}
         content={m.content}
         tokens={{ input: m.inputTokens, output: m.outputTokens }}
+        persistActions={!busy && m.id === path.at(-1)?.id}
         switcher={
           siblings.length > 1 ? (
             <BranchSwitcher
@@ -160,7 +161,7 @@ export function ChatView({
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto flex max-w-[760px] flex-col gap-5 px-5 pt-8 pb-6">
+        <div className="mx-auto flex w-full max-w-[820px] flex-col gap-[18px] px-10 pt-12 pb-8 max-[540px]:px-5">
           {visible.map(renderMessage)}
           {live?.pendingUser && <Message author="user" content={live.pendingUser} />}
           {draft && <Message author="assistant" content={draft} />}
@@ -176,7 +177,7 @@ export function ChatView({
           <div ref={bottomRef} />
         </div>
       </div>
-      <div className="mx-auto w-full max-w-[760px] px-5 pb-4">
+      <div className="mx-auto w-full max-w-[760px] px-4 pb-4">
         <Composer
           busy={busy}
           onSend={send}
