@@ -70,8 +70,13 @@ async function launch() {
       if (await evaluate(expression)) return console.log(`ok: ${what}`);
       await sleep(500);
     }
-    throw new Error(`Timed out: ${what}`);
+    const state = await evaluate(
+      "JSON.stringify({ focus: document.hasFocus(), visible: document.visibilityState, draft: document.querySelector('textarea')?.value, text: document.body.innerText.slice(0, 600) })",
+    );
+    throw new Error(`Timed out: ${what}\n${state}`);
   };
+  // Nobody clicks on the window on a build machine, so it would never count as focused.
+  await command("Emulation.setFocusEmulationEnabled", { enabled: true });
   const close = async () => {
     void command("Browser.close");
     await Promise.race([exited, sleep(10_000).then(stop)]);
