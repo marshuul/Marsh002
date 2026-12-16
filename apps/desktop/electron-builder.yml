@@ -1,18 +1,45 @@
 appId: dev.marsh002.app
 productName: Marsh002
+copyright: Copyright 2026 Marsh002
+artifactName: Marsh002-${version}-${os}-${arch}.${ext}
 directories:
   output: release
+  buildResources: build
 files:
   - dist/**
   - package.json
+  - "!**/node_modules/better-sqlite3/{src,deps}/**"
+extraResources:
+  - { from: ../../LICENSE, to: LICENSE.txt }
+  - { from: ../../NOTICE, to: NOTICE.txt }
+  - { from: ../../THIRD_PARTY_LICENSES.md, to: THIRD_PARTY_LICENSES.md }
 asarUnpack:
-  - "**/node_modules/better-sqlite3/**"
-npmRebuild: true
+  - "**/node_modules/better-sqlite3/prebuilds/**"
+# better-sqlite3 ships builds that work in Node and Electron alike.
+npmRebuild: false
+electronLanguages: [en, en-US]
+publish: null
+# This AppImage runtime carries FUSE itself. The default one needs a library newer systems dropped.
+toolsets:
+  appimage: 1.0.2
 linux:
-  target: [AppImage]
+  executableName: marsh002
+  syncDesktopName: true
+  target: [AppImage, deb, tar.gz]
   category: Utility
+  synopsis: A chat app for your own AI assistant
+  maintainer: marshuul <marshuul@users.noreply.github.com>
+  vendor: Marsh002
 mac:
-  target: [dmg]
+  # No Apple developer certificate yet: an ad-hoc signature is the minimum Apple silicon accepts.
+  identity: "-"
+  hardenedRuntime: false
+  target:
+    - { target: dmg, arch: [arm64, x64] }
   category: public.app-category.productivity
 win:
-  target: [nsis]
+  target:
+    - { target: nsis, arch: [x64] }
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true

@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Settings } from "@marsh002/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -258,6 +259,36 @@ describe("images", () => {
       expect((await post({ conversationId: "chat-1", image: bad })).status).toBeGreaterThanOrEqual(
         400,
       );
+  });
+});
+
+describe("the web app", () => {
+  it("is served from any working directory, without leaving its folder", async () => {
+    const webRoot = join(directory.path, "web");
+    mkdirSync(webRoot);
+    writeFileSync(join(webRoot, "index.html"), "<title>app</title>");
+    writeFileSync(join(webRoot, "app.js"), "ready");
+    writeFileSync(join(directory.path, "private.txt"), "private");
+    await server.close();
+    const before = process.cwd();
+    process.chdir(tmpdir());
+    try {
+      server = await startServer({ dataDir: directory.path, port: 0, webRoot });
+      const read = async (path: string) => (await fetch(`${server.url}${path}`)).text();
+      expect(await read("/")).toContain("app");
+      expect(await read("/app.js")).toBe("ready");
+      expect(await read("/settings/usage")).toContain("<title>app</title>");
+      expect(await read("/..%2fprivate.txt")).not.toContain("private");
+      expect(await read("/%2e%2e/private.txt")).not.toContain("private");
+    } finally {
+      process.chdir(before);
+    }
+  });
+
+  it("reports a port that is already taken", async () => {
+    await expect(startServer({ dataDir: directory.path, port: server.port })).rejects.toMatchObject(
+      { code: "EADDRINUSE" },
+    );
   });
 });
 

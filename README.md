@@ -22,7 +22,7 @@ on your machine. Chats live in a local SQLite file, and your API key never reach
 
 _The replies in these screenshots are sample text from a local test server._
 
-> **Status: early (0.2).** The app works and its core is tested, but the provider adapters are
+> **Status: early (0.3).** The app works and its core is tested, but the provider adapters are
 > tested against simulated responses. If something breaks with your real account, please
 > [open an issue](https://github.com/marshuul/Marsh002/issues). See the [roadmap](docs/ROADMAP.md).
 
@@ -49,7 +49,16 @@ _The replies in these screenshots are sample text from a local test server._
 - Token details for every reply
 - Light and dark themes, 47 color palettes, your own custom theme, and fonts for the app and the conversation
 
-## Quick start
+## Download
+
+Get the desktop app for Windows, macOS or Linux from the
+[latest release](https://github.com/marshuul/Marsh002/releases/latest). The files are not signed yet,
+so your system shows a warning the first time. The release page explains how to get past it.
+
+The app opens in a demo mode that repeats what you send, so you can look around without a key. To
+connect a real model, open **Settings → Providers**.
+
+## Run from source
 
 You need Node.js 22 or newer and [pnpm](https://pnpm.io).
 
@@ -59,8 +68,8 @@ pnpm build
 node packages/server/dist/main.js
 ```
 
-Open http://127.0.0.1:4317. It starts in a demo mode that repeats what you send, so you can look
-around without a key. To connect a real model, open **Settings → Providers**.
+Open http://127.0.0.1:4317. The desktop app and this server use the same folder, so both show the
+same chats.
 
 For development with hot reload:
 

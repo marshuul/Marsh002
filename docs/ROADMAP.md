@@ -27,7 +27,8 @@ Ordered roughly by priority. Contributions are welcome on any item.
 **Platform**
 
 - [ ] OS keychain storage for API keys on desktop
-- [ ] Desktop releases with auto-update
+- [x] Desktop downloads
+- [ ] Signed desktop builds with auto-update
 - [ ] Docker image
 - [ ] Accessibility audit
 - [ ] Smaller first download (split diagrams and highlighting further)

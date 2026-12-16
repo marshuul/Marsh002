@@ -36,7 +36,7 @@ export function startServer(options: StartOptions = {}): Promise<RunningServer> 
   });
   const host = options.host ?? "127.0.0.1";
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const server = serve(
       { fetch: app.fetch, hostname: host, port: options.port ?? 4317 },
       (info) => {
@@ -55,5 +55,10 @@ export function startServer(options: StartOptions = {}): Promise<RunningServer> 
         });
       },
     );
+    server.once("error", (error) => {
+      runtime.store.close();
+      setRuntime(undefined);
+      reject(error);
+    });
   });
 }

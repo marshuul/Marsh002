@@ -61,6 +61,10 @@
 
 ## Desktop
 
-`better-sqlite3` is a native module, and `electron-builder` rebuilds it for Electron when packaging.
-In development the desktop window shows the dev server instead of embedding one, so the Node and
-Electron builds of that module never clash.
+The window loads the same server, started inside the app on a fixed local port with an access token
+made at each launch. `better-sqlite3` ships one build per system that works in Node and Electron
+alike. In development the window shows the dev server instead.
+
+To release: raise the version in every `package.json`, move the changelog entries under it, and push
+a tag such as `v0.3.0`. `.github/workflows/release.yml` builds and starts the app on all three
+systems and prepares a draft release to review and publish.

@@ -200,13 +200,13 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@marsh002/server':
-        specifier: workspace:*
-        version: link:../../packages/server
       better-sqlite3:
         specifier: ^13.2.0
         version: 13.2.0
     devDependencies:
+      '@marsh002/server':
+        specifier: workspace:*
+        version: link:../../packages/server
       '@marsh002/web':
         specifier: workspace:*
         version: link:../web

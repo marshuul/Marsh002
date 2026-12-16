@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, resolve } from "node:path";
 import type { HttpBindings } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { RESPONSE_ALREADY_SENT } from "@hono/node-server/utils/response";
@@ -86,7 +86,8 @@ export function createApp(options: AppOptions = {}) {
   app.all("/api/*", (c) => c.json({ error: "Not found" }, 404));
 
   if (options.webRoot && existsSync(join(options.webRoot, "index.html"))) {
-    const root = relative(process.cwd(), options.webRoot) || ".";
+    // An absolute path: the desktop app can be started from any folder, or from another drive.
+    const root = resolve(options.webRoot);
     app.use("/*", serveStatic({ root }));
     app.get("*", serveStatic({ root, path: "index.html" }));
   }

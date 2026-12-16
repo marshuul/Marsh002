@@ -6,8 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
 ### Added
 
+- Desktop downloads for Windows, macOS and Linux, built and started once by GitHub Actions
 - 38 more color palettes, 47 in total
 - Custom theme: pick your own accent, background, panels, borders, text and links for both themes
 - Attached images are saved with their chat, and images waiting in the message box survive a refresh
@@ -21,6 +24,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The desktop app keeps drafts and window preferences between launches, can be started from any folder,
+  and has a right-click menu for text
 - Attachments above a message scroll instead of being cut off, with a fade on the side that has more
 - A message bubble fits its own text, whatever is attached above it
 
