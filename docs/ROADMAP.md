@@ -4,7 +4,7 @@ Ordered roughly by priority. Contributions welcome on any item.
 
 **Chat experience**
 
-- [ ] Edit a message and regenerate (UI for the existing message tree)
+- [x] Edit a message and regenerate, with version switching
 - [ ] Conversation search
 - [ ] Code block syntax highlighting and copy button
 - [ ] Image attachments and pasted-content blocks

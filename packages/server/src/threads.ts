@@ -1,6 +1,6 @@
 import type { ProviderMessage } from "@marsh002/core";
 
-interface ThreadMessage {
+export interface ThreadMessage {
   id: string;
   parentId: string | null;
   role: "user" | "assistant";

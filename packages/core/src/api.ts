@@ -7,6 +7,8 @@ export const conversationSchema = z.object({
   title: z.string(),
   createdAt: z.number(),
   updatedAt: z.number(),
+  /** Leaf of the branch currently shown. */
+  activeLeafId: z.string().nullable(),
 });
 export type Conversation = z.infer<typeof conversationSchema>;
 
@@ -28,9 +30,14 @@ export const createConversationSchema = z.object({
   title: z.string().trim().min(1).max(200).optional(),
 });
 
-export const renameConversationSchema = z.object({
-  title: z.string().trim().min(1).max(200),
-});
+export const updateConversationSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200).optional(),
+    activeLeafId: z.string().min(1).optional(),
+  })
+  .refine((v) => v.title !== undefined || v.activeLeafId !== undefined, {
+    message: "Provide a title or an activeLeafId",
+  });
 
 export const sendMessageSchema = z.object({
   content: z.string().trim().min(1).max(100_000),

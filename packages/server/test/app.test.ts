@@ -181,3 +181,73 @@ describe("conversations and chat", () => {
     expect((await send()).status).toBe(429);
   });
 });
+
+describe("branching", () => {
+  type Thread = {
+    conversation: { activeLeafId: string | null };
+    messages: { id: string; role: string; parentId: string | null; content: string }[];
+  };
+  const getThread = async (id: string) =>
+    (await (await app.request(`/api/v1/conversations/${id}`, { headers: H })).json()) as Thread;
+  const post = (path: string, body?: unknown) =>
+    app.request(path, {
+      method: "POST",
+      headers: JSON_H,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+
+  it("edits a message into a sibling branch and regenerates a reply", async () => {
+    const id = await createConversation();
+    await (await post(`/api/v1/conversations/${id}/messages`, { content: "first" })).text();
+    await (await post(`/api/v1/conversations/${id}/messages`, { content: "second" })).text();
+    let thread = await getThread(id);
+    const [u1, a1, u2, a2] = thread.messages;
+    if (!u1 || !a1 || !u2 || !a2) throw new Error("expected 4 messages");
+    expect(thread.conversation.activeLeafId).toBe(a2.id);
+
+    // Edit "second": new user message with the same parent as u2.
+    await (
+      await post(`/api/v1/conversations/${id}/messages`, {
+        content: "second (edited)",
+        parentId: u2.parentId,
+      })
+    ).text();
+    thread = await getThread(id);
+    expect(thread.messages).toHaveLength(6);
+    const edited = thread.messages.find((m) => m.content === "second (edited)");
+    expect(edited?.parentId).toBe(a1.id);
+    // The provider only saw the edited branch, not the old "second".
+    const reply = thread.messages.find((m) => m.parentId === edited?.id);
+    expect(reply?.content).toBe("You said: second (edited)");
+    expect(thread.conversation.activeLeafId).toBe(reply?.id);
+
+    // Regenerate the first reply: a new sibling under u1.
+    await (await post(`/api/v1/conversations/${id}/messages/${a1.id}/regenerate`)).text();
+    thread = await getThread(id);
+    expect(thread.messages.filter((m) => m.parentId === u1.id)).toHaveLength(2);
+
+    // Switch back to the original branch.
+    const patch = await app.request(`/api/v1/conversations/${id}`, {
+      method: "PATCH",
+      headers: JSON_H,
+      body: JSON.stringify({ activeLeafId: a2.id }),
+    });
+    expect(patch.status).toBe(200);
+    expect((await getThread(id)).conversation.activeLeafId).toBe(a2.id);
+  });
+
+  it("rejects regenerating a user message and unknown leaves", async () => {
+    const id = await createConversation();
+    await (await post(`/api/v1/conversations/${id}/messages`, { content: "hi" })).text();
+    const [u1] = (await getThread(id)).messages;
+    expect((await post(`/api/v1/conversations/${id}/messages/${u1?.id}/regenerate`)).status).toBe(
+      400,
+    );
+    const bad = await app.request(`/api/v1/conversations/${id}`, {
+      method: "PATCH",
+      headers: JSON_H,
+      body: JSON.stringify({ activeLeafId: "nope" }),
+    });
+    expect(bad.status).toBe(400);
+  });
+});

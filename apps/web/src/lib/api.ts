@@ -28,19 +28,19 @@ function authHeaders(): Record<string, string> {
 /** Typed JSON client. Types come straight from the server's route definitions. */
 export const api = hc<AppType>("/", { headers: authHeaders }).api.v1;
 
-/** Sends a message and yields server-sent events as they arrive. */
-export async function* sendMessage(
-  conversationId: string,
-  input: SendMessageInput,
+/** POSTs to a streaming endpoint and yields server-sent events as they arrive. */
+async function* streamRequest(
+  url: string,
+  body: unknown,
   signal?: AbortSignal,
 ): AsyncGenerator<ChatStreamEvent> {
   const init: RequestInit = {
     method: "POST",
     headers: { "content-type": "application/json", ...authHeaders() },
-    body: JSON.stringify(input),
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   };
   if (signal) init.signal = signal;
-  const res = await fetch(`/api/v1/conversations/${conversationId}/messages`, init);
+  const res = await fetch(url, init);
   if (!res.ok || !res.body) {
     const reason =
       res.status === 429 ? "Rate limit reached. Try again in a moment." : "Request failed.";
@@ -67,4 +67,26 @@ export async function* sendMessage(
       boundary = buffer.indexOf("\n\n");
     }
   }
+}
+
+/** Sends a message. Set `parentId` to an earlier message's parent to edit it as a new branch. */
+export function sendMessage(
+  conversationId: string,
+  input: SendMessageInput,
+  signal?: AbortSignal,
+): AsyncGenerator<ChatStreamEvent> {
+  return streamRequest(`/api/v1/conversations/${conversationId}/messages`, input, signal);
+}
+
+/** Regenerates an assistant reply as a new sibling branch. */
+export function regenerate(
+  conversationId: string,
+  messageId: string,
+  signal?: AbortSignal,
+): AsyncGenerator<ChatStreamEvent> {
+  return streamRequest(
+    `/api/v1/conversations/${conversationId}/messages/${messageId}/regenerate`,
+    undefined,
+    signal,
+  );
 }

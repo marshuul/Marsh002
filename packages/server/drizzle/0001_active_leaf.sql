@@ -1,0 +1,1 @@
+ALTER TABLE `conversations` ADD `active_leaf_id` text;

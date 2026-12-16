@@ -5,6 +5,8 @@ export const conversations = sqliteTable("conversations", {
   title: text("title").notNull(),
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
+  /** Leaf of the branch currently shown in the UI. */
+  activeLeafId: text("active_leaf_id"),
 });
 
 export const messages = sqliteTable(

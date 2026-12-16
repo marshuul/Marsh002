@@ -6,15 +6,16 @@ import { zValidator } from "@hono/zod-validator";
 import {
   type ChatStreamEvent,
   createConversationSchema,
+  type Message,
   type ProviderAdapter,
   ProviderError,
-  renameConversationSchema,
   sendMessageSchema,
   settingsSchema,
+  updateConversationSchema,
 } from "@marsh002/core";
 import { createProvider } from "@marsh002/providers";
-import { asc, desc, eq, sql } from "drizzle-orm";
-import { Hono } from "hono";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { type Context, Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { streamSSE } from "hono/streaming";
 import { z } from "zod";
@@ -27,7 +28,7 @@ import {
   type SecurityOptions,
 } from "./security";
 import type { SecretStore, SettingsStore } from "./storage";
-import { buildThread, titleFromMessage, toProviderMessages } from "./threads";
+import { buildThread, type ThreadMessage, titleFromMessage, toProviderMessages } from "./threads";
 
 export interface AppDeps {
   db: Db;
@@ -50,6 +51,96 @@ const DEFAULT_TITLE = "New chat";
 export function createApp(deps: AppDeps) {
   const { db, settings, secrets } = deps;
   const makeProvider = deps.providerFactory ?? createProvider;
+
+  const chatLimiter = rateLimiter(() => settings.get().limits.requestsPerMinute);
+
+  const findConversation = (id: string) =>
+    db.select().from(conversations).where(eq(conversations.id, id)).get();
+
+  const loadMessages = (conversationId: string) =>
+    db
+      .select()
+      .from(messages)
+      .where(eq(messages.conversationId, conversationId))
+      .orderBy(asc(messages.seq))
+      .all();
+
+  /** Streams a model reply for `thread` and stores it as a child of the thread's last message. */
+  function streamReply(
+    c: Context,
+    opts: {
+      conversationId: string;
+      thread: ThreadMessage[];
+      userRow?: typeof messages.$inferInsert;
+    },
+  ) {
+    const { conversationId, thread, userRow } = opts;
+    const parent = thread.at(-1);
+    const current = settings.get();
+
+    return streamSSE(c, async (stream) => {
+      const send = (event: ChatStreamEvent) => stream.writeSSE({ data: JSON.stringify(event) });
+      const abort = new AbortController();
+      stream.onAbort(() => abort.abort());
+
+      if (userRow) await send({ type: "user", message: userRow as Message });
+      let text = "";
+      let usage = { inputTokens: 0, outputTokens: 0 };
+      try {
+        const provider = makeProvider({
+          kind: current.provider.kind,
+          apiKey: secrets.getApiKey(),
+          baseUrl: current.provider.baseUrl,
+        });
+        const events = provider.stream(
+          {
+            model: current.provider.model,
+            maxOutputTokens: current.provider.maxOutputTokens,
+            messages: toProviderMessages(current.assistant.systemPrompt, thread),
+          },
+          abort.signal,
+        );
+        for await (const event of events) {
+          if (event.type === "text") {
+            text += event.delta;
+            await send({ type: "text", delta: event.delta });
+          } else if (event.type === "usage") {
+            usage = event.usage;
+          }
+        }
+      } catch (err) {
+        if (!abort.signal.aborted) {
+          const message =
+            err instanceof ProviderError
+              ? `The provider returned an error${err.status ? ` (HTTP ${err.status})` : ""}.`
+              : err instanceof Error && err.message.includes("API key")
+                ? "No API key is configured for this provider."
+                : "Something went wrong while generating a reply.";
+          await send({ type: "error", message });
+        }
+      }
+
+      if (text && parent) {
+        const assistantRow = {
+          id: randomUUID(),
+          conversationId,
+          parentId: parent.id,
+          role: "assistant" as const,
+          content: text,
+          model: current.provider.model,
+          inputTokens: usage.inputTokens,
+          outputTokens: usage.outputTokens,
+          createdAt: Date.now(),
+        };
+        db.insert(messages).values(assistantRow).run();
+        db.update(conversations)
+          .set({ updatedAt: Date.now(), activeLeafId: assistantRow.id })
+          .where(eq(conversations.id, conversationId))
+          .run();
+        if (!abort.signal.aborted) await send({ type: "done", message: assistantRow });
+      }
+    });
+  }
 
   const api = new Hono()
     .get("/health", (c) => c.json({ ok: true, name: "marsh002" }))
@@ -101,32 +192,34 @@ export function createApp(deps: AppDeps) {
         title: c.req.valid("json").title ?? DEFAULT_TITLE,
         createdAt: now,
         updatedAt: now,
+        activeLeafId: null,
       };
       db.insert(conversations).values(row).run();
       return c.json({ conversation: row }, 201);
     })
     .get("/conversations/:id", (c) => {
-      const conversation = db
-        .select()
-        .from(conversations)
-        .where(eq(conversations.id, c.req.param("id")))
-        .get();
+      const conversation = findConversation(c.req.param("id"));
       if (!conversation) return c.json({ error: "Not found" }, 404);
-      const rows = db
-        .select()
-        .from(messages)
-        .where(eq(messages.conversationId, conversation.id))
-        .orderBy(asc(messages.seq))
-        .all();
+      const rows = loadMessages(conversation.id);
       return c.json({ conversation, messages: rows.map(({ seq: _seq, ...m }) => m) });
     })
-    .patch("/conversations/:id", zValidator("json", renameConversationSchema), (c) => {
-      const result = db
-        .update(conversations)
-        .set({ title: c.req.valid("json").title })
-        .where(eq(conversations.id, c.req.param("id")))
-        .run();
-      return result.changes ? c.json({ ok: true }) : c.json({ error: "Not found" }, 404);
+    .patch("/conversations/:id", zValidator("json", updateConversationSchema), (c) => {
+      const id = c.req.param("id");
+      const input = c.req.valid("json");
+      if (!findConversation(id)) return c.json({ error: "Not found" }, 404);
+      const changes: { title?: string; activeLeafId?: string } = {};
+      if (input.title !== undefined) changes.title = input.title;
+      if (input.activeLeafId !== undefined) {
+        const leaf = db
+          .select({ id: messages.id })
+          .from(messages)
+          .where(and(eq(messages.id, input.activeLeafId), eq(messages.conversationId, id)))
+          .get();
+        if (!leaf) return c.json({ error: "Unknown message" }, 400);
+        changes.activeLeafId = input.activeLeafId;
+      }
+      db.update(conversations).set(changes).where(eq(conversations.id, id)).run();
+      return c.json({ ok: true });
     })
     .delete("/conversations/:id", (c) => {
       const result = db
@@ -136,32 +229,27 @@ export function createApp(deps: AppDeps) {
       return result.changes ? c.json({ ok: true }) : c.json({ error: "Not found" }, 404);
     })
 
+    // Send a message. `parentId` omitted continues the active branch; setting it to an
+    // earlier message's parent creates an edited sibling (a new branch).
     .post(
       "/conversations/:id/messages",
-      rateLimiter(() => settings.get().limits.requestsPerMinute),
+      chatLimiter,
       zValidator("json", sendMessageSchema),
       (c) => {
         const conversationId = c.req.param("id");
-        const conversation = db
-          .select()
-          .from(conversations)
-          .where(eq(conversations.id, conversationId))
-          .get();
+        const conversation = findConversation(conversationId);
         if (!conversation) return c.json({ error: "Not found" }, 404);
 
         const input = c.req.valid("json");
-        const all = db
-          .select()
-          .from(messages)
-          .where(eq(messages.conversationId, conversationId))
-          .orderBy(asc(messages.seq))
-          .all();
-        const parentId = input.parentId === undefined ? (all.at(-1)?.id ?? null) : input.parentId;
+        const all = loadMessages(conversationId);
+        const parentId =
+          input.parentId === undefined
+            ? (conversation.activeLeafId ?? all.at(-1)?.id ?? null)
+            : input.parentId;
         if (parentId !== null && !all.some((m) => m.id === parentId)) {
           return c.json({ error: "Unknown parent message" }, 400);
         }
 
-        const now = Date.now();
         const userRow = {
           id: randomUUID(),
           conversationId,
@@ -171,83 +259,38 @@ export function createApp(deps: AppDeps) {
           model: null,
           inputTokens: null,
           outputTokens: null,
-          createdAt: now,
+          createdAt: Date.now(),
         };
         db.insert(messages).values(userRow).run();
-        if (all.length === 0 && conversation.title === DEFAULT_TITLE) {
-          db.update(conversations)
-            .set({ title: titleFromMessage(input.content) })
-            .where(eq(conversations.id, conversationId))
-            .run();
-        }
+        db.update(conversations)
+          .set({
+            activeLeafId: userRow.id,
+            ...(all.length === 0 && conversation.title === DEFAULT_TITLE
+              ? { title: titleFromMessage(input.content) }
+              : {}),
+          })
+          .where(eq(conversations.id, conversationId))
+          .run();
 
-        const current = settings.get();
-        const thread = buildThread([...all, userRow], userRow.id);
-
-        return streamSSE(c, async (stream) => {
-          const send = (event: ChatStreamEvent) => stream.writeSSE({ data: JSON.stringify(event) });
-          const abort = new AbortController();
-          stream.onAbort(() => abort.abort());
-
-          await send({ type: "user", message: userRow });
-          let text = "";
-          let usage = { inputTokens: 0, outputTokens: 0 };
-          try {
-            const provider = makeProvider({
-              kind: current.provider.kind,
-              apiKey: secrets.getApiKey(),
-              baseUrl: current.provider.baseUrl,
-            });
-            const events = provider.stream(
-              {
-                model: current.provider.model,
-                maxOutputTokens: current.provider.maxOutputTokens,
-                messages: toProviderMessages(current.assistant.systemPrompt, thread),
-              },
-              abort.signal,
-            );
-            for await (const event of events) {
-              if (event.type === "text") {
-                text += event.delta;
-                await send({ type: "text", delta: event.delta });
-              } else if (event.type === "usage") {
-                usage = event.usage;
-              }
-            }
-          } catch (err) {
-            if (!abort.signal.aborted) {
-              const message =
-                err instanceof ProviderError
-                  ? `The provider returned an error${err.status ? ` (HTTP ${err.status})` : ""}.`
-                  : err instanceof Error && err.message.includes("API key")
-                    ? "No API key is configured for this provider."
-                    : "Something went wrong while generating a reply.";
-              await send({ type: "error", message });
-            }
-          }
-
-          if (text) {
-            const assistantRow = {
-              id: randomUUID(),
-              conversationId,
-              parentId: userRow.id,
-              role: "assistant" as const,
-              content: text,
-              model: current.provider.model,
-              inputTokens: usage.inputTokens,
-              outputTokens: usage.outputTokens,
-              createdAt: Date.now(),
-            };
-            db.insert(messages).values(assistantRow).run();
-            db.update(conversations)
-              .set({ updatedAt: Date.now() })
-              .where(eq(conversations.id, conversationId))
-              .run();
-            if (!abort.signal.aborted) await send({ type: "done", message: assistantRow });
-          }
+        return streamReply(c, {
+          conversationId,
+          thread: buildThread([...all, userRow], userRow.id),
+          userRow,
         });
       },
-    );
+    )
+
+    // Regenerate an assistant reply as a new sibling branch.
+    .post("/conversations/:id/messages/:messageId/regenerate", chatLimiter, (c) => {
+      const conversationId = c.req.param("id");
+      if (!findConversation(conversationId)) return c.json({ error: "Not found" }, 404);
+      const all = loadMessages(conversationId);
+      const target = all.find((m) => m.id === c.req.param("messageId"));
+      if (target?.role !== "assistant" || !target.parentId) {
+        return c.json({ error: "Only assistant replies can be regenerated" }, 400);
+      }
+      return streamReply(c, { conversationId, thread: buildThread(all, target.parentId) });
+    });
 
   const app = new Hono()
     .use(

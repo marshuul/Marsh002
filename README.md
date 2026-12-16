@@ -12,7 +12,7 @@ never reaches the browser.
 
 ## What works today
 
-- Streaming chat with a message tree (the storage model for edit/regenerate branches)
+- Streaming chat with edit, regenerate and version switching (branches are stored as a message tree)
 - Providers: Anthropic, any OpenAI-compatible API (OpenAI, Ollama, OpenRouter, xAI, Groq…), and an offline `echo` provider for trying it without a key
 - Per-message token usage and a total usage view
 - Configurable assistant name, system prompt, theme and accent color
