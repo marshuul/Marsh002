@@ -8,8 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- 39 more color palettes, 48 in total
-- Custom colors: pick your own accent, background, panels, borders, text and links for both themes
+- 38 more color palettes, 47 in total
+- Custom theme: pick your own accent, background, panels, borders, text and links for both themes
 
 ### Changed
 

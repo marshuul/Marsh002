@@ -867,33 +867,6 @@
   --in: #b9eef4;
 }
 
-/* Grove (inspired by gruvbox-material-dark + tweakcn kodama-grove) */
-[data-color="acidrain"] {
-  --white: #f8f7ee;
-  --solid: #eeeddf;
-  --shiny: #e3e3ce;
-  --border: #cecfb5;
-  --color: #627140;
-  --color-shade: #4e5c31;
-  --transparency: #6271404d;
-  --transparency-m: #62714023;
-  --out: #e5e8d1;
-  --in: #46542c;
-}
-
-.dark[data-color="acidrain"] {
-  --white: #252820;
-  --solid: #2d3229;
-  --shiny: #373f32;
-  --border: #424a3a;
-  --color: #b0bc86;
-  --color-shade: #899663;
-  --transparency: #b0bc864d;
-  --transparency-m: #b0bc8623;
-  --out: #3a432d;
-  --in: #d1dbb1;
-}
-
 /* Abyss (inspired by night-owl + tweakcn ocean-breeze) */
 [data-color="arcade"] {
   --white: #f6fbfd;

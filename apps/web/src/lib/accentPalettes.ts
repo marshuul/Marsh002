@@ -43,7 +43,6 @@ export const ACCENT_PALETTES = [
   { id: "ember", name: "Ember", base: "#F08062", shade: "#BB5039" },
   { id: "solstice", name: "Aurelis", base: "#EBC86C", shade: "#B48B38" },
   { id: "tide", name: "Tide", base: "#85D8E2", shade: "#429EAF" },
-  { id: "acidrain", name: "Grove", base: "#B0BC86", shade: "#899663" },
   { id: "arcade", name: "Abyss", base: "#7FC5D2", shade: "#4D91A4" },
   { id: "afterparty", name: "Soho", base: "#D7A7BC", shade: "#A77999" },
   { id: "creamsoda", name: "Mousse", base: "#C9A482", shade: "#9D7859" },

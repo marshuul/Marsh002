@@ -1,5 +1,6 @@
+import type { CustomColors } from "@marsh002/core";
 import { MoonIcon, SunIcon, RefreshCw as SyncIcon } from "lucide-react";
-import React, { memo, useCallback } from "react";
+import React, { memo, useCallback, useState } from "react";
 import { EditIcon } from "../../../assets/icons";
 import ColorSwatch from "../../../components/ui/ColorSwatch";
 import ThemePreview from "../../../components/ui/ThemePreview";
@@ -11,7 +12,7 @@ import { CUSTOM_PALETTE_ID, colorsFromPalette, mixHex } from "../../../lib/custo
 import { useTranslation } from "../../../lib/i18n";
 import { SettingField } from "../SettingField";
 import SettingsPageLayout from "../SettingsPageLayout";
-import CustomColorsField from "./CustomColorsField";
+import CustomThemeModal from "./CustomThemeModal";
 import WorkspaceFontField from "./WorkspaceFontField";
 
 export const COLORS = ACCENT_PALETTES;
@@ -42,16 +43,22 @@ function CustomizationSection({
     (color: string) => setPendingSettings((prev) => ({ ...prev, color })),
     [setPendingSettings],
   );
-  // The first time, custom colors start as a copy of the palette that was active.
-  const onCustomColors = useCallback(
-    () =>
-      setPendingSettings((prev) => ({
-        ...prev,
-        color: CUSTOM_PALETTE_ID,
-        customColors: prev.customColors ?? colorsFromPalette(prev.color),
-      })),
-    [setPendingSettings],
+  const [editor, setEditor] = useState<{ colors: CustomColors; mode: keyof CustomColors } | null>(
+    null,
   );
+  const [editorOpen, setEditorOpen] = useState(false);
+  // The first time, a custom theme starts as a copy of the palette that is active.
+  const openEditor = () => {
+    setEditor({
+      colors: customColors ?? colorsFromPalette(color),
+      mode: isDark ? "dark" : "light",
+    });
+    setEditorOpen(true);
+  };
+  const saveCustomTheme = (colors: CustomColors) => {
+    setPendingSettings((prev) => ({ ...prev, color: CUSTOM_PALETTE_ID, customColors: colors }));
+    setEditorOpen(false);
+  };
   const onFollowAccentChange = useCallback(
     (followAccent: boolean) => setPendingSettings((prev) => ({ ...prev, followAccent })),
     [setPendingSettings],
@@ -172,23 +179,16 @@ function CustomizationSection({
                   />
                 ))}
                 <ColorSwatch
-                  label="Custom"
+                  label="Custom Theme"
                   base={customAccent}
                   shade={mixHex(customAccent, "#000000", 0.25)}
                   active={color === CUSTOM_PALETTE_ID}
-                  onClick={onCustomColors}
+                  onClick={openEditor}
                 >
                   <EditIcon width={14} height={14} color="#fff" />
                 </ColorSwatch>
               </div>
             </div>
-            {color === CUSTOM_PALETTE_ID && customColors && (
-              <CustomColorsField
-                colors={customColors}
-                isDark={isDark}
-                onChange={(next) => setPendingSettings((prev) => ({ ...prev, customColors: next }))}
-              />
-            )}
           </div>
         </SettingField>
 
@@ -220,6 +220,15 @@ function CustomizationSection({
           </div>
         </SettingField>
       </div>
+      {editor && (
+        <CustomThemeModal
+          isOpen={editorOpen}
+          initialColors={editor.colors}
+          initialMode={editor.mode}
+          onClose={() => setEditorOpen(false)}
+          onSave={saveCustomTheme}
+        />
+      )}
     </SettingsPageLayout>
   );
 }

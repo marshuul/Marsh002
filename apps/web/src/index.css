@@ -244,7 +244,7 @@ textarea:focus-visible {
   appearance: none;
   cursor: pointer;
   background: none;
-  border: 1px solid var(--border);
+  border: 1px solid var(--focus);
   overflow: hidden;
 }
 .color-input::-webkit-color-swatch-wrapper {

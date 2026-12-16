@@ -1,9 +1,10 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 
+/** The same field as everywhere else in the app. The focus outline comes from index.css. */
 export const inputClassName =
-  "w-full h-[40px] px-[12px] rounded-[12px] bg-[var(--white)] border border-[var(--border)] text-[15px] text-[var(--black)] placeholder:text-[var(--gray)]";
+  "w-full h-[40px] px-[12px] rounded-[14px] bg-[var(--hover)] border border-[var(--focus)] text-[16px] font-[500] text-[var(--black)] placeholder:text-[var(--gray)]";
 export const buttonClassName =
-  "outline-none shrink-0 h-[40px] px-[14px] rounded-[12px] bg-[var(--hover)] border border-[var(--focus)] text-[14px] font-[600] text-[var(--black)] hover:bg-[var(--secondary-hover)] transition-colors disabled:opacity-40 disabled:pointer-events-none";
+  "outline-none shrink-0 h-[40px] px-[14px] rounded-[14px] bg-[var(--hover)] border border-[var(--focus)] text-[16px] font-[600] text-[var(--black)] hover:bg-[var(--secondary-hover)] transition-colors disabled:opacity-40 disabled:pointer-events-none";
 
 export function Card({
   title,
