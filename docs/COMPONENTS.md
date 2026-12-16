@@ -1,13 +1,8 @@
 # UI components
 
-Reusable building blocks in `apps/web/src/components/msh`, imported from one place:
-
-```tsx
-import { MshDropdown, MshModal, MshTooltip, MshMarqueeText, candybar } from "./components/msh";
-```
-
-They use the design tokens in `styles.css` (`--solid`, `--border`, `--color` and friends), so they follow
-the light and dark themes and the accent color automatically.
+Reusable building blocks in `apps/web/src/components/ui`. They use the design tokens in `index.css`
+(`--solid`, `--border`, `--color` and friends), so they follow the light and dark themes and the
+accent color automatically.
 
 ## MshTooltip
 
@@ -32,11 +27,11 @@ Accessible dialog: focus moves in and returns on close, Tab is trapped, Escape a
 
 ```tsx
 <MshModal isOpen={open} onClose={close} title="Rename chat" footer={<button>Save</button>}>
-  <input data-autofocus />
+  <input aria-label="Chat title" />
 </MshModal>;
 ```
 
-Put `data-autofocus` on the control that should get initial focus.
+The first control gets the initial focus. Put `data-modal-skip-autofocus` on one that should be passed over.
 
 ## MshDropdown
 
@@ -59,17 +54,19 @@ screens the same items open as a bottom sheet with drill-down submenus.
 Set `searchable` for a filter box, `placement="right"` to open beside the trigger, and `background="solid"`
 for an opaque surface.
 
-## candybar
+## MshCandybar
 
-Small notification bars. Render `<MshCandybarHost />` once near the root, then call from anywhere:
+Small notification bars. `<MshCandybarHost />` is rendered once near the root. Show a bar from anywhere:
 
 ```ts
-candybar.show({ message: "Settings saved" });
-candybar.show({ message: "Something failed", theme: "colored", duration: null });
+import { candyBarState } from "./components/ui/candyBar/candyBarState";
+
+candyBarState.show({ message: "Settings saved" });
+candyBarState.show({ message: "Something failed", theme: "colored", duration: null });
 ```
 
-Bars swipe away, count down with a ring, pause on hover, collapse identical messages into a stack hint
-and show at most three at a time. Escape dismisses them all.
+Bars swipe away, count down with a ring, pause on hover, stack when the same message repeats, and show
+at most three at a time.
 
 ## MshMarqueeText
 

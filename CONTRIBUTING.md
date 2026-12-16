@@ -6,7 +6,7 @@ Thanks for helping! This is a small, focused project, so small focused changes a
 
 ```bash
 pnpm install
-pnpm check   # lint + typecheck + test + build, same as CI
+pnpm check   # leak scan + lint + typecheck + test + build, same as CI
 ```
 
 Node.js 22+ and pnpm are required.
@@ -21,9 +21,11 @@ Node.js 22+ and pnpm are required.
 ## Conventions
 
 - TypeScript strict, no `any`. Shared types and Zod schemas live in `packages/core`.
-- Every API input is validated with a Zod schema. Never return secrets from the API.
-- Providers implement `ProviderAdapter` and ship with tests that mock `fetch`.
+- Every API input is validated on the server. Never return secrets from the API.
+- Providers implement `ProviderAdapter` and ship with tests that mock `fetch`. Tests never use a real key.
+- Interface components shared across views start with `Msh` and live in `apps/web/src/components/ui`.
 - Formatting and linting are handled by [Biome](https://biomejs.dev): `pnpm lint:fix`.
+  `pnpm lint:all` also lists the warnings we are working through.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`…).
 
 ## Licensing

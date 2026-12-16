@@ -6,15 +6,34 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Changed
+## [0.2.0] - 2026-12-16
 
-- New visual design: design-token theme (light and dark), Nunito typeface, rounded surfaces, the assistant orb, a centered start screen with suggestion chips, icon actions and a restyled sidebar, composer, messages and settings
-- The accent color is now optional; without one the theme's own accent is used
+The 0.1 interface and server are replaced by the chat from the maintainer's own private app, adapted
+to run locally for anyone.
 
 ### Added
 
-- Configurable suggestion chips on the start screen
-- A working indicator while waiting for the first token of a reply
+- Images, PDF, Word, PowerPoint and text attachments, screenshots, drag and drop, and cards for long pastes
+- A message queue, saved drafts, a stash for the current message (Ctrl+S), and temporary chats
+- Highlighted code, math, diagrams, clickable questions, and an image viewer
+- Assistant memory, recall of past chats, and web search for providers that have it
+- An archive for single replies, starred and unread chats, and a My Chats page with filters
+- Adapters for the OpenAI and xAI Responses APIs, next to Anthropic and OpenAI-compatible servers
+- A monthly spending limit in USD with a reservation before each request, and an hourly message limit
+- Settings pages for providers, assistant, usage, conversation, memory and themes
+- A leak scan that fails CI when a key, personal email or home path is about to be published
+
+### Changed
+
+- API keys are stored per provider. `MARSH002_API_KEY` is replaced by `ANTHROPIC_API_KEY`,
+  `OPENAI_API_KEY`, `XAI_API_KEY` and `MARSH002_COMPATIBLE_API_KEY`
+- The HTTP API moved from `/api/v1` to `/api` and streams newline-delimited JSON
+- Stopping a reply books an estimate of what it used
+
+### Removed
+
+- Chats, settings and keys from 0.1 are not migrated. The old data stays in the database file but is not shown
+- The `@marsh002/providers` package; the adapters now live in the server
 
 ## [0.1.0] - 2026-12-16
 

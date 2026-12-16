@@ -2,40 +2,56 @@
 
 A local-first, bring-your-own-key chat shell for your own AI agent.
 
-Give it an API key and a name for your assistant, and you get a fast chat UI with
-conversation history, streaming replies, token usage, rate limits and themes. It
-runs entirely on your machine: your chats live in a local SQLite file and your key
-never reaches the browser.
+Give your assistant a name, connect a provider, and you get a polished chat app that runs entirely
+on your machine. Chats live in a local SQLite file, and your API key never reaches the browser.
 
-![The Marsh002 start screen: the assistant's orb, a centered message box and suggestion chips](docs/images/screenshot-home.png)
+![The start screen, with the assistant's ring, a message box and suggestion chips](docs/images/home.webp)
 
 <details>
 <summary>More screenshots</summary>
 
-![A conversation with a table, list and code block, with the version switcher on an edited message](docs/images/screenshot-chat.png)
+![A reply with highlighted code and a table](docs/images/chat.webp)
 
-![The same conversation in the light theme](docs/images/screenshot-chat-light.png)
+![A diagram the assistant drew inside its reply](docs/images/diagram.webp)
+
+![The same conversation in the light theme](docs/images/chat-light.webp)
+
+![Provider settings](docs/images/settings.webp)
 
 </details>
 
-_Shown with the built-in offline `echo` provider, which repeats your message back (so raw Markdown also shows in your own bubble). It needs no API key to try._
+_The replies in these screenshots are sample text from a local test server._
 
-> **Status: early (0.1).** The foundation is in place and tested. See the
-> [roadmap](docs/ROADMAP.md) for what's coming and what's missing.
+> **Status: early (0.2).** The app works and its core is tested, but the provider adapters are
+> tested against simulated responses. If something breaks with your real account, please
+> [open an issue](https://github.com/marshuul/Marsh002/issues). See the [roadmap](docs/ROADMAP.md).
 
-## What works today
+## Features
 
-- Streaming chat with edit, regenerate and version switching (branches are stored as a message tree)
-- Providers: Anthropic, any OpenAI-compatible API (OpenAI, Ollama, OpenRouter, xAI, Groq…), and an offline `echo` provider for trying it without a key
-- Per-message token usage, monthly usage, cost estimates from your own prices, and a monthly token budget
-- Conversation search, rename and delete, and code blocks with a copy button
-- Configurable assistant name, system prompt, suggestion chips, light/dark theme and accent color
-- Per-minute request limiting
-- Web UI served by one local process, plus an Electron desktop app wrapping the same server
+**Chat**
+
+- Streaming replies with Stop, a message queue, and drafts that survive a refresh
+- Edit a message or regenerate a reply, and switch between the versions
+- Images, PDF, Word, PowerPoint and text files, screenshots, drag and drop, and long pastes as cards
+- Highlighted code, math, tables and diagrams, and an image viewer with zoom
+- Temporary chats that are never saved
+
+**Your assistant**
+
+- Its own name, instructions and suggestion chips
+- A memory you can read and delete, and recall of past chats
+- Tools for diagrams, quick questions with clickable answers, and live web search where the provider has it
+
+**Control**
+
+- Anthropic, OpenAI, xAI, and any OpenAI-compatible server (Ollama, LM Studio, vLLM, OpenRouter)
+- A monthly spending limit that is checked before each request, and message limits per minute and hour
+- Token details for every reply
+- Light and dark themes, accent colors, and fonts for the app and the conversation
 
 ## Quick start
 
-Requires Node.js 22+ and [pnpm](https://pnpm.io).
+You need Node.js 22 or newer and [pnpm](https://pnpm.io).
 
 ```bash
 pnpm install
@@ -43,55 +59,51 @@ pnpm build
 node packages/server/dist/main.js
 ```
 
-Open http://127.0.0.1:4317, open **Settings**, pick a provider, and paste your API key.
-With the default `echo` provider the app works without any key.
+Open http://127.0.0.1:4317. It starts in a demo mode that repeats what you send, so you can look
+around without a key. To connect a real model, open **Settings → Providers**.
 
 For development with hot reload:
 
 ```bash
 pnpm dev            # server on :4317 and web UI on :5173
-pnpm dev:desktop    # Electron window pointing at the dev UI
+pnpm dev:desktop    # Electron window that shows the dev UI
 ```
 
 ## Configuration
 
-Settings are edited in the UI and stored as JSON in the data directory.
-Environment variables (see [.env.example](.env.example)):
+Everything is edited in Settings. Environment variables (see [.env.example](.env.example)) cover the rest:
 
-| Variable                          | Purpose                                                                             |
-| --------------------------------- | ----------------------------------------------------------------------------------- |
-| `MARSH002_API_KEY`                | Provider key. Takes priority over a key saved in the UI.                            |
-| `MARSH002_DATA_DIR`               | Where chats, settings and secrets are stored.                                       |
-| `MARSH002_PORT` / `MARSH002_HOST` | Listen address (default `127.0.0.1:4317`).                                          |
-| `MARSH002_ACCESS_TOKEN`           | Required for every API call. **Mandatory** if you listen on anything but localhost. |
+| Variable                                             | Purpose                                                      |
+| ---------------------------------------------------- | ------------------------------------------------------------ |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY` | Provider keys. They win over a key saved in Settings.        |
+| `MARSH002_COMPATIBLE_API_KEY`                        | Key for the OpenAI-compatible server, if it needs one.       |
+| `MARSH002_DATA_DIR`                                  | Where chats, settings and keys are stored.                   |
+| `MARSH002_PORT` / `MARSH002_HOST`                    | Listen address (default `127.0.0.1:4317`).                   |
+| `MARSH002_ACCESS_TOKEN`                              | Required for every API call. **Mandatory** beyond localhost. |
 
-## Security model
+## Security
 
-Marsh002 is built to run on your own machine. The server listens on localhost only,
-rejects unexpected `Host` headers (DNS rebinding) and cross-site writes, keeps API keys
-server-side in a `0600` file, validates every request body, and renders model output as
-Markdown without raw HTML. Details and limits: [SECURITY.md](SECURITY.md) and
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## UI components
-
-The interface is built on a small set of reusable components (dropdown, modal, tooltip, toast bars and a marquee
-text). See [docs/COMPONENTS.md](docs/COMPONENTS.md).
+Marsh002 is built to run on your own machine. The server listens on localhost only, rejects
+unexpected `Host` headers and cross-site writes, keeps keys server-side in a `0600` file, validates
+every request, and renders replies as Markdown without raw HTML. The details and the limits are in
+[SECURITY.md](SECURITY.md).
 
 ## Project layout
 
 ```
-apps/web        React 19 + Vite + Tailwind v4 UI
-apps/desktop    Electron shell (runs the same server)
-packages/core   Shared Zod schemas and the provider interface
-packages/providers  Provider adapters (anthropic, openai-compatible, echo)
-packages/server Hono + SQLite (Drizzle) server
+apps/web         React 19 + Vite + Tailwind interface
+apps/desktop     Electron shell that runs the same server
+packages/core    Settings schema and types shared by both sides
+packages/server  Hono + SQLite server: chat, providers, tools, limits, history
 ```
+
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/COMPONENTS.md](docs/COMPONENTS.md).
 
 ## Contributing
 
-Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[Apache-2.0](LICENSE). The project name and logo are not covered by the license grant, see [NOTICE](NOTICE).
+[Apache-2.0](LICENSE). The project name and logo are not covered by the license grant, see
+[NOTICE](NOTICE). Fonts and icons are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

@@ -1,37 +1,65 @@
 # Architecture
 
 ```
- Browser / Electron window
-        │  HTTP + SSE (same origin)
+ Browser or Electron window
+   │  IndexedDB keeps every chat, so the app opens instantly
+   │  HTTP, newline-delimited JSON for streaming (same origin)
+   ▼
+ Hono server (packages/server)
+   ├─ guards: Host and Origin checks, optional access token, size limits, CSP
+   ├─ /api/chat            validation → limits → reservation → provider → settlement
+   ├─ /api/conversations   backup and history
+   ├─ /api/memories, /api/archives, /api/feedback, /api/settings
+   ├─ marsh002.sqlite      chats, memories, archives, spending ledger, rate limits
+   ├─ settings.json        everything from the Settings pages
+   └─ secrets.json         API keys (0600), never sent to the browser
+        │
         ▼
-  Hono server (packages/server)
-   ├─ security middleware: Host/Origin guard, access token, rate limiter, headers
-   ├─ routes /api/v1: settings, conversations, messages (stream), usage
-   ├─ SQLite via Drizzle (conversations, messages tree)
-   ├─ settings.json + secrets.json (0600) in the data dir
-   └─ providers (packages/providers) ──► model APIs
+ Anthropic, OpenAI, xAI or an OpenAI-compatible server
 ```
 
 ## Key decisions
 
-- **One process, two shells.** The web UI is static files served by the same server that the
-  Electron app embeds, so there is a single codebase for both.
-- **Shared contracts.** `packages/core` holds Zod schemas and the `ProviderAdapter`
-  interface. The web client gets its types from the server's Hono route definitions.
-- **Message tree.** Each message has a `parentId`; the thread sent to the model is built by
-  walking parents. Edit/regenerate will create sibling branches without schema changes.
-- **Migrations from day one.** Drizzle generates SQL migrations (`pnpm --filter @marsh002/server db:generate`)
-  that run at startup.
-- **Providers are small adapters.** They only stream text and usage; no vendor SDKs.
+- **One server, two shells.** The web app is static files served by the same process that the
+  Electron app embeds.
+- **The browser works first, the server keeps it.** Chats are written to IndexedDB immediately and
+  then backed up to SQLite. A failed backup is retried later, and a new browser loads its history
+  from the server.
+- **Replies are ordered parts.** Text, tool calls and artifacts arrive as events and are reduced
+  into a list of parts (`agentResponseParts.ts`), so a diagram stays exactly where the assistant
+  placed it.
+- **Money is reserved before it is spent.** Each request reserves its worst-case cost, every
+  provider call is recorded before it is sent, and the reservation is replaced by the real usage
+  afterwards. A stopped reply books an estimate. After a crash the full reservation counts, because
+  nothing is known about what the provider did.
+- **A small document store on SQLite.** `documentStore.ts` gives the ledger, limits and memories
+  serialized read-modify-write transactions over JSON documents.
+- **Tools are loaded on demand.** Larger tool descriptions are only sent once the model asks for
+  them, which keeps ordinary messages cheap.
+
+## Where things are
+
+| Path                                         | What it does                                        |
+| -------------------------------------------- | --------------------------------------------------- |
+| `packages/server/src/api/chat.ts`            | The chat endpoint, from validation to settlement    |
+| `packages/server/src/api/_lib/agent`         | Policy, limits, pricing, ledger, deadlines          |
+| `packages/server/src/api/_lib/providers`     | One adapter per provider protocol                   |
+| `packages/server/src/api/_lib/tools`         | Tool definitions and their execution                |
+| `apps/web/src/views/public/Chat/useAgent.ts` | Sending, streaming, queueing, editing and branching |
+| `apps/web/src/lib/agentLocal.ts`             | The local chat store                                |
+| `apps/web/src/components/ui`                 | Reusable interface components                       |
 
 ## Adding a provider
 
-1. Implement `ProviderAdapter` in `packages/providers/src`.
-2. Add the kind to `providerKindSchema` in `packages/core/src/config.ts`.
-3. Register it in `createProvider` and add a test with a mocked `fetch`.
+1. Implement `ProviderAdapter` in `packages/server/src/api/_lib/providers` and register it in
+   `registry.ts`. Call `onProviderDispatch` before each billable request and `onUsageCheckpoint`
+   once the usage is known.
+2. Add its id to `PROVIDER_IDS` in `packages/core/src/config.ts`, and its key variable in
+   `packages/server/src/storage.ts`.
+3. Add a test with a mocked `fetch` in `packages/server/test/providers.test.ts`.
 
-## Desktop notes
+## Desktop
 
-`better-sqlite3` is a native module. `electron-builder` rebuilds it for Electron when
-packaging. In development the desktop shell loads the Node-run dev server instead of
-embedding one, so the Node and Electron ABIs never clash.
+`better-sqlite3` is a native module, and `electron-builder` rebuilds it for Electron when packaging.
+In development the desktop window shows the dev server instead of embedding one, so the Node and
+Electron builds of that module never clash.

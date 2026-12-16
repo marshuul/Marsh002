@@ -6,7 +6,9 @@ The name "Marsh002" and any associated logos are not
 licensed for use under Apache-2.0 beyond reasonable descriptive use.
 
 Third-party notices
-- Nunito, Reddit Sans and JetBrains Mono typefaces, licensed under the SIL Open Font
-  License 1.1 (https://openfontlicense.org), bundled via @fontsource-variable packages.
-- Icons in apps/web/src/components/Icons.tsx are derived from Hugeicons Free (MIT; see THIRD_PARTY_LICENSES.md,
-  https://hugeicons.com), MingCute (Apache-2.0) and Lucide (ISC).
+- Nunito, Reddit Sans, JetBrains Mono, Crimson Pro, Google Sans, Outfit, DynaPuff, Grandstander,
+  Tajawal and Amiri typefaces, licensed under the SIL Open Font License 1.1
+  (https://openfontlicense.org). License texts are in apps/web/public/fonts.
+- Icons in apps/web/src/assets/icons are derived from Hugeicons Free (MIT, https://hugeicons.com)
+  and MingCute (Apache-2.0). Other icons come from Lucide (ISC).
+  See THIRD_PARTY_LICENSES.md.

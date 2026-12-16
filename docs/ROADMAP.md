@@ -1,30 +1,33 @@
 # Roadmap
 
-Ordered roughly by priority. Contributions welcome on any item.
+Ordered roughly by priority. Contributions are welcome on any item.
 
-**Chat experience**
+**Chat**
 
-- [x] Edit a message and regenerate, with version switching
-- [x] Conversation search
-- [ ] Code block syntax highlighting (copy button done)
-- [ ] Image attachments and pasted-content blocks
-- [ ] Shareable read-only chat export
+- [x] Edit, regenerate and switch between versions
+- [x] Attachments, pasted content, diagrams and syntax highlighting
+- [x] Memory and recall of past chats
+- [ ] Search across all chats from the sidebar
+- [ ] Share or export a conversation
+- [ ] Voice input
 
 **Providers and limits**
 
-- [ ] OpenAI Responses API adapter
-- [x] Per-model pricing, cost estimate and a monthly token budget with reservation
-- [ ] Per-provider model lists
+- [x] OpenAI and xAI Responses API adapters
+- [x] Monthly spending limit with reservations
+- [ ] Pick a model from the provider's own list
+- [ ] Extended thinking controls
 
 **Customization**
 
-- [ ] Avatar and branding options (assistant name, suggestions and accent are configurable)
-- [ ] Tool / plugin interface for user-defined tools
-- [ ] Persistent memory
+- [ ] Custom assistant avatar
+- [ ] User-defined tools
+- [ ] Translations, including right-to-left languages
 
 **Platform**
 
 - [ ] OS keychain storage for API keys on desktop
-- [ ] Desktop release workflow with auto-update
+- [ ] Desktop releases with auto-update
 - [ ] Docker image
-- [ ] Accessibility audit and keyboard shortcuts
+- [ ] Accessibility audit
+- [ ] Smaller first download (split diagrams and highlighting further)
