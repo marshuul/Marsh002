@@ -1,64 +1,111 @@
 import { z } from "zod";
 
-export const providerKindSchema = z.enum(["echo", "openai-compatible", "anthropic"]);
-export type ProviderKind = z.infer<typeof providerKindSchema>;
+export const PROVIDER_IDS = ["anthropic", "openai", "xai", "compatible", "echo"] as const;
+export const providerIdSchema = z.enum(PROVIDER_IDS);
+export type ProviderId = z.infer<typeof providerIdSchema>;
+
+const FONTS = [
+  "reddit",
+  "playful",
+  "bookish",
+  "mono",
+  "google",
+  "outfit",
+  "dynapuff",
+  "grandstander",
+] as const;
+const modelId = z.string().trim().max(200);
+
+/** Prices are USD per million tokens and entered by the user, so they never go stale in code. */
+export const modelPriceSchema = z.object({
+  inputPerMTok: z.number().min(0).max(1_000),
+  outputPerMTok: z.number().min(0).max(1_000),
+  cachedInputPerMTok: z.number().min(0).max(1_000).optional(),
+});
+export type ModelPrice = z.infer<typeof modelPriceSchema>;
+
+export const DEFAULT_INSTRUCTIONS =
+  "You are a capable, thoughtful assistant. Be concise by default and give detail when it helps or is asked for. Answer the substance of the message directly, and say so when you are unsure.";
 
 /**
  * User-editable settings (stored as JSON in the data directory).
  * Secrets such as API keys are intentionally NOT part of this schema.
  */
 export const settingsSchema = z.object({
+  profile: z
+    .object({
+      /** Only used to greet the user. Never sent to a provider. */
+      displayName: z.string().trim().max(60).default(""),
+    })
+    .prefault({}),
   assistant: z
     .object({
       name: z.string().trim().min(1).max(40).default("Assistant"),
-      systemPrompt: z.string().max(20_000).default("You are a helpful, concise assistant."),
+      instructions: z.string().max(20_000).default(DEFAULT_INSTRUCTIONS),
       /** Quick-start chips on the empty screen. */
       suggestions: z
         .array(z.string().trim().min(1).max(80))
         .max(8)
         .default([
-          "Explain a concept",
-          "Summarize some text",
+          "Explain a concept I find difficult",
+          "Summarize a document for me",
           "Help me write something",
           "Debug my code",
-          "Brainstorm ideas",
+          "Brainstorm ideas with me",
         ]),
     })
     .prefault({}),
-  provider: z
+  appearance: z
     .object({
-      kind: providerKindSchema.default("echo"),
-      baseUrl: z.url().optional(),
-      model: z.string().trim().min(1).max(200).default("echo-1"),
-      maxOutputTokens: z.number().int().min(1).max(200_000).default(4096),
+      theme: z.enum(["system", "dark", "light"]).default("system"),
+      color: z.string().max(40).default("ipon"),
+      followAccent: z.boolean().default(true),
+      sharpCorners: z.boolean().default(false),
+      workspaceFont: z.enum(FONTS).default("playful"),
+      chatFont: z
+        .enum([
+          "normal",
+          "playful",
+          "bookish",
+          "mono",
+          "google",
+          "outfit",
+          "dynapuff",
+          "grandstander",
+        ])
+        .default("normal"),
+      chatFontSize: z.enum(["small", "normal", "big"]).default("normal"),
+      chatLinkColor: z.enum(["default", "2", "3", "4"]).default("default"),
+      chatSuggestionColor: z.enum(["default", "2", "3", "4"]).default("default"),
+      chatArabicFont: z.enum(["tajawal", "amiri"]).default("tajawal"),
     })
     .prefault({}),
-  theme: z
+  providers: z
     .object({
-      mode: z.enum(["system", "light", "dark"]).default("system"),
-      accent: z
-        .string()
-        .regex(/^#[0-9a-fA-F]{6}$/)
-        .optional(),
+      default: providerIdSchema.default("echo"),
+      /** Empty means "use the built-in default model", where the provider has one. */
+      models: z
+        .object({
+          anthropic: modelId.default(""),
+          openai: modelId.default(""),
+          xai: modelId.default(""),
+          compatible: modelId.default(""),
+        })
+        .prefault({}),
+      /** For "compatible": any server with an OpenAI-style /chat/completions endpoint. */
+      compatibleBaseUrl: z.union([z.url({ protocol: /^https?$/ }), z.literal("")]).default(""),
     })
     .prefault({}),
   limits: z
     .object({
-      requestsPerMinute: z.number().int().min(1).max(10_000).default(30),
-      /** Token budget per calendar month (UTC). null means unlimited. */
-      monthlyTokenLimit: z.number().int().min(1).nullable().default(null),
+      requestsPerMinute: z.number().int().min(1).max(1_000).default(60),
+      requestsPerHour: z.number().int().min(1).max(10_000).default(1_000),
+      /** Spending limit in USD per month. null means no limit. */
+      monthlyBudgetUsd: z.number().min(0.01).max(8_000).nullable().default(null),
     })
     .prefault({}),
-  /** User-entered prices per model, in USD per million tokens. Used to estimate cost. */
-  pricing: z
-    .record(
-      z.string().min(1).max(200),
-      z.object({
-        inputPerMTok: z.number().min(0).max(100_000),
-        outputPerMTok: z.number().min(0).max(100_000),
-      }),
-    )
-    .default({}),
+  /** Prices by model id. A spending limit only works for models with a known price. */
+  pricing: z.record(z.string().min(1).max(200), modelPriceSchema).default({}),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

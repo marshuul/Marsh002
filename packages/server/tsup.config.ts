@@ -1,4 +1,3 @@
-import { cpSync } from "node:fs";
 import { defineConfig } from "tsup";
 
 export default defineConfig({
@@ -11,8 +10,5 @@ export default defineConfig({
   external: ["better-sqlite3"],
   banner: {
     js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);",
-  },
-  onSuccess: async () => {
-    cpSync("drizzle", "dist/drizzle", { recursive: true });
   },
 });

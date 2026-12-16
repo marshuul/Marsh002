@@ -1,10 +1,7 @@
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
 import { serve } from "@hono/node-server";
-import { createApp } from "./app";
-import { createDb } from "./db/client";
-import { resolveDataDir } from "./paths";
-import { SecretStore, SettingsStore } from "./storage";
+import { createApp } from "./app.js";
+import { resolveDataDir } from "./paths.js";
+import { openRuntime, setRuntime } from "./runtime.js";
 
 export interface StartOptions {
   dataDir?: string;
@@ -27,12 +24,9 @@ export interface RunningServer {
 /** Starts the local server. Shared by the CLI entry point and the desktop app. */
 export function startServer(options: StartOptions = {}): Promise<RunningServer> {
   const dataDir = options.dataDir ?? resolveDataDir();
-  mkdirSync(dataDir, { recursive: true });
-  const db = createDb(join(dataDir, "marsh002.sqlite"));
+  const runtime = openRuntime(dataDir);
+  setRuntime(runtime);
   const app = createApp({
-    db,
-    settings: new SettingsStore(dataDir),
-    secrets: new SecretStore(dataDir),
     accessToken: options.accessToken,
     webRoot: options.webRoot,
     security: {
@@ -53,7 +47,8 @@ export function startServer(options: StartOptions = {}): Promise<RunningServer> 
           close: () =>
             new Promise<void>((done) => {
               server.close(() => {
-                db.close();
+                runtime.store.close();
+                setRuntime(undefined);
                 done();
               });
             }),
