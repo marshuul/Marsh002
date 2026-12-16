@@ -8,5 +8,5 @@ licensed for use under Apache-2.0 beyond reasonable descriptive use.
 Third-party notices
 - Nunito, Reddit Sans and JetBrains Mono typefaces, licensed under the SIL Open Font
   License 1.1 (https://openfontlicense.org), bundled via @fontsource-variable packages.
-- Icons in apps/web/src/components/Icons.tsx are derived from Hugeicons Free (MIT,
+- Icons in apps/web/src/components/Icons.tsx are derived from Hugeicons Free (MIT; see THIRD_PARTY_LICENSES.md,
   https://hugeicons.com), MingCute (Apache-2.0) and Lucide (ISC).
