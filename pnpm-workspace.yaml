@@ -2,8 +2,10 @@ packages:
   - apps/*
   - packages/*
 
-# Dependencies that are allowed to run install scripts (native modules, binaries).
-onlyBuiltDependencies:
-  - better-sqlite3
-  - electron
-  - esbuild
+# Install scripts: allow only what's needed (native module + Electron binary).
+# esbuild ships prebuilt binaries and electron-winstaller is only needed for Windows installers.
+allowBuilds:
+  better-sqlite3: true
+  electron: true
+  electron-winstaller: false
+  esbuild: false

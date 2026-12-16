@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows
 First public release.
 
 ### Added
+
 - Local-first chat server (Hono + SQLite via Drizzle) with streaming replies over Server-Sent Events
 - Providers: Anthropic, OpenAI-compatible (OpenAI, Ollama, OpenRouter, xAI, Groq) and an offline `echo` provider
 - Edit messages, regenerate replies and switch between versions (stored as a message tree)

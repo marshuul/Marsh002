@@ -9,7 +9,7 @@ never reaches the browser.
 
 ![Marsh002 chat UI with a branched conversation, code blocks and usage in the sidebar](docs/images/screenshot.png)
 
-*Shown with the built-in offline `echo` provider, so it needs no API key to try.*
+_Shown with the built-in offline `echo` provider, so it needs no API key to try._
 
 > **Status: early (0.1).** The foundation is in place and tested. See the
 > [roadmap](docs/ROADMAP.md) for what's coming and what's missing.
