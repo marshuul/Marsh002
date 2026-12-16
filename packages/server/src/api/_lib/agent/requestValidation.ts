@@ -3,10 +3,14 @@ import { boundedJson } from "../conversationValidation.js";
 import type { ChatMessage, WireFile, WireImage } from "../types.js";
 import type { AccountPolicy, AgentArtifact } from "./types.js";
 
-const MAX_HTTP_BODY_BYTES = 2 * 1024 * 1024;
-const MAX_IMAGE_BYTES = 400 * 1024;
-const MAX_IMAGE_DIMENSION = 1024;
-const MAX_IMAGE_PIXELS = 1024 * 1024;
+const MAX_HTTP_BODY_BYTES = 11 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 1024 * 1024;
+const MAX_IMAGE_DIMENSION = 1568;
+const MAX_IMAGE_PIXELS = 1568 * 1568;
+/** New pictures plus the ones from earlier messages that the model should still see. */
+const MAX_CONVERSATION_IMAGES = 10;
+/** Upper bound for one picture at the largest accepted size. */
+const CONSERVATIVE_IMAGE_TOKENS = 3_300;
 const MAX_FILE_CHARACTERS = 16_000;
 const MAX_FILE_BYTES = 48 * 1024;
 const REQUEST_ID_PATTERN =
@@ -36,7 +40,8 @@ export interface ValidatedChatRequest {
   includeConversationTitle: boolean;
   priorArtifacts?: AgentArtifact[];
   memoryContext?: string;
-  newImageCount: number;
+  /** Every picture in the request, including earlier messages. */
+  imageCount: number;
   conservativeMessageTokens: number;
   conservativeInputTokens: number;
 }
@@ -71,7 +76,7 @@ function optionalBoundedString(value: unknown, maximumCharacters: number): strin
   return value;
 }
 
-function decodeImage(raw: unknown): WireImage {
+export function decodeImage(raw: unknown): WireImage {
   if (!isRecord(raw) || !hasOnlyKeys(raw, IMAGE_KEYS)) {
     throw new RequestValidationError(400, "invalid_image", "Invalid image attachment.");
   }
@@ -192,6 +197,7 @@ export function validateChatRequest(raw: unknown, policy: AccountPolicy): Valida
   let combinedCharacters = 0;
   let combinedBytes = 0;
   let newImageCount = 0;
+  let imageCount = 0;
   const newFileIds = new Set<string>();
   const messages: ChatMessage[] = [];
 
@@ -235,11 +241,12 @@ export function validateChatRequest(raw: unknown, policy: AccountPolicy): Valida
           : (() => {
               throw new RequestValidationError(400, "invalid_file", "Invalid file list.");
             })();
-    if (!isFinal && (images.length > 0 || files.length > 0)) {
+    imageCount += images.length;
+    if ((images.length > 0 && role !== "user") || (!isFinal && files.length > 0)) {
       throw new RequestValidationError(
         400,
         "historical_attachment",
-        "Attachments are allowed only on the final user message.",
+        "Files are allowed only on the final user message, and images only on user messages.",
       );
     }
     if (isFinal) {
@@ -289,6 +296,7 @@ export function validateChatRequest(raw: unknown, policy: AccountPolicy): Valida
   }
   if (
     newImageCount > policy.requestLimits.maximumImagesPerRequest ||
+    imageCount > MAX_CONVERSATION_IMAGES ||
     newFileIds.size > policy.requestLimits.maximumFilesPerRequest
   ) {
     throw new RequestValidationError(413, "too_many_attachments", "Too many attachments.");
@@ -339,10 +347,10 @@ export function validateChatRequest(raw: unknown, policy: AccountPolicy): Valida
     includeConversationTitle: raw.includeConversationTitle === true,
     priorArtifacts,
     memoryContext,
-    newImageCount,
+    imageCount,
     // One UTF-8 byte per token is deliberately conservative. Prompt bytes are
     // added after the server has assembled the final instruction.
     conservativeMessageTokens: combinedBytes,
-    conservativeInputTokens: combinedBytes + contextBytes,
+    conservativeInputTokens: combinedBytes + contextBytes + imageCount * CONSERVATIVE_IMAGE_TOKENS,
   };
 }

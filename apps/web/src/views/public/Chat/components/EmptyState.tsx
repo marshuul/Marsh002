@@ -89,6 +89,7 @@ export default function EmptyState({ onSend }: EmptyStateProps) {
             onAbort={abort}
             atBottom={isMobile}
             draftKey={NEW_CHAT_DRAFT_KEY}
+            isTemporary={isTemporary}
             emptyState
           />
         </div>

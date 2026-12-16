@@ -8,6 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type RunningServer, startServer } from "../src/index.js";
 import { settingsWith, useDataDir } from "./helpers.js";
 
+/** A 1x1 picture. */
+const PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 const directory = useDataDir();
 let server: RunningServer;
 beforeEach(async () => {
@@ -70,9 +73,11 @@ describe("chat", () => {
 describe("an OpenAI-compatible server", () => {
   let provider: Server;
   let finish = true;
+  let seesPictures = true;
   let received: { headers: Record<string, unknown>; body: string }[] = [];
   beforeEach(async () => {
     finish = true;
+    seesPictures = true;
     received = [];
     provider = createServer((req, res) => {
       let body = "";
@@ -81,6 +86,10 @@ describe("an OpenAI-compatible server", () => {
       });
       req.on("end", () => {
         received.push({ headers: req.headers, body });
+        if (!seesPictures && body.includes("image_url")) {
+          res.writeHead(400).end("this model does not support image input");
+          return;
+        }
         res.writeHead(200, { "Content-Type": "text/event-stream" });
         res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: "Hi there" } }] })}\n\n`);
         if (!finish) return;
@@ -127,6 +136,32 @@ describe("an OpenAI-compatible server", () => {
     expect((await policy()).usage.spentUsd).toBeLessThan(0.1);
     expect(log).not.toHaveBeenCalled();
     log.mockRestore();
+  });
+
+  const withPicture = [
+    {
+      role: "user",
+      content: "What is this?",
+      timestamp: 1,
+      images: [{ id: "a", name: "dot.png", mimeType: "image/png", data: PNG }],
+    },
+    { role: "assistant", content: "A dot.", timestamp: 2 },
+    { role: "user", content: "What color?", timestamp: 3 },
+  ];
+
+  it("still shows the model a picture from an earlier message", async () => {
+    await events(await chat("", { messages: withPicture }));
+    expect(received).toHaveLength(1);
+    expect(received[0]?.body).toContain(PNG);
+  });
+
+  it("answers without the picture when the model cannot see", async () => {
+    seesPictures = false;
+    const reply = await events(await chat("", { messages: withPicture }));
+    expect(reply.at(-1)?.type).toBe("done");
+    expect(received).toHaveLength(2);
+    expect(received[1]?.body).toContain("What is this?");
+    expect(received[1]?.body).toContain("cannot see pictures");
   });
 
   it("stops before the request when the limit cannot cover it", async () => {
@@ -187,6 +222,42 @@ describe("conversations", () => {
     const removed = await post({ action: "meta", conversationId: "chat-1", deleted: true });
     expect(removed.status).toBe(200);
     expect(await read()).not.toContain("a private sentence");
+  });
+});
+
+describe("images", () => {
+  const image = { id: "picture-1", name: "dot.png", mimeType: "image/png", data: PNG };
+  const post = (body: object) => fetch(`${server.url}/api/images`, json("POST", body));
+  const read = (id: string) => fetch(`${server.url}/api/images?id=${id}`);
+
+  it("keeps a picture across restarts and deletes it with its chat", async () => {
+    expect((await post({ conversationId: "chat-1", image })).status).toBe(200);
+    expect(
+      (await post({ conversationId: "chat-2", image: { ...image, id: "other" } })).status,
+    ).toBe(200);
+    await server.close();
+    server = await startServer({ dataDir: directory.path, port: 0 });
+    const saved = await read("picture-1");
+    expect(saved.headers.get("content-type")).toBe("image/png");
+    expect(Buffer.from(await saved.arrayBuffer()).toString("base64")).toBe(PNG);
+    await fetch(
+      `${server.url}/api/conversations`,
+      json("POST", { action: "meta", conversationId: "chat-1", deleted: true }),
+    );
+    expect((await read("picture-1")).status).toBe(404);
+    expect((await read("other")).status).toBe(200);
+  });
+
+  it("rejects anything that is not really a picture", async () => {
+    const script = Buffer.from("<script>alert(1)</script>").toString("base64");
+    for (const bad of [
+      { ...image, data: script },
+      { ...image, mimeType: "image/svg+xml" },
+      { ...image, id: "../x" },
+    ])
+      expect((await post({ conversationId: "chat-1", image: bad })).status).toBeGreaterThanOrEqual(
+        400,
+      );
   });
 });
 

@@ -20,6 +20,8 @@ interface ImageAttachmentBlockProps {
   name: string;
 
   dataUrl?: string;
+  /** The picture is gone for good, rather than still loading. */
+  missing?: boolean;
   onRemove?: () => void;
   removeAriaLabel?: string;
   siblings?: ImageAttachmentSibling[];
@@ -30,6 +32,7 @@ interface ImageAttachmentBlockProps {
 export default function ImageAttachmentBlock({
   name,
   dataUrl,
+  missing = false,
   onRemove,
   removeAriaLabel,
   siblings,
@@ -39,7 +42,7 @@ export default function ImageAttachmentBlock({
   const { openImageViewer } = useImageViewer();
   const previewRef = useRef<HTMLDivElement>(null);
 
-  const tooltipLabel = dataUrl
+  const tooltipLabel = !missing
     ? truncateTooltipName(name)
     : t("agent.imageNoLongerAvailable", "Image no longer available");
 
@@ -65,7 +68,7 @@ export default function ImageAttachmentBlock({
               previewRef.current,
             );
           }}
-          className={`w-full h-full flex items-center justify-center ${dataUrl ? "cursor-pointer" : ""}`}
+          className={`w-full h-full flex items-center justify-center ${dataUrl ? "cursor-pointer" : missing ? "" : "animate-pulse"}`}
         >
           {dataUrl ? (
             <img

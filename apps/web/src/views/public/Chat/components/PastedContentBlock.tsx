@@ -67,9 +67,9 @@ export default function PastedContentBlock({
   function bounceCard() {
     const el = cardRef.current;
     if (!el) return;
-    el.classList.remove("bacleo-btn-clicked");
+    el.classList.remove("msh-btn-clicked");
     void el.offsetWidth;
-    el.classList.add("bacleo-btn-clicked");
+    el.classList.add("msh-btn-clicked");
   }
 
   return (

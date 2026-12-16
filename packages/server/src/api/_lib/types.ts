@@ -3,7 +3,7 @@ import type { AgentResponsePart, ModelChoice } from "@marsh002/core";
 
 export type ChatRole = "user" | "assistant";
 
-/** Compressed image bytes for one attachment, forwarded to whichever provider handles the turn. Never persisted. */
+/** Compressed image bytes for one attachment, forwarded to whichever provider handles the turn. */
 export interface WireImage {
   id: string;
   name: string;
@@ -32,7 +32,7 @@ export interface ChatMessage {
   files?: WireFile[];
 }
 
-/** Metadata-only image record  -  mirrors the client's ImageAttachmentMeta. No pixel data ever reaches storage. */
+/** Metadata-only image record  -  mirrors the client's ImageAttachmentMeta. The picture itself is in the images table. */
 export interface StoredImageMeta {
   id: string;
   name: string;

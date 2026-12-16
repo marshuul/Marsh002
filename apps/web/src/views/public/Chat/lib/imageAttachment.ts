@@ -12,13 +12,13 @@ export const MAX_IMAGES_PER_MESSAGE = 3;
 /** Guard against hanging the main thread on a huge decode  -  well above any real photo. */
 const MAX_SOURCE_FILE_BYTES = 25 * 1024 * 1024;
 
-/** Longest side after downscale  -  enough detail for the model to read text/diagrams, small enough to keep cost low. */
-const MAX_DIMENSION = 1024;
+/** Longest side after downscale  -  enough detail for the model to read text/diagrams, and the most that models use. Must match the server. */
+const MAX_DIMENSION = 1568;
 
 /** Soft output-size ceiling the quality loop iterates toward. */
-const TARGET_BYTES = 300 * 1024;
+const TARGET_BYTES = 600 * 1024;
 
-const INITIAL_QUALITY = 0.75;
+const INITIAL_QUALITY = 0.88;
 const QUALITY_STEP = 0.15;
 const MIN_QUALITY = 0.35;
 const MAX_COMPRESSION_ATTEMPTS = 4;
@@ -29,7 +29,7 @@ export interface PendingImage {
   mimeType: string;
   /** Bytes of the compressed data actually held in `dataUrl` (base64 decoded size). */
   size: number;
-  /** Compressed image as a data URL  -  cached client-side only, see agentImageCache.ts. */
+  /** Compressed image as a data URL. */
   dataUrl: string;
   /** Set for a page rasterized from a scanned PDF upload  -  see ImageAttachmentMeta.sourceFileName/Id in types/agent.ts. */
   sourceFileName?: string;

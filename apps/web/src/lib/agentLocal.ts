@@ -27,6 +27,7 @@ const indexKey = (uid: string) => `agent_index_${uid}`;
 const convKey = (uid: string, id: string) => `agent_conv_${uid}_${id}`;
 const draftsKey = (uid: string) => `agent_drafts_${uid}`;
 const pastedDraftsKey = (uid: string) => `agent_pasted_drafts_${uid}`;
+const imageDraftsKey = (uid: string) => `agent_image_drafts_${uid}`;
 const pendingSyncKey = (uid: string) => `agent_pending_sync_${uid}`;
 
 /** Special draft key for the composer shown on the empty-state (no conversation yet). */
@@ -497,6 +498,37 @@ export async function savePastedDraft(
   }
 }
 
+/** Images attached in the composer but not sent yet, kept the same way as pasted content. */
+export async function getImageDraft<T>(uid: string, key: string): Promise<T[]> {
+  try {
+    return (await get<Record<string, T[]>>(imageDraftsKey(uid)))?.[key] ?? [];
+  } catch (e) {
+    console.error("Failed to read chat image draft from IDB", e);
+    return [];
+  }
+}
+
+export async function saveImageDraft<T>(
+  uid: string,
+  key: string,
+  items: T[],
+  revision = getStorageRevision(uid),
+): Promise<boolean> {
+  try {
+    if (revision !== getStorageRevision(uid)) return true;
+    await update<Record<string, T[]>>(imageDraftsKey(uid), (saved) => {
+      const drafts = saved ?? {};
+      if (items.length > 0) drafts[key] = items;
+      else delete drafts[key];
+      return drafts;
+    });
+    return true;
+  } catch (e) {
+    console.error("Failed to save chat image draft to IDB", e);
+    return false;
+  }
+}
+
 /** One conversation still owing a retry of its server backup. */
 export interface PendingSync {
   conversationId: string;
@@ -599,6 +631,7 @@ export async function clearAllLocal(uid: string): Promise<void> {
       indexKey(uid),
       draftsKey(uid),
       pastedDraftsKey(uid),
+      imageDraftsKey(uid),
       pendingSyncKey(uid),
       searchFiltersKey(uid),
     ]);

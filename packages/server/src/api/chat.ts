@@ -301,7 +301,7 @@ async function handleRequest(
           maximumOutputTokens * Math.max(0, toolRoundMultiplier - 1) +
           Math.ceil(toolResultByteBudget(nativeTools) / 2) * Math.max(0, toolRoundMultiplier - 1),
         maximumOutputTokens: maximumOutputTokens,
-        imageCount: request.newImageCount * toolRoundMultiplier,
+        imageCount: request.imageCount * toolRoundMultiplier,
         maximumWebSearchCalls: effectiveWebSearch ? 3 : 0,
       },
       pricing,

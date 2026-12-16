@@ -50,7 +50,8 @@ function safeCitationUrl(raw: string): string | null {
 }
 
 import { candyBarState } from "../../../../components/ui/candyBar/candyBarState";
-import { getCachedImage } from "../../../../lib/agentImageCache";
+import MshScrollRow from "../../../../components/ui/MshScrollRow";
+import { useMessageImages } from "../../../../lib/images";
 import { EMPTY_PASTED_CONTENT, randomPasteFilename } from "../lib/pasteDetection";
 import type { SendOptions } from "../useAgent";
 import DislikeFeedbackModal from "./DislikeFeedbackModal";
@@ -234,6 +235,7 @@ function ChatMessage({
   const [openPasteId, setOpenPasteId] = useState<string | null>(null);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const userContentRef = useRef<HTMLDivElement>(null);
+  const images = useMessageImages(message.images);
 
   const feedbackLocked = liked || disliked;
 
@@ -360,7 +362,6 @@ function ChatMessage({
     const hasBranches = !!message.promptBranches && message.promptBranches.length > 1;
     const pastedContents = message.pastedContents ?? [];
     const hasPastedContent = pastedContents.length > 0;
-    const images = message.images ?? [];
     const hasImages = images.length > 0;
     const hasBubbleText = !!message.content;
     // Sent messages use a stable physical placement: Arabic-majority content
@@ -376,42 +377,30 @@ function ChatMessage({
       copyText(parts.join("\n\n"), setUserCopied);
     };
 
-    const imageSiblings = hasImages
-      ? images.map((img) => ({
-          name: img.name,
-          dataUrl: getCachedImage(img.id),
-        }))
-      : undefined;
-
     const imagesRow = hasImages ? (
-      <div
-        className="w-full flex items-stretch justify-end gap-[10px] overflow-x-auto overflow-y-hidden"
-        style={{ scrollbarWidth: "thin" }}
-      >
+      <MshScrollRow align={isRTLMsg ? "start" : "end"}>
         {images.map((img, imgIndex) => (
           <ImageAttachmentBlock
             key={img.id}
             name={img.name}
-            dataUrl={getCachedImage(img.id)}
-            siblings={imageSiblings}
+            dataUrl={img.dataUrl}
+            missing={img.missing}
+            siblings={images}
             index={imgIndex}
           />
         ))}
-      </div>
+      </MshScrollRow>
     ) : null;
 
     const pastedRow = hasPastedContent ? (
-      <div
-        className="w-full flex items-stretch justify-end gap-[10px] overflow-x-auto overflow-y-hidden"
-        style={{ scrollbarWidth: "thin" }}
-      >
+      <MshScrollRow align={isRTLMsg ? "start" : "end"}>
         <PastedContentRow
           items={pastedContents}
           variant="sent"
           onOpen={(id) => setOpenPasteId(id)}
           onDownload={handleDownloadPastedContent}
         />
-      </div>
+      </MshScrollRow>
     ) : null;
 
     const openItem = pastedContents.find((p) => p.id === openPasteId) ?? null;
@@ -454,12 +443,17 @@ function ChatMessage({
             physical left and right edges, independent of the page language. */}
         <div dir="ltr" className={`w-full flex group/user text-start ${bubblePositionClass}`}>
           <div dir={ubp.dir} className="flex items-center max-w-[80%]">
-            <div className="flex flex-col items-stretch gap-[8px] min-w-0">
+            {/* Every row sizes itself, so wide attachments never stretch the bubble. */}
+            <div
+              className={`flex flex-col gap-[8px] min-w-0 ${isRTLMsg ? "items-start" : "items-end"}`}
+            >
               {imagesRow}
               {pastedRow}
-              <div className="flex flex-col gap-[4px] w-full">
+              <div
+                className={`flex flex-col gap-[4px] w-full ${isRTLMsg ? "items-start" : "items-end"}`}
+              >
                 {hasBubbleText && (
-                  <div className="relative w-full">
+                  <div className="relative max-w-full">
                     <div
                       ref={userContentRef}
                       dir={ubp.dir}
@@ -471,7 +465,7 @@ function ChatMessage({
                             }
                           : undefined
                       }
-                      className={`${chatFontClassName} bg-[var(--shiny)] border border-[var(--secondary-hover)] text-[var(--black)] text-start rounded-[32px] shadow-sm px-[20px] py-[14px] text-[16px] leading-[1.4] whitespace-pre-wrap break-words w-full`}
+                      className={`${chatFontClassName} bg-[var(--shiny)] border border-[var(--secondary-hover)] text-[var(--black)] text-start rounded-[32px] shadow-sm px-[20px] py-[14px] text-[16px] leading-[1.4] whitespace-pre-wrap break-words`}
                     >
                       {message.content}
                     </div>
@@ -504,7 +498,9 @@ function ChatMessage({
                         </button>
                       )}
                     </div>
-                    <div className="absolute inset-y-0 right-0 flex items-center gap-[4px]">
+                    <div
+                      className={`absolute inset-y-0 flex items-center gap-[4px] ${isRTLMsg ? "left-0" : "right-0"}`}
+                    >
                       <MshTooltip label={formatFullDate(message.timestamp)} disabled={isTouch}>
                         <span className="opacity-0 group-hover/user:opacity-100 agent-msg-actions-child transition-opacity duration-200 text-[12px] text-[var(--gray)] whitespace-nowrap cursor-default pt-[1px] mr-[8px]">
                           {formattedTime}

@@ -5,6 +5,7 @@ import {
   MAX_HISTORY_RESPONSE_BYTES,
   validStoredMessages,
 } from "./conversationValidation.js";
+import { deleteConversationImages } from "./imageStore.js";
 import type { ConversationMetaPatch, ConversationRecord, StoredMessage } from "./types.js";
 
 /**
@@ -69,6 +70,7 @@ export async function appendConversationMeta(
       unread: flag(meta.unread),
       deleted: flag(meta.deleted),
     });
+  if (meta.deleted) deleteConversationImages(meta.conversationId);
 }
 
 export function decodeHistoryCursor(value: unknown): HistoryCursor | null {

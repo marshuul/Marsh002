@@ -41,14 +41,7 @@ export interface PastedContent {
   chargeable?: boolean;
 }
 
-/**
- * Metadata for one image attached to a user message. Deliberately carries NO
- * pixel data  -  the actual (compressed) base64 lives only in an in-memory,
- * per-session cache (see lib/agentImageCache.ts) and is never written to
- * IndexedDB, the server, or the server, to keep storage/egress cost near zero.
- * Once the cache entry is gone (refresh, new tab, cache eviction), this is
- * all that's left, and ChatMessage renders a "lost image" placeholder from it.
- */
+/** One image attached to a user message. The picture itself is loaded by id, see lib/images.ts. */
 export interface ImageAttachmentMeta {
   id: string;
   name: string;

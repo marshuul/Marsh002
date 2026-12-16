@@ -8,7 +8,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { candyBarState } from "../../../components/ui/candyBar/candyBarState";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useAccountStorage } from "../../../hooks/useAccountStorage";
-import { setCachedImage } from "../../../lib/agentImageCache";
 import {
   AGENT_UPDATED_EVENT,
   addPendingSync,
@@ -29,6 +28,7 @@ import {
 } from "../../../lib/agentLocal";
 import { agentNavigationState } from "../../../lib/agentNavigationState";
 import { useTranslation } from "../../../lib/i18n";
+import { rememberImage, saveImage } from "../../../lib/images";
 import { computeMemoryContext } from "../../../lib/memoryContext";
 import * as agentApi from "../../../services/agent";
 import { ChatRequestError } from "../../../services/agent";
@@ -72,7 +72,7 @@ export interface SendOptions {
 /** Caches each image's data URL client-side (never persisted) and returns the metadata-only records to attach to the message. */
 function attachImages(images: PendingImage[] | undefined): ImageAttachmentMeta[] | undefined {
   if (!images || images.length === 0) return undefined;
-  for (const img of images) setCachedImage(img.id, img.dataUrl);
+  for (const img of images) rememberImage(img.id, img.dataUrl);
   return images.map(({ id, name, size, mimeType, sourceFileName, sourceFileId }) => ({
     id,
     name,
@@ -1181,6 +1181,19 @@ export function useAgent(): UseAgent {
             createdAt: now,
             updatedAt: now,
           };
+
+      if (hasImages && !isTemporary) {
+        Promise.all((options?.images ?? []).map((image) => saveImage(base.id, image))).catch(
+          (e) => {
+            console.error("[chat] image save failed:", e);
+            candyBarState.show({
+              message: t("agent.imageSaveFailed"),
+              closeLabel: t("common.close"),
+              duration: 4000,
+            });
+          },
+        );
+      }
 
       setActiveId(base.id);
       setActiveConversation(base);

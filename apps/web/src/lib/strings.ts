@@ -182,6 +182,7 @@ export const strings: Readonly<Record<string, string>> = {
   "agent.imageAttachLimitPerMessage": "You can attach up to {{max}} images per message.",
   "agent.imageInvalidType": "Please select a valid image file.",
   "agent.imageNoLongerAvailable": "Image no longer available",
+  "agent.imageSaveFailed": "We couldn't save that image. It might be gone if you refresh.",
   "agent.imageProcessingFailed": "We couldn't process that image. Please try another.",
   "agent.imageTooLarge": "That image is too large to attach.",
   "agent.imageViewerClose": "Close",

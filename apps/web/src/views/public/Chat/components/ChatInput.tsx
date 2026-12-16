@@ -27,11 +27,19 @@ import FileChargeConfirmModal, {
 } from "../../../../components/ui/FileChargeConfirmModal";
 import { MshDropdown, type MshDropdownItem } from "../../../../components/ui/MshDropdown";
 import { MshModal } from "../../../../components/ui/MshModal";
+import MshScrollRow from "../../../../components/ui/MshScrollRow";
 import MshTooltip from "../../../../components/ui/MshTooltip";
 import { useAgentOutlet } from "../../../../contexts/AgentOutletContext";
 import { useAuth } from "../../../../contexts/AuthContext";
 import { getStorageRevision } from "../../../../lib/accountStorage";
-import { getDraft, getPastedDraft, saveDraft, savePastedDraft } from "../../../../lib/agentLocal";
+import {
+  getDraft,
+  getImageDraft,
+  getPastedDraft,
+  saveDraft,
+  saveImageDraft,
+  savePastedDraft,
+} from "../../../../lib/agentLocal";
 import {
   CHAT_MIXED_FONT_CLASS,
   resolveChatArabicFontClassName,
@@ -125,6 +133,8 @@ interface ChatInputProps {
   atBottom?: boolean;
 
   draftKey: string;
+  /** Temporary chats never write attached images to disk, not even as a draft. */
+  isTemporary?: boolean;
 
   focusSignal?: number;
 
@@ -170,6 +180,7 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
     onAbort,
     atBottom = true,
     draftKey,
+    isTemporary = false,
     focusSignal,
     emptyState = false,
     chatJustStarted = false,
@@ -448,17 +459,20 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
     if (!user) {
       setValue("");
       setPendingPastes([]);
+      setPendingImages([]);
       return;
     }
     let cancelled = false;
     (async () => {
-      const [draft, pastedDraft] = await Promise.all([
+      const [draft, pastedDraft, imageDraft] = await Promise.all([
         getDraft(user.uid, draftKey),
         getPastedDraft(user.uid, draftKey),
+        getImageDraft<PendingImage>(user.uid, draftKey),
       ]);
       if (cancelled) return;
       setValue(draft);
       setPendingPastes(pastedDraft);
+      setPendingImages(imageDraft);
       loadedDraftRef.current = true;
       requestAnimationFrame(grow);
     })();
@@ -484,8 +498,15 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
     });
   }, [pendingPastes, draftKey, user]);
 
-  const latestDraftRef = useRef({ value, pendingPastes });
-  latestDraftRef.current = { value, pendingPastes };
+  useEffect(() => {
+    if (!user || !loadedDraftRef.current || isTemporary) return;
+    void saveImageDraft(user.uid, draftKey, pendingImages, draftRevision).then((ok) => {
+      if (!ok) warnDraftSaveFailed();
+    });
+  }, [pendingImages, draftKey, user, isTemporary]);
+
+  const latestDraftRef = useRef({ value, pendingPastes, pendingImages });
+  latestDraftRef.current = { value, pendingPastes, pendingImages };
   useEffect(() => {
     if (!user) return;
     const flush = () => {
@@ -493,13 +514,15 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
       const latest = latestDraftRef.current;
       void saveDraft(user.uid, draftKey, latest.value, draftRevision);
       void savePastedDraft(user.uid, draftKey, latest.pendingPastes, draftRevision);
+      if (!isTemporary)
+        void saveImageDraft(user.uid, draftKey, latest.pendingImages, draftRevision);
     };
     window.addEventListener("pagehide", flush);
     return () => {
       window.removeEventListener("pagehide", flush);
       flush();
     };
-  }, [draftKey, user?.uid, draftRevision]);
+  }, [draftKey, user?.uid, draftRevision, isTemporary]);
 
   const stashWarnedRef = useRef(false);
   const warnStashSaveFailed = () => {
@@ -973,13 +996,14 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
 
     // Sending can replace the empty composer immediately. Its unmount flush
     // must see the cleared draft, even before React renders these updates.
-    latestDraftRef.current = { value: "", pendingPastes: [] };
+    latestDraftRef.current = { value: "", pendingPastes: [], pendingImages: [] };
     setValue("");
     setPendingPastes([]);
     setPendingImages([]);
     if (user) {
       void saveDraft(user.uid, draftKey, "", draftRevision);
       void savePastedDraft(user.uid, draftKey, [], draftRevision);
+      void saveImageDraft(user.uid, draftKey, [], draftRevision);
     }
     onSend(trimmed, {
       modelId: selectedModel,
@@ -1035,74 +1059,75 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
           <motion.div
             animate={{ opacity: showDropOverlay ? 0 : 1 }}
             transition={{ duration: 0.18, ease: "easeInOut" }}
-            style={{
-              scrollbarWidth: "thin",
-              pointerEvents: showDropOverlay ? "none" : "auto",
-            }}
-            className="w-full flex items-stretch gap-[10px] overflow-x-auto overflow-y-hidden"
+            style={{ pointerEvents: showDropOverlay ? "none" : "auto" }}
+            className="w-full"
           >
-            <AnimatePresence>
-              {pendingImages.map((img, imgIndex) => (
-                <motion.div
-                  key={img.id}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.9,
-                    transition: { duration: 0.15, ease: "easeIn" },
-                  }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 420,
-                    damping: 30,
-                    mass: 0.7,
-                  }}
-                  className="shrink-0"
-                >
-                  <ImageAttachmentBlock
-                    name={img.name}
-                    dataUrl={img.dataUrl}
-                    siblings={pendingImages}
-                    index={imgIndex}
-                    onRemove={() => setPendingImages((prev) => prev.filter((p) => p.id !== img.id))}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-            <AnimatePresence custom={stashExitAnimated}>
-              {stash && (
-                <motion.div
-                  key="stash-card"
-                  variants={stashCardVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  className="shrink-0"
-                  style={{ willChange: "transform, opacity" }}
-                >
-                  <PastedContentRow
-                    items={[stash]}
-                    variant="stash"
-                    icon={
-                      <span className="text-[var(--white)] flex items-center justify-center">
-                        <StashIcon width={20} height={20} />
-                      </span>
-                    }
-                    subtitle={t("agent.stashClickRestore", "Click to bring it back into the box")}
-                    removeAriaLabel={t("agent.discardStash", "Discard stash")}
-                    onOpen={() => restoreStash()}
-                    onRemove={() => discardStash()}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-            <PastedContentRow
-              items={pendingPastes}
-              variant="pending"
-              onOpen={(id) => setEditingPasteId(id)}
-              onRemove={(id) => setPendingPastes((prev) => prev.filter((p) => p.id !== id))}
-            />
+            <MshScrollRow>
+              <AnimatePresence>
+                {pendingImages.map((img, imgIndex) => (
+                  <motion.div
+                    key={img.id}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{
+                      opacity: 0,
+                      scale: 0.9,
+                      transition: { duration: 0.15, ease: "easeIn" },
+                    }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 420,
+                      damping: 30,
+                      mass: 0.7,
+                    }}
+                    className="shrink-0"
+                  >
+                    <ImageAttachmentBlock
+                      name={img.name}
+                      dataUrl={img.dataUrl}
+                      siblings={pendingImages}
+                      index={imgIndex}
+                      onRemove={() =>
+                        setPendingImages((prev) => prev.filter((p) => p.id !== img.id))
+                      }
+                    />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+              <AnimatePresence custom={stashExitAnimated}>
+                {stash && (
+                  <motion.div
+                    key="stash-card"
+                    variants={stashCardVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    className="shrink-0"
+                    style={{ willChange: "transform, opacity" }}
+                  >
+                    <PastedContentRow
+                      items={[stash]}
+                      variant="stash"
+                      icon={
+                        <span className="text-[var(--white)] flex items-center justify-center">
+                          <StashIcon width={20} height={20} />
+                        </span>
+                      }
+                      subtitle={t("agent.stashClickRestore", "Click to bring it back into the box")}
+                      removeAriaLabel={t("agent.discardStash", "Discard stash")}
+                      onOpen={() => restoreStash()}
+                      onRemove={() => discardStash()}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <PastedContentRow
+                items={pendingPastes}
+                variant="pending"
+                onOpen={(id) => setEditingPasteId(id)}
+                onRemove={(id) => setPendingPastes((prev) => prev.filter((p) => p.id !== id))}
+              />
+            </MshScrollRow>
           </motion.div>
 
           <AnimatePresence>

@@ -63,6 +63,7 @@ export const compatibleProvider: ProviderAdapter = {
     const maximumCalls = Math.max(0, Math.min(request.maximumToolCalls ?? 6, 12));
     // Small local models often cannot use tools. If the server says so, answer without them.
     let toolsSupported = true;
+    let imagesSupported = true;
 
     const dispatch = async (allowTools: boolean): Promise<Response> => {
       const configuration = request.getToolConfiguration?.();
@@ -109,6 +110,19 @@ export const compatibleProvider: ProviderAdapter = {
       }
       if (response.ok) return response;
       const detail = await response.text().catch(() => "");
+      if (imagesSupported && response.status < 500 && /image|vision|multimodal/i.test(detail)) {
+        // A chat can contain pictures from another model. A text-only model still gets the words.
+        imagesSupported = false;
+        let removed = false;
+        for (const message of history) {
+          if (!Array.isArray(message.content)) continue;
+          const parts = message.content as { type: string; text?: string }[];
+          const text = parts.find((part) => part.type === "text")?.text ?? "";
+          message.content = `${text}\n[A picture was attached here, but this model cannot see pictures.]`;
+          removed = true;
+        }
+        if (removed) return dispatch(allowTools);
+      }
       if (tools.length && response.status === 400 && /tool/i.test(detail)) {
         toolsSupported = false;
         return dispatch(false);

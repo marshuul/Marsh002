@@ -188,6 +188,7 @@ export default function Chat() {
                 streaming={streaming}
                 onAbort={abort}
                 draftKey={activeConversation.id}
+                isTemporary={isTemporary}
                 focusSignal={focusInputSignal}
                 chatJustStarted={chatJustStarted}
               />

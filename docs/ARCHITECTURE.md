@@ -9,8 +9,9 @@
    ├─ guards: Host and Origin checks, optional access token, size limits, CSP
    ├─ /api/chat            validation → limits → reservation → provider → settlement
    ├─ /api/conversations   backup and history
+   ├─ /api/images          pictures attached to messages
    ├─ /api/memories, /api/archives, /api/feedback, /api/settings
-   ├─ marsh002.sqlite      chats, memories, archives, spending ledger, rate limits
+   ├─ marsh002.sqlite      chats, images, memories, archives, spending ledger, rate limits
    ├─ settings.json        everything from the Settings pages
    └─ secrets.json         API keys (0600), never sent to the browser
         │

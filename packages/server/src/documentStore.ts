@@ -133,6 +133,14 @@ const SCHEMA = `
     unread INTEGER NOT NULL DEFAULT 0,
     deleted INTEGER NOT NULL DEFAULT 0
   ) STRICT;
+  CREATE TABLE IF NOT EXISTS images (
+    id TEXT PRIMARY KEY,
+    conversation_id TEXT NOT NULL,
+    mime_type TEXT NOT NULL,
+    data BLOB NOT NULL,
+    created_at INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS images_by_conversation ON images (conversation_id);
   CREATE INDEX IF NOT EXISTS conversation_history_by_time ON conversation_history (updated_at DESC, conversation_id DESC);
 `;
 

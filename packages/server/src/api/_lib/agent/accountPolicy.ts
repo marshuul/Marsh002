@@ -10,7 +10,7 @@ const REQUEST_LIMITS: RequestLimits = {
   maximumMessageBytes: 48 * 1024,
   maximumCombinedCharacters: 80_000,
   maximumCombinedBytes: 192 * 1024,
-  maximumConservativeInputTokens: 96_000,
+  maximumConservativeInputTokens: 130_000,
   maximumOutputTokens: 16_384,
   maximumImagesPerRequest: 3,
   maximumFilesPerRequest: 6,

@@ -10,6 +10,7 @@ import archives from "./api/archives.js";
 import chat from "./api/chat.js";
 import conversations from "./api/conversations.js";
 import feedback from "./api/feedback.js";
+import images from "./api/images.js";
 import memories from "./api/memories.js";
 import settings, { keyHandler } from "./api/settings.js";
 import { type ApiHandler, runHandler } from "./http.js";
@@ -22,11 +23,12 @@ export interface AppOptions {
   webRoot?: string | undefined;
 }
 
-const MAX_BODY_BYTES = 8 * 1024 * 1024;
+const MAX_BODY_BYTES = 12 * 1024 * 1024;
 
 const ROUTES: Record<string, ApiHandler> = {
   "/api/chat": chat,
   "/api/conversations": conversations,
+  "/api/images": images,
   "/api/memories": memories,
   "/api/archives": archives,
   "/api/feedback": feedback,

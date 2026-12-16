@@ -10,12 +10,19 @@ All notable changes to this project are documented here. The format follows
 
 - 38 more color palettes, 47 in total
 - Custom theme: pick your own accent, background, panels, borders, text and links for both themes
+- Attached images are saved with their chat, and images waiting in the message box survive a refresh
 
 ### Changed
 
+- Images are sent in higher quality, and the model still sees the last 10 on a follow-up
 - Settings have a side menu on big screens, and a list that opens pages on small ones. Each page has its own address
 - Settings fields fade in an outline when focused, like the other text fields
 - Themes, palettes and fonts each have their own stylesheet
+
+### Fixed
+
+- Attachments above a message scroll instead of being cut off, with a fade on the side that has more
+- A message bubble fits its own text, whatever is attached above it
 
 ## [0.2.0] - 2026-12-16
 

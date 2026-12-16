@@ -4,7 +4,6 @@ import {
   isDefaultConversationTitle,
   normalizeConversationTitle,
 } from "@marsh002/core";
-import { getCachedImage } from "../lib/agentImageCache";
 import { getConversation } from "../lib/agentLocal";
 import {
   finishResponseParts,
@@ -12,6 +11,7 @@ import {
   summarizeResponseTools,
 } from "../lib/agentResponseParts";
 import { createKeyedMutex } from "../lib/asyncMutex";
+import { getImage, loadImage } from "../lib/images";
 import { LOCAL_USER_ID } from "../lib/localUser";
 import type {
   Conversation,
@@ -166,30 +166,25 @@ function composeWireContent(m: ConversationMessage, includeFileContents: boolean
   return content ? `${content}\n\n${pastedText}` : pastedText;
 }
 
-/**
- * Resolves each image's compressed bytes from the session-only in-memory
- * cache (never from persisted state  -  see agentImageCache.ts). An image whose
- * cache entry is gone (older session, refresh, eviction) is simply dropped
- * from the wire payload  -  the model just won't re-see it, matching the "lost
- * image" placeholder already shown in the UI for that same reason.
- */
-function toWireImages(m: ConversationMessage): WireImage[] | undefined {
-  if (!m.images || m.images.length === 0) return undefined;
-  const resolved: WireImage[] = [];
-  for (const img of m.images) {
-    const dataUrl = getCachedImage(img.id);
+/** The newest pictures of a chat are sent along, so the model can still see them on a follow-up. */
+const MAX_WIRE_IMAGES = 10;
+const MAX_WIRE_IMAGE_CHARACTERS = 7_500_000;
+
+/** Loads the newest pictures that fit in one request, by id. */
+async function loadWireImages(messages: ConversationMessage[]): Promise<Map<string, WireImage>> {
+  const metas = messages.flatMap((message) => message.images ?? []).slice(-MAX_WIRE_IMAGES);
+  await Promise.all(metas.map(({ id }) => loadImage(id)));
+  const wire = new Map<string, WireImage>();
+  let characters = 0;
+  for (const { id, name, mimeType, sourceFileName, sourceFileId } of metas.reverse()) {
+    const dataUrl = getImage(id);
     if (!dataUrl) continue;
-    const commaIndex = dataUrl.indexOf(",");
-    resolved.push({
-      id: img.id,
-      name: img.name,
-      mimeType: img.mimeType,
-      data: commaIndex >= 0 ? dataUrl.slice(commaIndex + 1) : dataUrl,
-      sourceFileName: img.sourceFileName,
-      sourceFileId: img.sourceFileId,
-    });
+    const data = dataUrl.slice(dataUrl.indexOf(",") + 1);
+    characters += data.length;
+    if (characters > MAX_WIRE_IMAGE_CHARACTERS) break;
+    wire.set(id, { id, name, mimeType, data, sourceFileName, sourceFileId });
   }
-  return resolved.length > 0 ? resolved : undefined;
+  return wire;
 }
 
 function toWireFiles(message: ConversationMessage): WireFile[] | undefined {
@@ -207,15 +202,23 @@ function toWireFiles(message: ConversationMessage): WireFile[] | undefined {
   return groups.size > 0 ? [...groups.values()] : undefined;
 }
 
-function toWire(messages: ConversationMessage[]): WireMessage[] {
+function toWire(
+  messages: ConversationMessage[],
+  pictures: ReadonlyMap<string, WireImage>,
+): WireMessage[] {
   const wire: WireMessage[] = [];
   for (const [index, m] of messages.entries()) {
     const isFinal = index === messages.length - 1;
+    const images = (m.images ?? []).flatMap((image) => pictures.get(image.id) ?? []);
+    // Say so when a picture is left out, so the model doesn't guess what it showed.
+    const omitted = (m.images ?? [])
+      .filter((image) => !pictures.has(image.id))
+      .map((image) => `[Attached picture "${image.name}" is not included]`);
     const message: WireMessage = {
       role: m.role,
-      content: composeWireContent(m, !isFinal),
+      content: [composeWireContent(m, !isFinal), ...omitted].filter(Boolean).join("\n"),
       timestamp: m.timestamp,
-      images: isFinal ? toWireImages(m) : undefined,
+      images: images.length ? images : undefined,
       files: isFinal ? toWireFiles(m) : undefined,
     };
     if (message.role === "assistant" && !message.content.trim()) {
@@ -421,6 +424,8 @@ export async function sendMessage(params: SendMessageParams): Promise<SendMessag
       priorArtifacts.push(part.artifact);
     }
   }
+  const pictures = await loadWireImages(messages);
+  signal?.throwIfAborted();
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -428,7 +433,7 @@ export async function sendMessage(params: SendMessageParams): Promise<SendMessag
       requestId,
       conversationId,
       language,
-      messages: toWire(messages),
+      messages: toWire(messages, pictures),
       ...(priorArtifacts.length ? { priorArtifacts } : {}),
       ...(modelId === "default" ? {} : { providerOverride: modelId }),
       webSearch,
