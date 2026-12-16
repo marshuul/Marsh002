@@ -16,7 +16,7 @@ on your machine. Chats live in a local SQLite file, and your API key never reach
 
 ![The same conversation in the light theme](docs/images/chat-light.webp)
 
-![Provider settings](docs/images/settings.webp)
+![Settings, with the menu and the color palettes](docs/images/settings.webp)
 
 </details>
 
@@ -47,7 +47,7 @@ _The replies in these screenshots are sample text from a local test server._
 - Anthropic, OpenAI, xAI, and any OpenAI-compatible server (Ollama, LM Studio, vLLM, OpenRouter)
 - A monthly spending limit that is checked before each request, and message limits per minute and hour
 - Token details for every reply
-- Light and dark themes, accent colors, and fonts for the app and the conversation
+- Light and dark themes, 47 color palettes, your own custom theme, and fonts for the app and the conversation
 
 ## Quick start
 
