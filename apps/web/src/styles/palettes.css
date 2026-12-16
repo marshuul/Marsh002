@@ -1,0 +1,1314 @@
+/*
+ * Color palettes.
+ *
+ * Each palette sets the same few tokens twice: once for light mode, once for dark mode. The rest
+ * (text, status and link colors) comes from theme.css.
+ *
+ * To add a palette:
+ *   1. Copy a pair of blocks below and give them a new id.
+ *   2. Add the same id to ACCENT_PALETTES in src/lib/accentPalettes.ts.
+ *
+ * Tokens:
+ *   --white           page background
+ *   --solid           panels and cards
+ *   --shiny           raised surfaces
+ *   --border          borders
+ *   --color           accent
+ *   --color-shade     darker accent
+ *   --transparency    see-through accent (focus outlines, selected items)
+ *   --transparency-m  fainter see-through accent
+ *   --out / --in      text selection: background / text
+ */
+
+/* Ipon */
+[data-color="ipon"] {
+  --white: #fbfaf5;
+  --solid: #f2f0e3;
+  --shiny: #e8e4d2;
+  --border: #d7d0ae;
+  --color: #827642;
+  --color-shade: #655b32;
+  --transparency: #8276424d;
+  --transparency-m: #82764223;
+  --out: #eee8cc;
+  --in: #655b32;
+}
+
+.dark[data-color="ipon"] {
+  --white: #111116;
+  --solid: #17171e;
+  --shiny: #1f1f28;
+  --border: #282d36;
+  --color: #dcd7ba;
+  --color-shade: #aba378;
+  --transparency: #dcd7ba4d;
+  --transparency-m: #dcd7ba24;
+  --out: #363426;
+  --in: #ece7ca;
+}
+
+/* Blue */
+[data-color="blue"] {
+  --white: #eff2ff;
+  --solid: #e3e9f8;
+  --shiny: #dae0ef;
+  --border: #c0cfdb;
+  --color: #3b82f6;
+  --color-shade: #2563eb;
+  --transparency: #3b82f64d;
+  --out: #cde2fb;
+  --in: #3668a6;
+}
+
+.dark[data-color="blue"] {
+  --white: #0c1116;
+  --solid: #10131c;
+  --shiny: #1f222b;
+  --border: #1e2128;
+  --color: #60a5fa;
+  --color-shade: #3b82f6;
+  --transparency: #60a5fa4d;
+  --transparency-m: #60a5fa23;
+  --out: #032042;
+  --in: #5d92d2;
+}
+
+/* Pink */
+[data-color="pink"] {
+  --white: #fce5f8;
+  --solid: #f2daed;
+  --shiny: #e9d1e4;
+  --border: #dbbad6;
+  --color: #ee3692;
+  --color-shade: #db2777;
+  --transparency: #ec48994d;
+  --out: #ffdff8;
+  --in: #a63690;
+}
+
+.dark[data-color="pink"] {
+  --white: #0f090f;
+  --solid: #140d14;
+  --shiny: #231c23;
+  --border: #231d22;
+  --color: #f472b6;
+  --color-shade: #ec4899;
+  --transparency: #f472b64d;
+  --transparency-m: #f472b526;
+  --out: #3a1830;
+  --in: #e192c0;
+}
+
+/* Green */
+[data-color="green"] {
+  --white: #f3fef4;
+  --solid: #e6f6e8;
+  --shiny: #ddeddf;
+  --border: #c3d8c4;
+  --color: #10b981;
+  --color-shade: #059669;
+  --transparency: #10b9814d;
+  --out: #e8ffe9;
+  --in: #72a656;
+}
+
+.dark[data-color="green"] {
+  --white: #0c140c;
+  --solid: #111912;
+  --shiny: #202821;
+  --border: #1e281f;
+  --color: #34d399;
+  --color-shade: #0b9768;
+  --transparency: #34d3994d;
+  --transparency-m: #34d39920;
+  --out: #0f2b21;
+  --in: #7fd9b0;
+}
+
+/* Red */
+[data-color="red"] {
+  --white: #ffebeb;
+  --solid: #f4e1e1;
+  --shiny: #ebd8d8;
+  --border: #e0c5c5;
+  --color: #e13030;
+  --color-shade: #dc2626;
+  --transparency: #ef44444d;
+  --out: #ffdfdf;
+  --in: #a63636;
+}
+
+.dark[data-color="red"] {
+  --white: #140c0c;
+  --solid: #191010;
+  --shiny: #281f1f;
+  --border: #281e1e;
+  --color: #f94040;
+  --color-shade: #b32424;
+  --transparency: #f871714d;
+  --transparency-m: #f8717124;
+  --out: #3a1414;
+  --in: #e2807c;
+}
+
+/* Orange */
+[data-color="orange"] {
+  --white: #fcf0e3;
+  --solid: #f4e6d2;
+  --shiny: #ebddc9;
+  --border: #e2c8ae;
+  --color: #f97316;
+  --color-shade: #ea580c;
+  --transparency: #f973164d;
+  --out: #fff0df;
+  --in: #a68436;
+}
+
+.dark[data-color="orange"] {
+  --white: #140e05;
+  --solid: #19120c;
+  --shiny: #28211b;
+  --border: #28231f;
+  --color: #fb923c;
+  --color-shade: #f97316;
+  --transparency: #fb923c4d;
+  --transparency-m: #fb923c25;
+  --out: #3a2410;
+  --in: #e0a868;
+}
+
+/* Purple */
+[data-color="purple"] {
+  --white: #eeedff;
+  --solid: #e1dff5;
+  --shiny: #d8d6ec;
+  --border: #bfbbd7;
+  --color: #6734ff;
+  --color-shade: #3900e6;
+  --transparency: #8b5cf64d;
+  --out: #eadfff;
+  --in: #6c36a6;
+}
+
+.dark[data-color="purple"] {
+  --white: #0d0f17;
+  --solid: #11111e;
+  --shiny: #20202d;
+  --border: #222129;
+  --color: #a78bfa;
+  --color-shade: #8b5cf6;
+  --transparency: #a78bfa4d;
+  --transparency-m: #a78bfa1e;
+  --out: #241f42;
+  --in: #b6a3ea;
+}
+
+/* Gray */
+[data-color="gray"] {
+  --white: #f1f1f1;
+  --solid: #e2e2e2;
+  --shiny: #d9d9d9;
+  --border: #bebebe;
+  --color: #6b7280;
+  --color-shade: #4b5563;
+  --transparency: #6b72804d;
+}
+
+.dark[data-color="gray"] {
+  --white: #101010;
+  --solid: #151515;
+  --shiny: #242424;
+  --border: #242424;
+  --color: #dddddd;
+  --color-shade: #959595;
+  --transparency: #9ca3af4d;
+  --transparency-m: #9ca3af24;
+}
+
+/* Mono */
+[data-color="mono"] {
+  --white: #ffffff;
+  --solid: #f4f4f4;
+  --shiny: #ebebeb;
+  --border: #d6d6d6;
+  --color: #5a6a8f;
+  --color-shade: #4b5563;
+  --transparency: #6b72804d;
+}
+
+.dark[data-color="mono"] {
+  --white: #090909;
+  --solid: #101010;
+  --shiny: #1f1f1f;
+  --border: #222222;
+  --color: #a0b3df;
+  --color-shade: #4b5563;
+  --transparency: #6b72804d;
+}
+
+/* Marsh */
+[data-color="lumina"] {
+  --white: #f6fcff;
+  --solid: #e9f6fc;
+  --shiny: #dceff8;
+  --border: #bfdfed;
+  --color: #2f82ad;
+  --color-shade: #23698e;
+  --transparency: #2f82ad4d;
+  --transparency-m: #2f82ad23;
+  --out: #d7f0fb;
+  --in: #235f81;
+}
+
+.dark[data-color="lumina"] {
+  --white: #0b1216;
+  --solid: #101921;
+  --shiny: #14222f;
+  --border: #172634;
+  --color: #8bc9eb;
+  --color-shade: #4ea0cd;
+  --transparency: #8bc9eb51;
+  --transparency-m: #8bc9eb24;
+  --out: #0e2c3c;
+  --in: #b9e7ff;
+}
+
+/* Amber */
+[data-color="matter"] {
+  --white: #fffaf2;
+  --solid: #f8edd9;
+  --shiny: #f1e1c5;
+  --border: #e7c99a;
+  --color: #af6900;
+  --color-shade: #8a5200;
+  --transparency: #af69004d;
+  --transparency-m: #af690023;
+  --out: #ffe9be;
+  --in: #7b4800;
+}
+
+.dark[data-color="matter"] {
+  --white: #090909;
+  --solid: #121212;
+  --shiny: #222222;
+  --border: #272727;
+  --color: #e68e0d;
+  --color-shade: #c57d10;
+  --transparency: #e68f0d5c;
+  --transparency-m: #e68f0d2c;
+  --out: #3a270c;
+  --in: #f2c47a;
+}
+
+/* Plasma */
+[data-color="plasma"] {
+  --white: #fbfcf4;
+  --solid: #f1f3e4;
+  --shiny: #e6e9d4;
+  --border: #d4d9b5;
+  --color: #687a32;
+  --color-shade: #526125;
+  --transparency: #687a324d;
+  --transparency-m: #687a3223;
+  --out: #e7eccf;
+  --in: #526125;
+}
+
+.dark[data-color="plasma"] {
+  --white: #21241e;
+  --solid: #2c2e29;
+  --shiny: #3b3d38;
+  --border: #3e3e3e;
+  --color: #8c9953;
+  --color-shade: #616b31;
+  --transparency: #78824b5d;
+  --transparency-m: #78824b27;
+  --out: #343a22;
+  --in: #b1c17a;
+}
+
+/* Boreal */
+[data-color="nury"] {
+  --white: #f7f9fc;
+  --solid: #eaf0f7;
+  --shiny: #dde7f1;
+  --border: #c6d5e5;
+  --color: #4f779d;
+  --color-shade: #3f607f;
+  --transparency: #4f779d4d;
+  --transparency-m: #4f779d23;
+  --out: #dceaf6;
+  --in: #3f607f;
+}
+
+.dark[data-color="nury"] {
+  --white: #191c23;
+  --solid: #222730;
+  --shiny: #2e3440;
+  --border: #373e4d;
+  --color: #81a1c1;
+  --color-shade: #4e7dab;
+  --transparency: #81a1c158;
+  --transparency-m: #81a1c12c;
+  --out: #27384b;
+  --in: #b8d5ed;
+}
+
+/* Osaka */
+[data-color="osaka"] {
+  --white: #f5fcf7;
+  --solid: #e6f4ea;
+  --shiny: #d9ebdf;
+  --border: #bddbc7;
+  --color: #287153;
+  --color-shade: #1f5b42;
+  --transparency: #2871534d;
+  --transparency-m: #28715323;
+  --out: #d6efdf;
+  --in: #1f5b42;
+}
+
+.dark[data-color="osaka"] {
+  --white: #090f0d;
+  --solid: #0c1512;
+  --shiny: #131e1a;
+  --border: #1b2922;
+  --color: #509475;
+  --color-shade: #277653;
+  --transparency: #5094754d;
+  --transparency-m: #50947523;
+  --out: #0f2b21;
+  --in: #75b99a;
+}
+
+/* Retro */
+[data-color="retro"] {
+  --white: #f5fbff;
+  --solid: #e7f2fa;
+  --shiny: #d9eaf6;
+  --border: #c3dbe9;
+  --color: #ce712c;
+  --color-shade: #a45720;
+  --transparency: #ce712c4d;
+  --transparency-m: #ce712c23;
+  --out: #ffe5d0;
+  --in: #8b491c;
+}
+
+.dark[data-color="retro"] {
+  --white: #020c17;
+  --solid: #031222;
+  --shiny: #071a30;
+  --border: #07223c;
+  --color: #faa968;
+  --color-shade: #c67737;
+  --transparency: #faa9684d;
+  --transparency-m: #faa96825;
+  --out: #3a2410;
+  --in: #e8b17e;
+}
+
+/* Desert */
+[data-color="desert"] {
+  --white: #fff8f6;
+  --solid: #f9e9e4;
+  --shiny: #f0dcd5;
+  --border: #e5c5ba;
+  --color: #cf6249;
+  --color-shade: #a84c39;
+  --transparency: #cf62494d;
+  --transparency-m: #cf624923;
+  --out: #ffdfd5;
+  --in: #923e2e;
+}
+
+.dark[data-color="desert"] {
+  --white: #181414;
+  --solid: #211b1b;
+  --shiny: #2c2525;
+  --border: #2e2524;
+  --color: #f38d70;
+  --color-shade: #ee7553;
+  --transparency: #f38d704d;
+  --transparency-m: #f38d7025;
+  --out: #3a1914;
+  --in: #e89c88;
+}
+
+/* Alone */
+[data-color="alone"] {
+  --white: #fbfcfc;
+  --solid: #eef0f1;
+  --shiny: #e2e5e6;
+  --border: #cdd2d4;
+  --color: #5c666b;
+  --color-shade: #485156;
+  --transparency: #5c666b4d;
+  --transparency-m: #5c666b23;
+  --out: #e2e7e8;
+  --in: #485156;
+}
+
+.dark[data-color="alone"] {
+  --white: #080a0b;
+  --solid: #0c0e10;
+  --shiny: #1b1d1f;
+  --border: #202020;
+  --color: #798186;
+  --color-shade: #5a6266;
+  --transparency: #7981864d;
+  --transparency-m: #79818624;
+  --out: #1d2225;
+  --in: #aeb6bb;
+}
+
+/* Verdant */
+[data-color="tokyo"] {
+  --white: #f8f8fc;
+  --solid: #ededf4;
+  --shiny: #e1e1eb;
+  --border: #c8c9d9;
+  --color: #5c8a31;
+  --color-shade: #496f27;
+  --transparency: #5c8a314d;
+  --transparency-m: #5c8a3123;
+  --out: #e0f0d4;
+  --in: #496f27;
+}
+
+.dark[data-color="tokyo"] {
+  --white: #0e0e14;
+  --solid: #1a1b26;
+  --shiny: #292a35;
+  --border: #303243;
+  --color: #9ece6a;
+  --color-shade: #759f47;
+  --transparency: #9ece6a4d;
+  --transparency-m: #9ece6a22;
+  --out: #1c2a1a;
+  --in: #b3dc91;
+}
+
+/* Obsidian */
+[data-color="terminalish"] {
+  --white: #fafafa;
+  --solid: #eeeeee;
+  --shiny: #e2e2e2;
+  --border: #cccccc;
+  --color: #555555;
+  --color-shade: #3f3f3f;
+  --transparency: #5555554d;
+  --transparency-m: #55555523;
+  --out: #e1e1e1;
+  --in: #3f3f3f;
+}
+
+.dark[data-color="terminalish"] {
+  --white: #070707;
+  --solid: #090909;
+  --shiny: #191919;
+  --border: #181818;
+  --color: #8d8d8d;
+  --color-shade: #636363;
+  --transparency: #8d8d8d4d;
+  --transparency-m: #8d8d8d24;
+  --out: #1d1d1d;
+  --in: #bdbdbd;
+}
+
+/* Astral */
+[data-color="unashy"] {
+  --white: #f8f8fc;
+  --solid: #ededf6;
+  --shiny: #e2e2ee;
+  --border: #c9c9dd;
+  --color: #3f70b3;
+  --color-shade: #31598e;
+  --transparency: #3f70b34d;
+  --transparency-m: #3f70b323;
+  --out: #dce9ff;
+  --in: #31598e;
+}
+
+.dark[data-color="unashy"] {
+  --white: #101019;
+  --solid: #161622;
+  --shiny: #1e1e2e;
+  --border: #272736;
+  --color: #89b4fa;
+  --color-shade: #578adc;
+  --transparency: #89b4fa4d;
+  --transparency-m: #89b4fa26;
+  --out: #1e2e4b;
+  --in: #b7d1ff;
+}
+
+/* Ethereal */
+[data-color="ethernal"] {
+  --white: #f7f8ff;
+  --solid: #eaecfa;
+  --shiny: #dfe1f3;
+  --border: #c5c8e7;
+  --color: #555bb7;
+  --color-shade: #424794;
+  --transparency: #555bb74d;
+  --transparency-m: #555bb723;
+  --out: #dfe2ff;
+  --in: #424794;
+}
+
+.dark[data-color="ethernal"] {
+  --white: #030610;
+  --solid: #060b1e;
+  --shiny: #0c122c;
+  --border: #121938;
+  --color: #7d82d9;
+  --color-shade: #474dc3;
+  --transparency: #7d82d96c;
+  --transparency-m: #7d82d931;
+  --out: #1c214c;
+  --in: #adb3ff;
+}
+
+/* Forest */
+[data-color="forest"] {
+  --white: #f5faf9;
+  --solid: #e7f1ef;
+  --shiny: #dbe8e5;
+  --border: #c1d7d1;
+  --color: #4d827b;
+  --color-shade: #3b6862;
+  --transparency: #4d827b4d;
+  --transparency-m: #4d827b23;
+  --out: #d8ece7;
+  --in: #3b6862;
+}
+
+.dark[data-color="forest"] {
+  --white: #181d20;
+  --solid: #21272c;
+  --shiny: #2d353b;
+  --border: #2e3a40;
+  --color: #7fbbb3;
+  --color-shade: #518f87;
+  --transparency: #7fbbb34d;
+  --transparency-m: #7fbbb323;
+  --out: #243735;
+  --in: #a5d8d1;
+}
+
+/* Matrix */
+[data-color="matrix"] {
+  --white: #f4fcf6;
+  --solid: #e5f5e9;
+  --shiny: #d8ebdd;
+  --border: #b9ddc3;
+  --color: #278a44;
+  --color-shade: #1f6e37;
+  --transparency: #278a444d;
+  --transparency-m: #278a4423;
+  --out: #d5f0dc;
+  --in: #1f6e37;
+}
+
+.dark[data-color="matrix"] {
+  --white: #06060c;
+  --solid: #10111b;
+  --shiny: #191a24;
+  --border: #252838;
+  --color: #82fb9c;
+  --color-shade: #47b45f;
+  --transparency: #82fb9c4d;
+  --transparency-m: #82fb9c25;
+  --out: #112d1b;
+  --in: #a6fbb8;
+}
+
+/* Horizon */
+[data-color="horizon"] {
+  --white: #fcf8f7;
+  --solid: #f4eae8;
+  --shiny: #eadbd7;
+  --border: #ddc2bc;
+  --color: #956d66;
+  --color-shade: #76534d;
+  --transparency: #956d664d;
+  --transparency-m: #956d6623;
+  --out: #f1ddda;
+  --in: #76534d;
+}
+
+.dark[data-color="horizon"] {
+  --white: #060606;
+  --solid: #090809;
+  --shiny: #191718;
+  --border: #211d1c;
+  --color: #b59790;
+  --color-shade: #9b756c;
+  --transparency: #b597904d;
+  --transparency-m: #b5979024;
+  --out: #2e2422;
+  --in: #d6bbb5;
+}
+
+/* Velora */
+[data-color="velora"] {
+  --white: #f8f9fc;
+  --solid: #edf0f6;
+  --shiny: #e1e6ef;
+  --border: #cbd2df;
+  --color: #b44155;
+  --color-shade: #903044;
+  --transparency: #b441554d;
+  --transparency-m: #b4415523;
+  --out: #f5dce2;
+  --in: #903044;
+}
+
+.dark[data-color="velora"] {
+  --white: #11131b;
+  --solid: #181c27;
+  --shiny: #252b3a;
+  --border: #343b4e;
+  --color: #ef8793;
+  --color-shade: #b95266;
+  --transparency: #ef87934d;
+  --transparency-m: #ef879324;
+  --out: #3b202c;
+  --in: #f4b1bb;
+}
+
+/* Roselle */
+[data-color="roselle"] {
+  --white: #fff9f4;
+  --solid: #f7eae4;
+  --shiny: #ecdcd8;
+  --border: #dfc4c7;
+  --color: #a84578;
+  --color-shade: #86345f;
+  --transparency: #a845784d;
+  --transparency-m: #a8457823;
+  --out: #f5dce8;
+  --in: #86345f;
+}
+
+.dark[data-color="roselle"] {
+  --white: #1a1119;
+  --solid: #261a25;
+  --shiny: #342432;
+  --border: #493143;
+  --color: #e9a0bf;
+  --color-shade: #b9658b;
+  --transparency: #e9a0bf4d;
+  --transparency-m: #e9a0bf24;
+  --out: #462637;
+  --in: #f2bfd4;
+}
+
+/* Vesper */
+[data-color="vesper"] {
+  --white: #faf8ff;
+  --solid: #efeafa;
+  --shiny: #e4ddf2;
+  --border: #d0c3e4;
+  --color: #8055b5;
+  --color-shade: #63408f;
+  --transparency: #8055b54d;
+  --transparency-m: #8055b523;
+  --out: #e9dcf7;
+  --in: #63408f;
+}
+
+.dark[data-color="vesper"] {
+  --white: #11121e;
+  --solid: #1a1b2d;
+  --shiny: #25263c;
+  --border: #37354f;
+  --color: #c0a0ed;
+  --color-shade: #9872cf;
+  --transparency: #c0a0ed4d;
+  --transparency-m: #c0a0ed24;
+  --out: #332544;
+  --in: #ddc5fa;
+}
+
+/* Nerida */
+[data-color="nerida"] {
+  --white: #fbfaf3;
+  --solid: #f0eee2;
+  --shiny: #e5e2d4;
+  --border: #d1cdb9;
+  --color: #257e83;
+  --color-shade: #1a6267;
+  --transparency: #257e834d;
+  --transparency-m: #257e8323;
+  --out: #d7ede8;
+  --in: #1a6267;
+}
+
+.dark[data-color="nerida"] {
+  --white: #0d181c;
+  --solid: #14252b;
+  --shiny: #1d333a;
+  --border: #2c4950;
+  --color: #77cdc5;
+  --color-shade: #41968f;
+  --transparency: #77cdc54d;
+  --transparency-m: #77cdc524;
+  --out: #1c3b3d;
+  --in: #a6e4dc;
+}
+
+/* Carmine */
+[data-color="carmine"] {
+  --white: #f5faf7;
+  --solid: #e7f0eb;
+  --shiny: #d9e7df;
+  --border: #bfd3c7;
+  --color: #b33442;
+  --color-shade: #8e2633;
+  --transparency: #b334424d;
+  --transparency-m: #b3344223;
+  --out: #f6dce0;
+  --in: #8e2633;
+}
+
+.dark[data-color="carmine"] {
+  --white: #091614;
+  --solid: #101f1d;
+  --shiny: #192e2a;
+  --border: #29403a;
+  --color: #f07578;
+  --color-shade: #be454d;
+  --transparency: #f075784d;
+  --transparency-m: #f0757824;
+  --out: #3b2029;
+  --in: #ffc0c1;
+}
+
+/* Ember */
+[data-color="ember"] {
+  --white: #fffaf2;
+  --solid: #f5ebdc;
+  --shiny: #eadcc8;
+  --border: #dcc5a8;
+  --color: #ad402c;
+  --color-shade: #873020;
+  --transparency: #ad402c4d;
+  --transparency-m: #ad402c23;
+  --out: #f9dfd5;
+  --in: #873020;
+}
+
+.dark[data-color="ember"] {
+  --white: #1a120e;
+  --solid: #251b14;
+  --shiny: #34271d;
+  --border: #47372a;
+  --color: #f08062;
+  --color-shade: #bb5039;
+  --transparency: #f080624d;
+  --transparency-m: #f0806224;
+  --out: #44271d;
+  --in: #ffc4ab;
+}
+
+/* Aurelis */
+[data-color="solstice"] {
+  --white: #f8f9ff;
+  --solid: #ebedf9;
+  --shiny: #dee2f2;
+  --border: #c4cbe4;
+  --color: #8a671d;
+  --color-shade: #6b4e13;
+  --transparency: #8a671d4d;
+  --transparency-m: #8a671d23;
+  --out: #f5e8be;
+  --in: #6b4e13;
+}
+
+.dark[data-color="solstice"] {
+  --white: #101427;
+  --solid: #181e35;
+  --shiny: #242c47;
+  --border: #35415e;
+  --color: #ebc86c;
+  --color-shade: #b48b38;
+  --transparency: #ebc86c4d;
+  --transparency-m: #ebc86c24;
+  --out: #3d3320;
+  --in: #f5dfa0;
+}
+
+/* Tide */
+[data-color="tide"] {
+  --white: #fcf8ff;
+  --solid: #f1eaf7;
+  --shiny: #e6dcef;
+  --border: #d1bfdc;
+  --color: #217786;
+  --color-shade: #185b67;
+  --transparency: #2177864d;
+  --transparency-m: #21778623;
+  --out: #d5eff2;
+  --in: #185b67;
+}
+
+.dark[data-color="tide"] {
+  --white: #18131f;
+  --solid: #231c2e;
+  --shiny: #30263e;
+  --border: #443655;
+  --color: #85d8e2;
+  --color-shade: #429eaf;
+  --transparency: #85d8e24d;
+  --transparency-m: #85d8e224;
+  --out: #1d3842;
+  --in: #b9eef4;
+}
+
+/* Grove (inspired by gruvbox-material-dark + tweakcn kodama-grove) */
+[data-color="acidrain"] {
+  --white: #f8f7ee;
+  --solid: #eeeddf;
+  --shiny: #e3e3ce;
+  --border: #cecfb5;
+  --color: #627140;
+  --color-shade: #4e5c31;
+  --transparency: #6271404d;
+  --transparency-m: #62714023;
+  --out: #e5e8d1;
+  --in: #46542c;
+}
+
+.dark[data-color="acidrain"] {
+  --white: #252820;
+  --solid: #2d3229;
+  --shiny: #373f32;
+  --border: #424a3a;
+  --color: #b0bc86;
+  --color-shade: #899663;
+  --transparency: #b0bc864d;
+  --transparency-m: #b0bc8623;
+  --out: #3a432d;
+  --in: #d1dbb1;
+}
+
+/* Abyss (inspired by night-owl + tweakcn ocean-breeze) */
+[data-color="arcade"] {
+  --white: #f6fbfd;
+  --solid: #e7f1f6;
+  --shiny: #dae9f0;
+  --border: #bfd4df;
+  --color: #306e84;
+  --color-shade: #23566b;
+  --transparency: #306e844d;
+  --transparency-m: #306e8423;
+  --out: #d7eaf0;
+  --in: #205369;
+}
+
+.dark[data-color="arcade"] {
+  --white: #071925;
+  --solid: #0d2330;
+  --shiny: #17313f;
+  --border: #253e4b;
+  --color: #7fc5d2;
+  --color-shade: #4d91a4;
+  --transparency: #7fc5d24d;
+  --transparency-m: #7fc5d223;
+  --out: #183d49;
+  --in: #b1e0e5;
+}
+
+/* Soho (inspired by rose-pine + tweakcn quantum-rose) */
+[data-color="afterparty"] {
+  --white: #faf6f5;
+  --solid: #f2e8e7;
+  --shiny: #e9dbdf;
+  --border: #d6c1cc;
+  --color: #8d5b71;
+  --color-shade: #764b62;
+  --transparency: #8d5b714d;
+  --transparency-m: #8d5b7123;
+  --out: #eedbe4;
+  --in: #70455b;
+}
+
+.dark[data-color="afterparty"] {
+  --white: #191724;
+  --solid: #211d30;
+  --shiny: #2b263d;
+  --border: #3a324d;
+  --color: #d7a7bc;
+  --color-shade: #a77999;
+  --transparency: #d7a7bc4d;
+  --transparency-m: #d7a7bc23;
+  --out: #3d2b40;
+  --in: #edc9d8;
+}
+
+/* Mousse (inspired by monokai-classic + tweakcn mocha-mousse) */
+[data-color="creamsoda"] {
+  --white: #faf6ef;
+  --solid: #f0e7db;
+  --shiny: #e5d8c8;
+  --border: #cdbda7;
+  --color: #856142;
+  --color-shade: #694c34;
+  --transparency: #8561424d;
+  --transparency-m: #85614223;
+  --out: #ede0cb;
+  --in: #61462f;
+}
+
+.dark[data-color="creamsoda"] {
+  --white: #241f1e;
+  --solid: #2e2725;
+  --shiny: #3b322e;
+  --border: #4a3e37;
+  --color: #c9a482;
+  --color-shade: #9d7859;
+  --transparency: #c9a4824d;
+  --transparency-m: #c9a48223;
+  --out: #433227;
+  --in: #e6c5a4;
+}
+
+/* Cypress (inspired by gruvbox-material-dark + tweakcn nature) */
+[data-color="matchamochi"] {
+  --white: #f6faf3;
+  --solid: #e9f1e2;
+  --shiny: #dce8d2;
+  --border: #c0d3b3;
+  --color: #4c7649;
+  --color-shade: #3d5f39;
+  --transparency: #4c76494d;
+  --transparency-m: #4c764923;
+  --out: #deebd4;
+  --in: #375934;
+}
+
+.dark[data-color="matchamochi"] {
+  --white: #202923;
+  --solid: #28352d;
+  --shiny: #334338;
+  --border: #405243;
+  --color: #a4c29a;
+  --color-shade: #74996b;
+  --transparency: #a4c29a4d;
+  --transparency-m: #a4c29a23;
+  --out: #344c35;
+  --in: #c9deb9;
+}
+
+/* Haze (inspired by palenight-italic + tweakcn amethyst-haze) */
+[data-color="inkblot"] {
+  --white: #faf8fd;
+  --solid: #eeeaf6;
+  --shiny: #e3ddef;
+  --border: #ccbfdf;
+  --color: #785b9e;
+  --color-shade: #5b437f;
+  --transparency: #785b9e4d;
+  --transparency-m: #785b9e23;
+  --out: #e9dff3;
+  --in: #553d78;
+}
+
+.dark[data-color="inkblot"] {
+  --white: #242635;
+  --solid: #2d3043;
+  --shiny: #383d52;
+  --border: #464b63;
+  --color: #b5a0d8;
+  --color-shade: #8d74b4;
+  --transparency: #b5a0d84d;
+  --transparency-m: #b5a0d823;
+  --out: #3d3551;
+  --in: #d9c5f1;
+}
+
+/* Saffron (inspired by ayu-mirage + tweakcn amber-minimal) */
+[data-color="blacksesame"] {
+  --white: #fdfbf6;
+  --solid: #f4efdf;
+  --shiny: #e9e1ca;
+  --border: #d8cba7;
+  --color: #8a6627;
+  --color-shade: #6d501e;
+  --transparency: #8a66274d;
+  --transparency-m: #8a662723;
+  --out: #f0e3c5;
+  --in: #664a1a;
+}
+
+.dark[data-color="blacksesame"] {
+  --white: #1c222d;
+  --solid: #242c38;
+  --shiny: #303a48;
+  --border: #3d4859;
+  --color: #dcb575;
+  --color-shade: #b18a4f;
+  --transparency: #dcb5754d;
+  --transparency-m: #dcb57523;
+  --out: #423c2e;
+  --in: #f0d3a0;
+}
+
+/* Blueprint (inspired by github-dark + tweakcn clean-slate) */
+[data-color="glacier"] {
+  --white: #f7fafc;
+  --solid: #eaf0f5;
+  --shiny: #dce6ef;
+  --border: #c1d0dd;
+  --color: #386f9f;
+  --color-shade: #28577f;
+  --transparency: #386f9f4d;
+  --transparency-m: #386f9f23;
+  --out: #dce9f5;
+  --in: #245175;
+}
+
+.dark[data-color="glacier"] {
+  --white: #151b23;
+  --solid: #1d2530;
+  --shiny: #283341;
+  --border: #344354;
+  --color: #8db2da;
+  --color-shade: #5c88b6;
+  --transparency: #8db2da4d;
+  --transparency-m: #8db2da23;
+  --out: #263c53;
+  --in: #b6d0ec;
+}
+
+/* Garnet (inspired by noctis-bordo + tweakcn sunset-horizon) */
+[data-color="dragonfruit"] {
+  --white: #fff8f4;
+  --solid: #f6eae4;
+  --shiny: #eddbd3;
+  --border: #d9bfb5;
+  --color: #9a594a;
+  --color-shade: #7d473b;
+  --transparency: #9a594a4d;
+  --transparency-m: #9a594a23;
+  --out: #f2dcd3;
+  --in: #754035;
+}
+
+.dark[data-color="dragonfruit"] {
+  --white: #281f29;
+  --solid: #342632;
+  --shiny: #43333d;
+  --border: #54414a;
+  --color: #dfa08d;
+  --color-shade: #b37466;
+  --transparency: #dfa08d4d;
+  --transparency-m: #dfa08d23;
+  --out: #50333a;
+  --in: #f4c3ae;
+}
+
+/* Celestial (inspired by tokyo-night + tweakcn cosmic-night) */
+[data-color="witchinghour"] {
+  --white: #f7f8fe;
+  --solid: #ebedf8;
+  --shiny: #dee3f2;
+  --border: #c2cae1;
+  --color: #5066a3;
+  --color-shade: #3c4e83;
+  --transparency: #5066a34d;
+  --transparency-m: #5066a323;
+  --out: #dfe5fa;
+  --in: #37497c;
+}
+
+.dark[data-color="witchinghour"] {
+  --white: #161827;
+  --solid: #1e2234;
+  --shiny: #2b3047;
+  --border: #393f59;
+  --color: #91a7df;
+  --color-shade: #647dbc;
+  --transparency: #91a7df4d;
+  --transparency-m: #91a7df23;
+  --out: #2b3758;
+  --in: #becaf1;
+}
+
+/* Lagoon (inspired by noctis + tweakcn perpetuity) */
+[data-color="peacock"] {
+  --white: #f5faf9;
+  --solid: #e5f1ef;
+  --shiny: #d5e7e3;
+  --border: #b5d0cb;
+  --color: #3a766f;
+  --color-shade: #2c5e59;
+  --transparency: #3a766f4d;
+  --transparency-m: #3a766f23;
+  --out: #d6ebe4;
+  --in: #275952;
+}
+
+.dark[data-color="peacock"] {
+  --white: #0e2427;
+  --solid: #153035;
+  --shiny: #203f43;
+  --border: #2c5054;
+  --color: #87bdb6;
+  --color-shade: #558f88;
+  --transparency: #87bdb64d;
+  --transparency-m: #87bdb623;
+  --out: #24494a;
+  --in: #b7dcd2;
+}
+
+/* Chai (inspired by catppuccin-frappe + tweakcn catppuccin) */
+[data-color="ultraviolet"] {
+  --white: #faf8f5;
+  --solid: #f0ebea;
+  --shiny: #e5dddf;
+  --border: #cfc0c7;
+  --color: #8f6043;
+  --color-shade: #744c35;
+  --transparency: #8f60434d;
+  --transparency-m: #8f604323;
+  --out: #f0dfd2;
+  --in: #6d462f;
+}
+
+.dark[data-color="ultraviolet"] {
+  --white: #222435;
+  --solid: #2c2e43;
+  --shiny: #383c53;
+  --border: #484d66;
+  --color: #e2b48e;
+  --color-shade: #b58a69;
+  --transparency: #e2b48e4d;
+  --transparency-m: #e2b48e23;
+  --out: #473c41;
+  --in: #f4d1b2;
+}
+
+/* Jade (inspired by vue-theme + tweakcn northern-lights) */
+[data-color="copperpatina"] {
+  --white: #f5faf9;
+  --solid: #e5f1eb;
+  --shiny: #d6e7df;
+  --border: #b6d0c4;
+  --color: #32785e;
+  --color-shade: #265d49;
+  --transparency: #32785e4d;
+  --transparency-m: #32785e23;
+  --out: #d5eadd;
+  --in: #225541;
+}
+
+.dark[data-color="copperpatina"] {
+  --white: #101f24;
+  --solid: #182c33;
+  --shiny: #223b42;
+  --border: #304c52;
+  --color: #7ebda8;
+  --color-shade: #4f947f;
+  --transparency: #7ebda84d;
+  --transparency-m: #7ebda823;
+  --out: #204039;
+  --in: #b1d9c6;
+}
+
+/* Carbon (inspired by min-dark + tweakcn graphite) */
+[data-color="licorice"] {
+  --white: #fafbfc;
+  --solid: #eff1f4;
+  --shiny: #e2e6ec;
+  --border: #cbd2dc;
+  --color: #596c85;
+  --color-shade: #43536c;
+  --transparency: #596c854d;
+  --transparency-m: #596c8523;
+  --out: #e2e8f2;
+  --in: #3d4e66;
+}
+
+.dark[data-color="licorice"] {
+  --white: #131416;
+  --solid: #1b1d20;
+  --shiny: #272a2e;
+  --border: #363a40;
+  --color: #b5bfcd;
+  --color-shade: #8793a4;
+  --transparency: #b5bfcd4d;
+  --transparency-m: #b5bfcd23;
+  --out: #303744;
+  --in: #d7dfeb;
+}
+
+/* Parchment (inspired by gruvbox-light-medium + tweakcn vintage-paper) */
+[data-color="limoncello"] {
+  --white: #f7f2e5;
+  --solid: #eee5d0;
+  --shiny: #e4d9ba;
+  --border: #cfc099;
+  --color: #7b642f;
+  --color-shade: #665225;
+  --transparency: #7b642f4d;
+  --transparency-m: #7b642f23;
+  --out: #eadcb6;
+  --in: #5e4b21;
+}
+
+.dark[data-color="limoncello"] {
+  --white: #27241e;
+  --solid: #322e25;
+  --shiny: #403a2e;
+  --border: #514837;
+  --color: #c6b17d;
+  --color-shade: #9b8657;
+  --transparency: #c6b17d4d;
+  --transparency-m: #c6b17d23;
+  --out: #453b27;
+  --in: #e3d0a2;
+}
+
+/* Clay (inspired by ayu-light + tweakcn claude) */
+[data-color="cherrycola"] {
+  --white: #faf8f1;
+  --solid: #f1ede3;
+  --shiny: #e7e1d5;
+  --border: #d3c8b8;
+  --color: #995c41;
+  --color-shade: #7b4932;
+  --transparency: #995c414d;
+  --transparency-m: #995c4123;
+  --out: #efdfcf;
+  --in: #73432d;
+}
+
+.dark[data-color="cherrycola"] {
+  --white: #242421;
+  --solid: #2f2e29;
+  --shiny: #3c3a32;
+  --border: #4c493f;
+  --color: #ca9379;
+  --color-shade: #a46e55;
+  --transparency: #ca93794d;
+  --transparency-m: #ca937923;
+  --out: #48352b;
+  --in: #e9baa1;
+}
+
+/* "Follow Color Accent" is off: keep the accent, but use neutral surfaces. */
+[data-follow-accent="false"][data-color] {
+  --white: #ffffff;
+  --solid: #f3f2f2;
+  --shiny: #eaeaea;
+  --border: #d4d4d4;
+}
+.dark[data-follow-accent="false"][data-color] {
+  --white: #141414;
+  --solid: #191919;
+  --shiny: #282828;
+  --border: #2a2a2a;
+}

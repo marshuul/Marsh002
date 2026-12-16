@@ -14,6 +14,22 @@ const FONTS = [
   "dynapuff",
   "grandstander",
 ] as const;
+/** The colors a person can choose. The interface works out the in-between shades itself. */
+export const CUSTOM_COLOR_KEYS = [
+  "accent",
+  "background",
+  "panel",
+  "border",
+  "text",
+  "muted",
+  "link",
+  "suggestion",
+] as const;
+const colorSetSchema = z.record(z.enum(CUSTOM_COLOR_KEYS), z.string().regex(/^#[0-9a-f]{6}$/i));
+const customColorsSchema = z.object({ light: colorSetSchema, dark: colorSetSchema });
+export type CustomColorSet = z.infer<typeof colorSetSchema>;
+export type CustomColors = z.infer<typeof customColorsSchema>;
+
 const modelId = z.string().trim().max(200);
 
 /** Prices are USD per million tokens and entered by the user, so they never go stale in code. */
@@ -58,7 +74,9 @@ export const settingsSchema = z.object({
   appearance: z
     .object({
       theme: z.enum(["system", "dark", "light"]).default("system"),
+      /** A palette id, or "custom" for the colors below. */
       color: z.string().max(40).default("ipon"),
+      customColors: customColorsSchema.nullable().default(null),
       followAccent: z.boolean().default(true),
       sharpCorners: z.boolean().default(false),
       workspaceFont: z.enum(FONTS).default("playful"),

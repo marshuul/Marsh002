@@ -5,7 +5,7 @@ import { useAuth } from "./AuthContext";
 type Appearance = Settings["appearance"];
 export type AppSettings = Pick<
   Appearance,
-  "theme" | "color" | "followAccent" | "sharpCorners" | "workspaceFont"
+  "theme" | "color" | "customColors" | "followAccent" | "sharpCorners" | "workspaceFont"
 >;
 export type AgentAppearanceSettings = Pick<
   Appearance,

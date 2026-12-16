@@ -1,4 +1,6 @@
-import type { AgentResponsePart } from "@marsh002/core";
+import { readFileSync } from "node:fs";
+import type { AgentResponsePart, CustomColorSet } from "@marsh002/core";
+import { CUSTOM_COLOR_KEYS } from "@marsh002/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // An in-memory IndexedDB, so the real local store runs unchanged.
@@ -15,6 +17,7 @@ vi.mock("idb-keyval", () => ({
     void values.set(key, change(values.get(key))),
 }));
 
+import { ACCENT_PALETTES } from "../src/lib/accentPalettes";
 import {
   accountStoragePrefix,
   createAccountStorage,
@@ -31,6 +34,7 @@ import {
 import { finishResponseParts, reduceResponseParts } from "../src/lib/agentResponseParts";
 import { createAgentWebSearchStore } from "../src/lib/agentWebSearchStore";
 import { chatBidiProps } from "../src/lib/bidi";
+import { applyCustomColors, mixHex } from "../src/lib/customColors";
 import type { Conversation } from "../src/types/agent";
 import AgentWorkingStatus from "../src/views/public/Chat/components/AgentWorkingStatus";
 import {
@@ -132,5 +136,29 @@ describe("text handling", () => {
     const existing = [measurePastedContent(text, "one")];
     expect(isDuplicatePaste(existing, text)).toBe(true);
     expect(isDuplicatePaste(existing, `${text}!`)).toBe(false);
+  });
+});
+
+describe("color palettes", () => {
+  const css = readFileSync("src/styles/palettes.css", "utf8");
+  it.each(ACCENT_PALETTES.map((palette) => palette.id))(
+    "%s has a light and a dark version",
+    (id) => {
+      expect(css).toContain(`\n[data-color="${id}"] {`);
+      expect(css).toContain(`\n.dark[data-color="${id}"] {`);
+    },
+  );
+
+  it("turns custom colors into tokens for both themes and ignores anything else", () => {
+    const set = Object.fromEntries(
+      CUSTOM_COLOR_KEYS.map((key) => [key, "#336699"]),
+    ) as CustomColorSet;
+    applyCustomColors({ light: set, dark: { ...set, accent: "#ff0000" } });
+    const style = document.getElementById("custom-colors")?.textContent ?? "";
+    expect(style).toContain("--transparency:#3366994d");
+    expect(style).toMatch(/\.dark\[data-color="custom"\]\{.*--color:#ff0000/);
+    applyCustomColors({ light: { ...set, accent: "red}body{display:none" }, dark: set });
+    expect(document.getElementById("custom-colors")).toBeNull();
+    expect(mixHex("#000000", "#ffffff", 0.5)).toBe("#808080");
   });
 });

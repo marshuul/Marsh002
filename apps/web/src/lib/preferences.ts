@@ -1,4 +1,5 @@
 import { ACCENT_PALETTE_IDS, type AccentPaletteId } from "./accentPalettes";
+import { CUSTOM_PALETTE_ID } from "./customColors";
 import {
   parseWorkspaceFont,
   WORKSPACE_FONT_STORAGE_KEY,
@@ -16,8 +17,8 @@ export const COLOR_STORAGE_KEY = "marsh002_color";
 export const FOLLOW_ACCENT_STORAGE_KEY = "marsh002_follow_accent";
 
 export const VALID_THEMES: readonly Theme[] = ["system", "dark", "light"];
-export const VALID_COLORS = ACCENT_PALETTE_IDS;
-export type ColorAccent = AccentPaletteId;
+export type ColorAccent = AccentPaletteId | typeof CUSTOM_PALETTE_ID;
+export const VALID_COLORS: readonly ColorAccent[] = [...ACCENT_PALETTE_IDS, CUSTOM_PALETTE_ID];
 
 // ─── DOM Application ─────────────────────────────────────────────────────────
 
@@ -32,7 +33,9 @@ export function applyTheme(theme: Theme): void {
 
 export function applyColor(color: string, followAccent: boolean): void {
   document.documentElement.setAttribute("data-color", color);
-  document.documentElement.setAttribute("data-follow-accent", followAccent ? "true" : "false");
+  // Custom colors include their own surfaces, so they are never replaced by neutral ones.
+  const follow = followAccent || color === CUSTOM_PALETTE_ID;
+  document.documentElement.setAttribute("data-follow-accent", follow ? "true" : "false");
 }
 
 // ─── localStorage ────────────────────────────────────────────────────────────

@@ -1,0 +1,141 @@
+/*
+ * Design tokens for the light and dark themes.
+ * A palette from palettes.css, or the person's own colors, overrides some of them.
+ */
+
+/* Light theme (default). The class lets a single element opt into it. */
+:root,
+.light {
+  /* page background and main text */
+  --white: #ffffff;
+  --black: #000000;
+  /* typography colors */
+  --text: #424242;
+  --gray: #737373;
+  /* main color */
+  --solid: #f3f2f2;
+  --shiny: #eaeaea;
+  --border: #d4d4d4;
+  /* hover/focus overlays */
+  --hover: #00000008;
+  --focus: #00000012;
+  /* stronger hover/focus overlays */
+  --secondary-hover: #00000014;
+  --secondary-focus: #00000025;
+  /* primary colors */
+  --primary: #000000;
+  --primary-shade: #454545;
+  --color: #2563eb;
+  --color-shade: #1d4cb1;
+  --transparency: #2564eb4e;
+  --shade: #e0e0e0;
+  --shot: #aaaaaa;
+  /* error */
+  --bad: #ff695e;
+  --error-background: #ac2a2132;
+  --error-shade: #a9231948;
+  --error-border: #c02b215b;
+  --error-text: #8d4540;
+  /* success */
+  --success: #69bd5c;
+  --success-background: #69bd5c3f;
+  --success-shade: #69bd5c5f;
+  --success-border: #69bd5c44;
+  --success-text: #4d7f46;
+  /* weak */
+  --weak: #ff1100;
+  --weak-text: #b66d67;
+  /* good */
+  --good: #37e914;
+  --good-text: #68995f;
+  /* warning */
+  --warning: #ff9c2c;
+  --warning-text: #ad804e;
+  /* link */
+  --link-color: #7396c2;
+  --link-color-2: #ce5454;
+  --link-color-3: #9559c3;
+  --link-color-4: #639e80;
+  /* suggestions */
+  --suggestion-color: #b07454;
+  --suggestion-color-2: #87ac4f;
+  --suggestion-color-3: #9b63af;
+  --suggestion-color-4: #6865ca;
+  /* selection */
+  --out: #cde2fb;
+  --in: #3668a6;
+  --scroll: #00000056;
+  /* modal/sheet backdrop */
+  --overlay: #ffffff30;
+  --overlay-solid: #ffffff;
+}
+
+/* Dark theme */
+.dark {
+  /* page background and main text */
+  --white: #141414;
+  --black: #cacaca;
+  /* typography colors */
+  --text: #b4b4b4;
+  --gray: #929292;
+  /* main color */
+  --solid: #191919;
+  --shiny: #282828;
+  --border: #2a2a2a;
+  /* hover/focus overlays */
+  --hover: #ffffff09;
+  --focus: #ffffff10;
+  /* stronger hover/focus overlays */
+  --secondary-hover: #ffffff14;
+  --secondary-focus: #ffffff25;
+  /* primary colors */
+  --primary: #ffffff;
+  --primary-shade: #c5c5c5;
+  --color: #dcd7ba;
+  --color-shade: #aba378;
+  --transparency: #dcd7ba4d;
+  --shade: #585858;
+  --shot: #4f4f4f;
+  /* candy bar */
+  --green: #35ec5a29;
+  --orange: #ffa13d2b;
+  --red: #ff423521;
+  /* success */
+  --success: #d7fbb8;
+  --success-background: #beff562d;
+  --success-shade: #a7ff2c4b;
+  --success-border: #a5ff5630;
+  --success-text: #d7fbb8;
+  /* error */
+  --bad: #fbbdb8;
+  --error-background: #ff62564b;
+  --error-shade: #ff3a2c4b;
+  --error-border: #ff615670;
+  --error-text: #fbbdb8;
+  /* weak */
+  --weak: #da5248;
+  --weak-text: #fbbdb8;
+  /* good */
+  --good: #6fda5a;
+  --good-text: #c9ffbe;
+  /* warning */
+  --warning: #eea148;
+  --warning-text: #ffd5a4;
+  /* link */
+  --link-color: #b9d8ff;
+  --link-color-2: #ffb9b9;
+  --link-color-3: #ebc9ff;
+  --link-color-4: #cfffe7;
+  /* suggestions */
+  --suggestion-color: #ffd1b9;
+  --suggestion-color-2: #dfffae;
+  --suggestion-color-3: #ecb9ff;
+  --suggestion-color-4: #96aaff;
+  /* selection */
+  --out: #032042;
+  --in: #5d92d2;
+  --scroll: #ffffff56;
+  /* modal/sheet backdrop */
+  --overlay: #00000030;
+  --overlay-solid: #000000;
+}

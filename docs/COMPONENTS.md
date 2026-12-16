@@ -1,6 +1,6 @@
 # UI components
 
-Reusable building blocks in `apps/web/src/components/ui`. They use the design tokens in `index.css`
+Reusable building blocks in `apps/web/src/components/ui`. They use the design tokens in `src/styles/theme.css`
 (`--solid`, `--border`, `--color` and friends), so they follow the light and dark themes and the
 accent color automatically.
 
@@ -76,3 +76,13 @@ control when it moves (for example only while a row is hovered). Respects `prefe
 ```tsx
 <MshMarqueeText text={title} animate={hovered} />;
 ```
+
+## Colors and themes
+
+| File                        | What it holds                                            |
+| --------------------------- | -------------------------------------------------------- |
+| `src/styles/theme.css`      | Every design token, for the light and the dark theme     |
+| `src/styles/palettes.css`   | The color palettes, each with a light and a dark version |
+| `src/styles/fonts.css`      | Self-hosted fonts                                        |
+| `src/lib/accentPalettes.ts` | The list of palettes shown in Settings                   |
+| `src/lib/customColors.ts`   | Turns a person's own eight colors into tokens            |

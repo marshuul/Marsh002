@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- 39 more color palettes, 48 in total
+- Custom colors: pick your own accent, background, panels, borders, text and links for both themes
+
+### Changed
+
+- Settings fields fade in an outline when focused, like the other text fields
+- Themes, palettes and fonts each have their own stylesheet
+
 ## [0.2.0] - 2026-12-16
 
 The 0.1 interface and server are replaced by the chat from the maintainer's own private app, adapted

@@ -104,7 +104,7 @@ function ChatRow({
             }
           }}
           onBlur={commitRename}
-          className="w-full bg-transparent text-[18px] font-[500] text-[var(--black)] rounded-[18px] px-[14px] py-[13px] outline-none"
+          className="w-full bg-transparent text-[18px] font-[500] text-[var(--black)] rounded-[18px] px-[14px] py-[13px]"
         />
       ) : (
         <button

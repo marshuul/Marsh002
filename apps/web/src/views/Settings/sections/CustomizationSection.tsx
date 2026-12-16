@@ -1,14 +1,17 @@
 import { MoonIcon, SunIcon, RefreshCw as SyncIcon } from "lucide-react";
 import React, { memo, useCallback } from "react";
-import MshTooltip from "../../../components/ui/MshTooltip";
+import { EditIcon } from "../../../assets/icons";
+import ColorSwatch from "../../../components/ui/ColorSwatch";
 import ThemePreview from "../../../components/ui/ThemePreview";
 import Toggle from "../../../components/ui/Toggle";
 import { type AppSettings, useAppSettings } from "../../../contexts/SettingsContext";
 import { useIsDark } from "../../../hooks/useIsDark";
 import { ACCENT_PALETTES } from "../../../lib/accentPalettes";
+import { CUSTOM_PALETTE_ID, colorsFromPalette, mixHex } from "../../../lib/customColors";
 import { useTranslation } from "../../../lib/i18n";
 import { SettingField } from "../SettingField";
 import SettingsPageLayout from "../SettingsPageLayout";
+import CustomColorsField from "./CustomColorsField";
 import WorkspaceFontField from "./WorkspaceFontField";
 
 export const COLORS = ACCENT_PALETTES;
@@ -29,13 +32,24 @@ function CustomizationSection({
   const { t } = useTranslation();
   const isDark = useIsDark();
   const { pendingSettings, setPendingSettings } = useAppSettings();
-  const { theme, color, followAccent, sharpCorners } = pendingSettings;
+  const { theme, color, customColors, followAccent, sharpCorners } = pendingSettings;
+  const customAccent = customColors?.[isDark ? "dark" : "light"].accent ?? "#808080";
   const onThemeChange = useCallback(
     (theme: AppSettings["theme"]) => setPendingSettings((prev) => ({ ...prev, theme })),
     [setPendingSettings],
   );
   const onColorChange = useCallback(
     (color: string) => setPendingSettings((prev) => ({ ...prev, color })),
+    [setPendingSettings],
+  );
+  // The first time, custom colors start as a copy of the palette that was active.
+  const onCustomColors = useCallback(
+    () =>
+      setPendingSettings((prev) => ({
+        ...prev,
+        color: CUSTOM_PALETTE_ID,
+        customColors: prev.customColors ?? colorsFromPalette(prev.color),
+      })),
     [setPendingSettings],
   );
   const onFollowAccentChange = useCallback(
@@ -133,45 +147,48 @@ function CustomizationSection({
         {/* Accent Color */}
         <SettingField id="custom-color">
           <div
-            className={`w-full h-auto items-start justify-between flex ${surfaceClassName} border ${surfaceBorderClassName} rounded-[18px] p-[10px]`}
+            className={`w-full h-auto flex flex-col ${surfaceClassName} border ${surfaceBorderClassName} rounded-[18px] p-[10px]`}
           >
-            <div className="flex flex-col mx-[4px]">
-              <div className="flex items-center gap-[6px]">
-                <label className="text-[12px] font-[500] text-[var(--gray)] whitespace-nowrap">
-                  {t("settings.color", "Accent Color")}
-                </label>
+            <div className="flex items-start justify-between gap-[20px]">
+              <div className="flex flex-col mx-[4px]">
+                <div className="flex items-center gap-[6px]">
+                  <label className="text-[12px] font-[500] text-[var(--gray)] whitespace-nowrap">
+                    {t("settings.color", "Accent Color")}
+                  </label>
+                </div>
+                <p className="text-[16px] text-[var(--black)] font-[500] capitalize whitespace-nowrap">
+                  {COLORS.find((palette) => palette.id === color)?.name ?? "Custom"}
+                </p>
               </div>
-              <p className="text-[16px] text-[var(--black)] font-[500] capitalize whitespace-nowrap">
-                {COLORS.find((palette) => palette.id === color)?.name ?? color}
-              </p>
+              <div className="flex flex-wrap justify-end gap-[6px] max-w-[462px] mt-[30px]">
+                {COLORS.map((palette) => (
+                  <ColorSwatch
+                    key={palette.id}
+                    label={palette.name}
+                    base={palette.base}
+                    shade={palette.shade}
+                    active={color === palette.id}
+                    onClick={() => onColorChange(palette.id)}
+                  />
+                ))}
+                <ColorSwatch
+                  label="Custom"
+                  base={customAccent}
+                  shade={mixHex(customAccent, "#000000", 0.25)}
+                  active={color === CUSTOM_PALETTE_ID}
+                  onClick={onCustomColors}
+                >
+                  <EditIcon width={14} height={14} color="#fff" />
+                </ColorSwatch>
+              </div>
             </div>
-            <div className="grid grid-cols-8 @max-[660px]:grid-cols-4 gap-[10px] items-center mt-[30px]">
-              {COLORS.map((c) => {
-                const active = color === c.id;
-                const label = c.name;
-                return (
-                  <MshTooltip key={c.id} label={label} side="bottom">
-                    <button
-                      type="button"
-                      onClick={() => onColorChange(c.id)}
-                      aria-label={label}
-                      aria-pressed={active}
-                      data-color={c.id}
-                      className={`w-[50px] h-[28px] rounded-[10px] border-2 p-[2px] outline-none focus-visible:outline-none transition-colors duration-200 ${isDark ? "dark" : ""} ${
-                        active
-                          ? "border-[var(--color-shade)]"
-                          : "border-transparent hover:border-[var(--transparency)] focus-visible:border-[var(--color-shade)]"
-                      }`}
-                    >
-                      <span className="flex w-full h-full rounded-[5px] overflow-hidden">
-                        <span className="w-1/2 h-full" style={{ backgroundColor: c.base }} />
-                        <span className="w-1/2 h-full" style={{ backgroundColor: c.shade }} />
-                      </span>
-                    </button>
-                  </MshTooltip>
-                );
-              })}
-            </div>
+            {color === CUSTOM_PALETTE_ID && customColors && (
+              <CustomColorsField
+                colors={customColors}
+                isDark={isDark}
+                onChange={(next) => setPendingSettings((prev) => ({ ...prev, customColors: next }))}
+              />
+            )}
           </div>
         </SettingField>
 

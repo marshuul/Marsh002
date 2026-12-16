@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { candyBarState } from "../components/ui/candyBar/candyBarState";
+import { applyCustomColors, writeStoredCustomColors } from "../lib/customColors";
 import { setAssistantName } from "../lib/i18n";
 import { LOCAL_USER_ID } from "../lib/localUser";
 import {
@@ -70,12 +71,15 @@ export function useAuth(): AuthContextType {
 function applyAppearance({
   theme,
   color,
+  customColors,
   followAccent,
   sharpCorners,
   workspaceFont,
 }: Settings["appearance"]): void {
   applyTheme(theme);
   writeStoredTheme(theme);
+  applyCustomColors(customColors);
+  writeStoredCustomColors(customColors);
   applyColor(color, followAccent);
   writeStoredColor(color);
   writeStoredFollowAccent(followAccent);
