@@ -2,6 +2,7 @@ import { type Settings, settingsSchema } from "@marsh002/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { formatTokens, formatUsageLine } from "../lib/format";
 
 interface Props {
   open: boolean;
@@ -184,14 +185,66 @@ export function SettingsDialog({ open, onClose }: Props) {
               min={1}
               value={draft.limits.requestsPerMinute}
               onChange={(e) =>
-                patch((s) => ({ ...s, limits: { requestsPerMinute: Number(e.target.value) || 1 } }))
+                patch((s) => ({
+                  ...s,
+                  limits: { ...s.limits, requestsPerMinute: Number(e.target.value) || 1 },
+                }))
               }
             />
           </label>
+          <label className="block space-y-1">
+            <span>Monthly token budget (empty = unlimited)</span>
+            <input
+              className={field}
+              type="number"
+              min={1}
+              placeholder="e.g. 1000000"
+              value={draft.limits.monthlyTokenLimit ?? ""}
+              onChange={(e) =>
+                patch((s) => ({
+                  ...s,
+                  limits: {
+                    ...s.limits,
+                    monthlyTokenLimit: e.target.value
+                      ? Math.max(1, Math.floor(Number(e.target.value)))
+                      : null,
+                  },
+                }))
+              }
+            />
+          </label>
+          <fieldset className="space-y-1">
+            <legend>Price for “{draft.provider.model}” (USD per million tokens, optional)</legend>
+            <div className="grid grid-cols-2 gap-3">
+              {(["inputPerMTok", "outputPerMTok"] as const).map((key) => (
+                <input
+                  key={key}
+                  className={field}
+                  type="number"
+                  min={0}
+                  step="any"
+                  aria-label={key === "inputPerMTok" ? "Input price" : "Output price"}
+                  placeholder={key === "inputPerMTok" ? "Input" : "Output"}
+                  value={draft.pricing[draft.provider.model]?.[key] ?? ""}
+                  onChange={(e) =>
+                    patch((s) => {
+                      const model = s.provider.model;
+                      const current = s.pricing[model] ?? { inputPerMTok: 0, outputPerMTok: 0 };
+                      const next = { ...current, [key]: Math.max(0, Number(e.target.value) || 0) };
+                      const { [model]: _removed, ...rest } = s.pricing;
+                      const empty = next.inputPerMTok === 0 && next.outputPerMTok === 0;
+                      return { ...s, pricing: empty ? rest : { ...rest, [model]: next } };
+                    })
+                  }
+                />
+              ))}
+            </div>
+          </fieldset>
           {usage.data && (
             <p className="rounded-lg bg-zinc-100 px-3 py-2 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-              Usage so far: {usage.data.inputTokens.toLocaleString()} input ·{" "}
-              {usage.data.outputTokens.toLocaleString()} output tokens
+              This month: {formatUsageLine(usage.data)}. All time:{" "}
+              {formatTokens(usage.data.allTime.inputTokens)} in ·{" "}
+              {formatTokens(usage.data.allTime.outputTokens)} out.
             </p>
           )}
           {error && (

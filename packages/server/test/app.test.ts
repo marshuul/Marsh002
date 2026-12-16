@@ -142,9 +142,11 @@ describe("conversations and chat", () => {
     expect(thread.messages[1]?.parentId).not.toBeNull();
 
     const usage = (await (await app.request("/api/v1/usage", { headers: H })).json()) as {
-      outputTokens: number;
+      allTime: { outputTokens: number };
+      month: { outputTokens: number };
     };
-    expect(usage.outputTokens).toBeGreaterThan(0);
+    expect(usage.allTime.outputTokens).toBeGreaterThan(0);
+    expect(usage.month.outputTokens).toBeGreaterThan(0);
   });
 
   it("reports a missing API key without leaking details", async () => {
@@ -249,5 +251,84 @@ describe("branching", () => {
       body: JSON.stringify({ activeLeafId: "nope" }),
     });
     expect(bad.status).toBe(400);
+  });
+});
+
+describe("search", () => {
+  it("finds conversations by title or message content and treats % literally", async () => {
+    const a = await createConversation();
+    const b = await createConversation();
+    await (
+      await app.request(`/api/v1/conversations/${a}/messages`, {
+        method: "POST",
+        headers: JSON_H,
+        body: JSON.stringify({ content: "pineapple pizza" }),
+      })
+    ).text();
+    await (
+      await app.request(`/api/v1/conversations/${b}/messages`, {
+        method: "POST",
+        headers: JSON_H,
+        body: JSON.stringify({ content: "100% sure" }),
+      })
+    ).text();
+    const search = async (q: string) =>
+      (
+        (await (
+          await app.request(`/api/v1/conversations?q=${encodeURIComponent(q)}`, { headers: H })
+        ).json()) as {
+          conversations: { id: string }[];
+        }
+      ).conversations.map((c) => c.id);
+    expect(await search("pineapple")).toEqual([a]);
+    expect(await search("100%")).toEqual([b]);
+    expect(await search("%")).toEqual([b]);
+    expect(await search("nothing-here")).toEqual([]);
+  });
+});
+
+describe("budget and cost", () => {
+  it("blocks replies that would exceed the monthly token budget", async () => {
+    await app.request("/api/v1/settings", {
+      method: "PUT",
+      headers: JSON_H,
+      body: JSON.stringify({
+        limits: { monthlyTokenLimit: 1000 },
+        provider: { maxOutputTokens: 4096 },
+      }),
+    });
+    const id = await createConversation();
+    const res = await app.request(`/api/v1/conversations/${id}/messages`, {
+      method: "POST",
+      headers: JSON_H,
+      body: JSON.stringify({ content: "hi" }),
+    });
+    const events = await readEvents(res);
+    const err = events.find((e) => e.type === "error");
+    expect(err?.type === "error" && err.message).toContain("budget");
+    expect(events.some((e) => e.type === "text")).toBe(false);
+  });
+
+  it("estimates cost from user-entered prices", async () => {
+    await app.request("/api/v1/settings", {
+      method: "PUT",
+      headers: JSON_H,
+      body: JSON.stringify({
+        provider: { model: "echo-1" },
+        pricing: { "echo-1": { inputPerMTok: 1000, outputPerMTok: 1000 } },
+      }),
+    });
+    const id = await createConversation();
+    await (
+      await app.request(`/api/v1/conversations/${id}/messages`, {
+        method: "POST",
+        headers: JSON_H,
+        body: JSON.stringify({ content: "hello" }),
+      })
+    ).text();
+    const usage = (await (await app.request("/api/v1/usage", { headers: H })).json()) as {
+      month: { costUsd: number | null };
+    };
+    expect(usage.month.costUsd).toBeGreaterThan(0);
   });
 });

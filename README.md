@@ -14,7 +14,8 @@ never reaches the browser.
 
 - Streaming chat with edit, regenerate and version switching (branches are stored as a message tree)
 - Providers: Anthropic, any OpenAI-compatible API (OpenAI, Ollama, OpenRouter, xAI, Groq…), and an offline `echo` provider for trying it without a key
-- Per-message token usage and a total usage view
+- Per-message token usage, monthly usage, cost estimates from your own prices, and a monthly token budget
+- Conversation search and code blocks with a copy button
 - Configurable assistant name, system prompt, theme and accent color
 - Per-minute request limiting
 - Web UI served by one local process, plus an Electron desktop app wrapping the same server

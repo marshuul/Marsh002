@@ -51,3 +51,14 @@ export type ChatStreamEvent =
   | { type: "text"; delta: string }
   | { type: "done"; message: Message }
   | { type: "error"; message: string };
+
+export const listConversationsQuerySchema = z.object({
+  q: z.string().trim().max(200).optional(),
+});
+
+export interface UsageSummary {
+  allTime: { inputTokens: number; outputTokens: number; messages: number };
+  month: { inputTokens: number; outputTokens: number; costUsd: number | null };
+  limit: number | null;
+  remaining: number | null;
+}

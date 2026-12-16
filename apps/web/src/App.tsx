@@ -5,6 +5,7 @@ import { ChatView } from "./components/ChatView";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { Sidebar } from "./components/Sidebar";
 import { api } from "./lib/api";
+import { formatUsageLine } from "./lib/format";
 import { useTheme } from "./lib/theme";
 
 function ChatRoute({ assistantName }: { assistantName: string }) {
@@ -21,14 +22,32 @@ export function App() {
   const navigate = useNavigate();
   const applyTheme = useTheme((s) => s.apply);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedSearch(search.trim()), 200);
+    return () => clearTimeout(id);
+  }, [search]);
 
   const settings = useQuery({
     queryKey: ["settings"],
     queryFn: async () => (await api.settings.$get()).json(),
   });
   const conversations = useQuery({
-    queryKey: ["conversations"],
-    queryFn: async () => (await api.conversations.$get()).json(),
+    queryKey: ["conversations", debouncedSearch],
+    queryFn: async () => {
+      const res = await api.conversations.$get({
+        query: debouncedSearch ? { q: debouncedSearch } : {},
+      });
+      if (!res.ok) throw new Error("Failed to load conversations");
+      return res.json();
+    },
+    placeholderData: (previous) => previous,
+  });
+  const usage = useQuery({
+    queryKey: ["usage"],
+    queryFn: async () => (await api.usage.$get()).json(),
   });
 
   const theme = settings.data?.settings.theme;
@@ -56,6 +75,9 @@ export function App() {
     <div className="flex h-full">
       <Sidebar
         conversations={conversations.data?.conversations ?? []}
+        search={search}
+        onSearch={setSearch}
+        usageLine={usage.data ? formatUsageLine(usage.data) : undefined}
         onNew={newChat}
         onDelete={remove}
         onOpenSettings={() => setSettingsOpen(true)}

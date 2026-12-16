@@ -2,6 +2,7 @@ import type { Message as MessageType } from "@marsh002/core";
 import { type ReactNode, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { CodeBlock } from "./CodeBlock";
 
 interface Props {
   author: MessageType["role"];
@@ -51,11 +52,18 @@ export function Message({
         {!isUser && <div className="mb-1 text-xs font-medium text-zinc-500">{assistantName}</div>}
         <div className="prose-chat break-words">
           {/* react-markdown does not render raw HTML, so model output cannot inject markup. */}
-          <Markdown remarkPlugins={[remarkGfm]}>{content}</Markdown>
+          <Markdown remarkPlugins={[remarkGfm]} components={{ pre: CodeBlock }}>
+            {content}
+          </Markdown>
         </div>
       </div>
       <div className="mt-1 flex min-h-6 items-center gap-1 px-1">
         {switcher}
+        {!isUser && tokens?.output != null && (
+          <span className="text-xs text-zinc-500">
+            {tokens.input ?? 0} in · {tokens.output} out tokens
+          </span>
+        )}
         <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
           <button type="button" onClick={copy} className={action}>
             {copied ? "Copied" : "Copy"}
@@ -71,11 +79,6 @@ export function Message({
             </button>
           )}
         </div>
-        {!isUser && tokens?.output != null && (
-          <span className="ml-1 text-xs text-zinc-500">
-            {tokens.input ?? 0} in · {tokens.output} out tokens
-          </span>
-        )}
       </div>
     </div>
   );

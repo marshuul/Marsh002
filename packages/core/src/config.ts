@@ -34,8 +34,20 @@ export const settingsSchema = z.object({
   limits: z
     .object({
       requestsPerMinute: z.number().int().min(1).max(10_000).default(30),
+      /** Token budget per calendar month (UTC). null means unlimited. */
+      monthlyTokenLimit: z.number().int().min(1).nullable().default(null),
     })
     .prefault({}),
+  /** User-entered prices per model, in USD per million tokens. Used to estimate cost. */
+  pricing: z
+    .record(
+      z.string().min(1).max(200),
+      z.object({
+        inputPerMTok: z.number().min(0).max(100_000),
+        outputPerMTok: z.number().min(0).max(100_000),
+      }),
+    )
+    .default({}),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

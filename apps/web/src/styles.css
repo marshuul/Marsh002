@@ -39,9 +39,6 @@ select {
 .prose-chat code {
   @apply rounded bg-zinc-200 px-1 py-0.5 text-[0.9em] dark:bg-zinc-800;
 }
-.prose-chat pre {
-  @apply my-3 overflow-x-auto rounded-lg bg-zinc-100 p-3 dark:bg-zinc-900;
-}
 .prose-chat pre code {
   @apply bg-transparent p-0;
 }

@@ -5,16 +5,21 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { zValidator } from "@hono/zod-validator";
 import {
   type ChatStreamEvent,
+  checkBudget,
   createConversationSchema,
+  estimateCost,
+  listConversationsQuerySchema,
   type Message,
+  monthStart,
   type ProviderAdapter,
   ProviderError,
   sendMessageSchema,
   settingsSchema,
+  type UsageSummary,
   updateConversationSchema,
 } from "@marsh002/core";
 import { createProvider } from "@marsh002/providers";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, or, sql } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { streamSSE } from "hono/streaming";
@@ -54,6 +59,50 @@ export function createApp(deps: AppDeps) {
 
   const chatLimiter = rateLimiter(() => settings.get().limits.requestsPerMinute);
 
+  const likePattern = (q: string) => `%${q.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`;
+
+  function usageSummary(): UsageSummary {
+    const total = db
+      .select({
+        inputTokens: sql<number>`coalesce(sum(${messages.inputTokens}), 0)`,
+        outputTokens: sql<number>`coalesce(sum(${messages.outputTokens}), 0)`,
+        messages: sql<number>`count(*)`,
+      })
+      .from(messages)
+      .get();
+    const perModel = db
+      .select({
+        model: messages.model,
+        inputTokens: sql<number>`coalesce(sum(${messages.inputTokens}), 0)`,
+        outputTokens: sql<number>`coalesce(sum(${messages.outputTokens}), 0)`,
+      })
+      .from(messages)
+      .where(gte(messages.createdAt, monthStart(Date.now())))
+      .groupBy(messages.model)
+      .all();
+    const { pricing, limits } = settings.get();
+    let inputTokens = 0;
+    let outputTokens = 0;
+    let costUsd: number | null = null;
+    for (const row of perModel) {
+      inputTokens += row.inputTokens;
+      outputTokens += row.outputTokens;
+      const cost = estimateCost(row, row.model ? pricing[row.model] : undefined);
+      if (cost !== null) costUsd = (costUsd ?? 0) + cost;
+    }
+    const budget = checkBudget(limits.monthlyTokenLimit, inputTokens + outputTokens, 0);
+    return {
+      allTime: {
+        inputTokens: total?.inputTokens ?? 0,
+        outputTokens: total?.outputTokens ?? 0,
+        messages: total?.messages ?? 0,
+      },
+      month: { inputTokens, outputTokens, costUsd },
+      limit: limits.monthlyTokenLimit,
+      remaining: budget.remaining,
+    };
+  }
+
   const findConversation = (id: string) =>
     db.select().from(conversations).where(eq(conversations.id, id)).get();
 
@@ -84,6 +133,20 @@ export function createApp(deps: AppDeps) {
       stream.onAbort(() => abort.abort());
 
       if (userRow) await send({ type: "user", message: userRow as Message });
+
+      const month = usageSummary().month;
+      const budget = checkBudget(
+        current.limits.monthlyTokenLimit,
+        month.inputTokens + month.outputTokens,
+        current.provider.maxOutputTokens,
+      );
+      if (!budget.allowed) {
+        await send({
+          type: "error",
+          message: "Your monthly token budget would be exceeded. Raise it in Settings to continue.",
+        });
+        return;
+      }
       let text = "";
       let usage = { inputTokens: 0, outputTokens: 0 };
       try {
@@ -164,27 +227,25 @@ export function createApp(deps: AppDeps) {
       return c.json({ apiKeyConfigured: Boolean(secrets.getApiKey()) });
     })
 
-    .get("/usage", (c) => {
-      const row = db
-        .select({
-          inputTokens: sql<number>`coalesce(sum(${messages.inputTokens}), 0)`,
-          outputTokens: sql<number>`coalesce(sum(${messages.outputTokens}), 0)`,
-          messages: sql<number>`count(*)`,
-        })
-        .from(messages)
-        .get();
+    .get("/usage", (c) => c.json(usageSummary()))
+
+    .get("/conversations", zValidator("query", listConversationsQuerySchema), (c) => {
+      const q = c.req.valid("query").q;
+      const where = q
+        ? or(
+            sql`${conversations.title} LIKE ${likePattern(q)} ESCAPE '\\'`,
+            sql`EXISTS (SELECT 1 FROM ${messages} WHERE ${messages.conversationId} = ${conversations.id} AND ${messages.content} LIKE ${likePattern(q)} ESCAPE '\\')`,
+          )
+        : undefined;
       return c.json({
-        inputTokens: row?.inputTokens ?? 0,
-        outputTokens: row?.outputTokens ?? 0,
-        messages: row?.messages ?? 0,
+        conversations: db
+          .select()
+          .from(conversations)
+          .where(where)
+          .orderBy(desc(conversations.updatedAt))
+          .all(),
       });
     })
-
-    .get("/conversations", (c) =>
-      c.json({
-        conversations: db.select().from(conversations).orderBy(desc(conversations.updatedAt)).all(),
-      }),
-    )
     .post("/conversations", zValidator("json", createConversationSchema), (c) => {
       const now = Date.now();
       const row = {
