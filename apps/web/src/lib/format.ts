@@ -18,6 +18,9 @@ export function formatUsageLine(usage: UsageSummary): string {
       ? `${formatTokens(used)} / ${formatTokens(usage.limit)} tokens`
       : `${formatTokens(used)} tokens this month`,
   ];
-  if (usage.month.costUsd !== null) parts.push(`~${formatUsd(usage.month.costUsd)}`);
+  if (usage.month.costUsd !== null) {
+    const cost = formatUsd(usage.month.costUsd);
+    parts.push(cost.startsWith("<") ? cost : `~${cost}`);
+  }
   return parts.join(" · ");
 }

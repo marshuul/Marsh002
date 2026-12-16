@@ -18,7 +18,7 @@ Ordered roughly by priority. Contributions welcome on any item.
 
 **Customization**
 
-- [ ] Avatar and branding options
+- [ ] Avatar and branding options (assistant name, suggestions and accent are configurable)
 - [ ] Tool / plugin interface for user-defined tools
 - [ ] Persistent memory
 

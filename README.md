@@ -7,9 +7,18 @@ conversation history, streaming replies, token usage, rate limits and themes. It
 runs entirely on your machine: your chats live in a local SQLite file and your key
 never reaches the browser.
 
-![Marsh002 chat UI with a branched conversation, code blocks and usage in the sidebar](docs/images/screenshot.png)
+![The Marsh002 start screen: the assistant's orb, a centered message box and suggestion chips](docs/images/screenshot-home.png)
 
-_Shown with the built-in offline `echo` provider, so it needs no API key to try._
+<details>
+<summary>More screenshots</summary>
+
+![A conversation with a table, list and code block, with the version switcher on an edited message](docs/images/screenshot-chat.png)
+
+![The same conversation in the light theme](docs/images/screenshot-chat-light.png)
+
+</details>
+
+_Shown with the built-in offline `echo` provider, which repeats your message back (so raw Markdown also shows in your own bubble). It needs no API key to try._
 
 > **Status: early (0.1).** The foundation is in place and tested. See the
 > [roadmap](docs/ROADMAP.md) for what's coming and what's missing.
@@ -20,7 +29,7 @@ _Shown with the built-in offline `echo` provider, so it needs no API key to try.
 - Providers: Anthropic, any OpenAI-compatible API (OpenAI, Ollama, OpenRouter, xAI, Groq…), and an offline `echo` provider for trying it without a key
 - Per-message token usage, monthly usage, cost estimates from your own prices, and a monthly token budget
 - Conversation search and code blocks with a copy button
-- Configurable assistant name, system prompt, theme and accent color
+- Configurable assistant name, system prompt, suggestion chips, light/dark theme and accent color
 - Per-minute request limiting
 - Web UI served by one local process, plus an Electron desktop app wrapping the same server
 

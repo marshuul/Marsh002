@@ -11,6 +11,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
     "@marsh002/core": "workspace:*",
     "@marsh002/server": "workspace:*",
     "@tanstack/react-query": "^5.108.7",

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { primaryButton, secondaryButton } from "./ui";
 
 interface Props {
   initialValue: string;
@@ -32,11 +33,12 @@ export function EditMessageComposer({ initialValue, onCancel, onSave }: Props) {
   };
 
   return (
-    <div className="w-full rounded-2xl border border-zinc-300 bg-white p-2.5 dark:border-zinc-700 dark:bg-zinc-900">
+    <div className="flex w-full flex-col gap-2.5 rounded-[22px] border border-[var(--border)] bg-[var(--solid)] p-2.5">
       <textarea
         ref={ref}
         rows={1}
         value={value}
+        aria-label="Edit message"
         onChange={(e) => {
           setValue(e.target.value);
           grow();
@@ -50,26 +52,17 @@ export function EditMessageComposer({ initialValue, onCancel, onSave }: Props) {
             onCancel();
           }
         }}
-        className="max-h-52 min-h-10 w-full resize-none rounded-xl border border-[var(--accent)] bg-transparent px-3 py-2"
+        className="max-h-[200px] min-h-[40px] w-full resize-none rounded-[14px] border border-[var(--focus)] bg-[var(--hover)] px-4 py-2.5 text-[16px] leading-[20px] font-medium text-[var(--primary)] focus:border-[var(--secondary-focus)]"
       />
-      <div className="mt-2 flex items-center justify-between gap-4">
-        <p className="text-xs text-zinc-500">
+      <div className="flex items-end justify-between gap-6 pr-0.5">
+        <p className="max-w-[440px] text-[12px] leading-[1.4] font-medium text-[var(--gray)]">
           Saving creates a new version of your message. Switch back any time with the arrows.
         </p>
-        <div className="flex shrink-0 gap-1.5">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-lg px-3 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
-          >
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button type="button" onClick={onCancel} className={secondaryButton}>
             Cancel
           </button>
-          <button
-            type="button"
-            disabled={!value.trim()}
-            onClick={save}
-            className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40"
-          >
+          <button type="button" disabled={!value.trim()} onClick={save} className={primaryButton}>
             Save
           </button>
         </div>

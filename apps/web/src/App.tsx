@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Navigate, Route, Routes, useNavigate, useParams } from "react-router";
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router";
 import { ChatView } from "./components/ChatView";
+import { EmptyState } from "./components/EmptyState";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { Sidebar } from "./components/Sidebar";
 import { api } from "./lib/api";
@@ -10,10 +11,19 @@ import { useTheme } from "./lib/theme";
 
 function ChatRoute({ assistantName }: { assistantName: string }) {
   const { id } = useParams();
-  return id ? (
-    <ChatView key={id} conversationId={id} assistantName={assistantName} />
-  ) : (
-    <Navigate to="/" replace />
+  const location = useLocation();
+  const navigate = useNavigate();
+  const initial = (location.state as { initialMessage?: string } | null)?.initialMessage;
+  if (!id) return <Navigate to="/" replace />;
+  return (
+    <ChatView
+      key={id}
+      conversationId={id}
+      assistantName={assistantName}
+      initialMessage={initial}
+      // Clear the navigation state so a refresh doesn't send the message again.
+      onInitialMessageSent={() => navigate(location.pathname, { replace: true, state: null })}
+    />
   );
 }
 
@@ -56,13 +66,14 @@ export function App() {
   }, [theme, applyTheme]);
 
   const assistantName = settings.data?.settings.assistant.name ?? "Void";
+  const suggestions = settings.data?.settings.assistant.suggestions ?? [];
 
-  const newChat = async () => {
+  const startChat = async (initialMessage?: string) => {
     const res = await api.conversations.$post({ json: {} });
     if (!res.ok) return;
     const { conversation } = await res.json();
     await queryClient.invalidateQueries({ queryKey: ["conversations"] });
-    navigate(`/c/${conversation.id}`);
+    navigate(`/c/${conversation.id}`, initialMessage ? { state: { initialMessage } } : undefined);
   };
 
   const remove = async (id: string) => {
@@ -74,11 +85,12 @@ export function App() {
   return (
     <div className="flex h-full">
       <Sidebar
+        assistantName={assistantName}
         conversations={conversations.data?.conversations ?? []}
         search={search}
         onSearch={setSearch}
         usageLine={usage.data ? formatUsageLine(usage.data) : undefined}
-        onNew={newChat}
+        onNew={() => navigate("/")}
         onDelete={remove}
         onOpenSettings={() => setSettingsOpen(true)}
       />
@@ -87,17 +99,11 @@ export function App() {
           <Route
             path="/"
             element={
-              <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-                <h1 className="text-3xl font-semibold">{assistantName}</h1>
-                <p className="text-zinc-500">Start a new chat, or open one from the sidebar.</p>
-                <button
-                  type="button"
-                  onClick={newChat}
-                  className="rounded-lg bg-[var(--accent)] px-4 py-2 font-medium text-white"
-                >
-                  New chat
-                </button>
-              </div>
+              <EmptyState
+                assistantName={assistantName}
+                suggestions={suggestions}
+                onSend={(text) => startChat(text)}
+              />
             }
           />
           <Route path="/c/:id" element={<ChatRoute assistantName={assistantName} />} />

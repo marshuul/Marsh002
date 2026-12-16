@@ -1,3 +1,5 @@
+import { ChevronLeftIcon, ChevronRightIcon } from "./Icons";
+
 interface Props {
   index: number;
   total: number;
@@ -9,9 +11,9 @@ interface Props {
 /** "‹ 2 / 3 ›" control for moving between edited or regenerated versions of a message. */
 export function BranchSwitcher({ index, total, disabled, onPrevious, onNext }: Props) {
   const button =
-    "rounded px-1.5 py-0.5 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900 disabled:opacity-30 disabled:hover:bg-transparent dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
+    "flex size-[26px] items-center justify-center rounded-[7px] text-[var(--gray)] transition-colors hover:bg-[var(--secondary-focus)] hover:text-[var(--black)] disabled:opacity-30 disabled:hover:bg-transparent";
   return (
-    <div className="flex items-center text-xs text-zinc-500">
+    <div className="flex items-center text-[12px] text-[var(--gray)]">
       <button
         type="button"
         aria-label="Previous version"
@@ -19,9 +21,9 @@ export function BranchSwitcher({ index, total, disabled, onPrevious, onNext }: P
         onClick={onPrevious}
         className={button}
       >
-        ‹
+        <ChevronLeftIcon size={14} />
       </button>
-      <span className="tabular-nums">
+      <span className="min-w-8 text-center tabular-nums">
         {index + 1} / {total}
       </span>
       <button
@@ -31,7 +33,7 @@ export function BranchSwitcher({ index, total, disabled, onPrevious, onNext }: P
         onClick={onNext}
         className={button}
       >
-        ›
+        <ChevronRightIcon size={14} />
       </button>
     </div>
   );

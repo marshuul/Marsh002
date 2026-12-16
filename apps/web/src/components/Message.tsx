@@ -3,11 +3,12 @@ import { type ReactNode, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CodeBlock } from "./CodeBlock";
+import { CheckIcon, CopyIcon, EditIcon, RefreshIcon } from "./Icons";
+import { iconButton } from "./ui";
 
 interface Props {
   author: MessageType["role"];
   content: string;
-  assistantName: string;
   tokens?: { input: number | null; output: number | null };
   /** Version switcher, shown under the message when it has siblings. */
   switcher?: ReactNode;
@@ -15,18 +16,10 @@ interface Props {
   onRegenerate?: () => void;
 }
 
-const action =
-  "rounded px-1.5 py-0.5 text-xs text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
+const actionsVisibility =
+  "opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100";
 
-export function Message({
-  author,
-  content,
-  assistantName,
-  tokens,
-  switcher,
-  onEdit,
-  onRegenerate,
-}: Props) {
+export function Message({ author, content, tokens, switcher, onEdit, onRegenerate }: Props) {
   const isUser = author === "user";
   const [copied, setCopied] = useState(false);
 
@@ -40,45 +33,54 @@ export function Message({
     }
   };
 
-  return (
-    <div className={`group flex flex-col ${isUser ? "items-end" : "items-start"}`}>
-      <div
-        className={
-          isUser
-            ? "max-w-[85%] rounded-2xl bg-zinc-200 px-4 py-2 dark:bg-zinc-800"
-            : "max-w-[85%] px-1"
-        }
-      >
-        {!isUser && <div className="mb-1 text-xs font-medium text-zinc-500">{assistantName}</div>}
-        <div className="prose-chat break-words">
-          {/* react-markdown does not render raw HTML, so model output cannot inject markup. */}
-          <Markdown remarkPlugins={[remarkGfm]} components={{ pre: CodeBlock }}>
-            {content}
-          </Markdown>
+  const actions = (
+    <div className={`flex items-center gap-0.5 ${actionsVisibility}`}>
+      <button type="button" onClick={copy} aria-label="Copy" className={iconButton}>
+        {copied ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
+      </button>
+      {onEdit && (
+        <button type="button" onClick={onEdit} aria-label="Edit" className={iconButton}>
+          <EditIcon size={15} />
+        </button>
+      )}
+      {onRegenerate && (
+        <button type="button" onClick={onRegenerate} aria-label="Regenerate" className={iconButton}>
+          <RefreshIcon size={15} />
+        </button>
+      )}
+    </div>
+  );
+
+  if (isUser) {
+    return (
+      <div className="group flex w-full flex-col items-end">
+        <div className="max-w-[80%] rounded-[32px] border border-[var(--secondary-hover)] bg-[var(--shiny)] px-5 py-3.5 text-[16px] leading-[1.4] font-medium break-words whitespace-pre-wrap text-[var(--black)] shadow-sm">
+          {content}
+        </div>
+        <div className="mt-1 flex min-h-[26px] items-center gap-1 px-3">
+          {switcher}
+          {actions}
         </div>
       </div>
-      <div className="mt-1 flex min-h-6 items-center gap-1 px-1">
+    );
+  }
+
+  return (
+    <div className="group flex w-full min-w-0 flex-col">
+      <div className="prose-chat max-w-full break-words">
+        {/* react-markdown does not render raw HTML, so model output cannot inject markup. */}
+        <Markdown remarkPlugins={[remarkGfm]} components={{ pre: CodeBlock }}>
+          {content}
+        </Markdown>
+      </div>
+      <div className="mt-1 flex min-h-[26px] items-center gap-1">
         {switcher}
-        {!isUser && tokens?.output != null && (
-          <span className="text-xs text-zinc-500">
-            {tokens.input ?? 0} in · {tokens.output} out tokens
+        {tokens?.output != null && (
+          <span className="px-1 text-[12px] text-[var(--gray)]">
+            {tokens.input ?? 0} in · {tokens.output} out
           </span>
         )}
-        <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-          <button type="button" onClick={copy} className={action}>
-            {copied ? "Copied" : "Copy"}
-          </button>
-          {onEdit && (
-            <button type="button" onClick={onEdit} className={action}>
-              Edit
-            </button>
-          )}
-          {onRegenerate && (
-            <button type="button" onClick={onRegenerate} className={action}>
-              Regenerate
-            </button>
-          )}
-        </div>
+        {actions}
       </div>
     </div>
   );

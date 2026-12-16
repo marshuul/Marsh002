@@ -6,10 +6,14 @@ import { BranchSwitcher } from "./BranchSwitcher";
 import { Composer } from "./Composer";
 import { EditMessageComposer } from "./EditMessageComposer";
 import { Message } from "./Message";
+import { WorkingStatus } from "./WorkingStatus";
 
 interface Props {
   conversationId: string;
   assistantName: string;
+  /** Sent once on mount (used when a chat is started from the empty screen). */
+  initialMessage?: string | undefined;
+  onInitialMessageSent?: () => void;
 }
 
 /** What is shown while a reply streams: the branch up to the new turn, then the live draft. */
@@ -18,10 +22,16 @@ interface Live {
   pendingUser: string | null;
 }
 
-export function ChatView({ conversationId, assistantName }: Props) {
+export function ChatView({
+  conversationId,
+  assistantName,
+  initialMessage,
+  onInitialMessageSent,
+}: Props) {
   const queryClient = useQueryClient();
   const bottomRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const initialSentRef = useRef(false);
   const [live, setLive] = useState<Live | null>(null);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +91,14 @@ export function ChatView({ conversationId, assistantName }: Props) {
   const send = (content: string) =>
     run(path, content, (signal) => sendMessage(conversationId, { content }, signal));
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: must run exactly once per mount
+  useEffect(() => {
+    if (!initialMessage || initialSentRef.current) return;
+    initialSentRef.current = true;
+    onInitialMessageSent?.();
+    void send(initialMessage);
+  }, []);
+
   const edit = (message: MessageType, content: string) =>
     run(path.slice(0, path.indexOf(message)), content, (signal) =>
       sendMessage(conversationId, { content, parentId: message.parentId }, signal),
@@ -121,7 +139,6 @@ export function ChatView({ conversationId, assistantName }: Props) {
         key={m.id}
         author={m.role}
         content={m.content}
-        assistantName={assistantName}
         tokens={{ input: m.inputTokens, output: m.outputTokens }}
         switcher={
           siblings.length > 1 ? (
@@ -143,19 +160,15 @@ export function ChatView({ conversationId, assistantName }: Props) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
-          {visible.length === 0 && !live?.pendingUser && (
-            <p className="py-24 text-center text-zinc-500">Say something to {assistantName}.</p>
-          )}
+        <div className="mx-auto flex max-w-[760px] flex-col gap-5 px-5 pt-8 pb-6">
           {visible.map(renderMessage)}
-          {live?.pendingUser && (
-            <Message author="user" content={live.pendingUser} assistantName={assistantName} />
-          )}
-          {draft && <Message author="assistant" content={draft} assistantName={assistantName} />}
+          {live?.pendingUser && <Message author="user" content={live.pendingUser} />}
+          {draft && <Message author="assistant" content={draft} />}
+          {busy && !draft && !error && <WorkingStatus name={assistantName} />}
           {error && (
             <p
               role="alert"
-              className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-500"
+              className="rounded-[14px] border border-[var(--error-border)] bg-[var(--error-background)] px-4 py-2.5 text-[14px] font-medium text-[var(--error-text)]"
             >
               {error}
             </p>
@@ -163,7 +176,14 @@ export function ChatView({ conversationId, assistantName }: Props) {
           <div ref={bottomRef} />
         </div>
       </div>
-      <Composer busy={busy} onSend={send} onStop={() => abortRef.current?.abort()} />
+      <div className="mx-auto w-full max-w-[760px] px-5 pb-4">
+        <Composer
+          busy={busy}
+          onSend={send}
+          onStop={() => abortRef.current?.abort()}
+          placeholder={`Message ${assistantName}`}
+        />
+      </div>
     </div>
   );
 }

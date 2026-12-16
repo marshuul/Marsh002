@@ -1,9 +1,65 @@
+@import "@fontsource-variable/nunito";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Design tokens. Surfaces layer as: --white (page) < --solid (cards, composer) < --shiny (bubbles).
+ * --hover/--focus/--secondary-* are translucent overlays that work on any surface.
+ * --color is the accent. Setting an accent in Settings overrides --color at runtime.
+ */
 :root {
-  --accent: #8b5cf6;
+  --white: #ffffff;
+  --black: #000000;
+  --text: #424242;
+  --gray: #737373;
+  --solid: #f3f2f2;
+  --shiny: #eaeaea;
+  --border: #d4d4d4;
+  --hover: #00000008;
+  --focus: #00000012;
+  --secondary-hover: #00000014;
+  --secondary-focus: #00000025;
+  --primary: #000000;
+  --primary-shade: #454545;
+  --color: #827642;
+  --error-background: #ac2a2132;
+  --error-border: #c02b215b;
+  --error-text: #8d4540;
+  --success-text: #4d7f46;
+  --scroll: #00000056;
+  --default-font: "Nunito Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+.dark {
+  --white: #141414;
+  --black: #cacaca;
+  --text: #b4b4b4;
+  --gray: #929292;
+  --solid: #191919;
+  --shiny: #282828;
+  --border: #2a2a2a;
+  --hover: #ffffff09;
+  --focus: #ffffff10;
+  --secondary-hover: #ffffff14;
+  --secondary-focus: #ffffff25;
+  --primary: #ffffff;
+  --primary-shade: #c5c5c5;
+  --color: #dcd7ba;
+  --error-background: #ff62564b;
+  --error-border: #ff615670;
+  --error-text: #fbbdb8;
+  --success-text: #d7fbb8;
+  --scroll: #ffffff56;
+}
+
+@theme inline {
+  --font-sans: var(--default-font);
+}
+
+* {
+  scrollbar-color: var(--gray) transparent;
+  scrollbar-width: thin;
 }
 
 html,
@@ -13,32 +69,180 @@ body,
 }
 
 body {
-  @apply bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+  font-family: var(--default-font);
+  background: var(--white);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
 }
 
+::selection {
+  background: color-mix(in srgb, var(--color) 35%, transparent);
+}
+
+/* No focus rings anywhere: state is shown with background and border changes instead. */
 button,
 input,
 textarea,
-select {
-  @apply outline-none;
+select,
+a {
+  outline: none;
 }
 
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes orb-drift {
+  0%,
+  100% {
+    border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    border-radius: 44% 56% 42% 58% / 55% 45% 56% 44%;
+    transform: rotate(180deg) scale(1.04);
+  }
+}
+
+@keyframes dot-pulse {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 260ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Assistant markdown */
+.prose-chat {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--black);
+}
+.prose-chat > :first-child {
+  margin-top: 0;
+}
+.prose-chat > :last-child {
+  margin-bottom: 0;
+}
 .prose-chat p {
-  @apply my-2 leading-relaxed;
+  margin: 0.6em 0;
+}
+.prose-chat h1,
+.prose-chat h2,
+.prose-chat h3,
+.prose-chat h4 {
+  color: var(--primary);
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 1.2em 0 0.4em;
+}
+.prose-chat h1 {
+  font-size: 1.5em;
+}
+.prose-chat h2 {
+  font-size: 1.3em;
+}
+.prose-chat h3 {
+  font-size: 1.12em;
 }
 .prose-chat ul {
-  @apply my-2 list-disc pl-6;
+  margin: 0.6em 0;
+  list-style: disc;
+  padding-inline-start: 1.5em;
 }
 .prose-chat ol {
-  @apply my-2 list-decimal pl-6;
+  margin: 0.6em 0;
+  list-style: decimal;
+  padding-inline-start: 1.5em;
+}
+.prose-chat li {
+  margin: 0.25em 0;
 }
 .prose-chat a {
-  @apply underline;
-  color: var(--accent);
+  color: var(--color);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-chat strong {
+  color: var(--primary);
+  font-weight: 700;
+}
+.prose-chat blockquote {
+  margin: 0.8em 0;
+  padding-inline-start: 1em;
+  border-inline-start: 3px solid var(--border);
+  color: var(--gray);
+}
+.prose-chat hr {
+  margin: 1.2em 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.prose-chat table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 0.8em 0;
+  font-size: 0.95em;
+}
+.prose-chat th,
+.prose-chat td {
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  text-align: start;
+}
+.prose-chat th {
+  background: var(--solid);
+  font-weight: 700;
 }
 .prose-chat code {
-  @apply rounded bg-zinc-200 px-1 py-0.5 text-[0.9em] dark:bg-zinc-800;
+  font-family: ui-monospace, "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.88em;
+  background: var(--shiny);
+  border-radius: 6px;
+  padding: 0.1em 0.4em;
 }
 .prose-chat pre code {
-  @apply bg-transparent p-0;
+  background: transparent;
+  padding: 0;
+  font-size: 14px;
 }

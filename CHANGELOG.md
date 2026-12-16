@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- New visual design: design-token theme (light and dark), Nunito typeface, rounded surfaces, the assistant orb, a centered start screen with suggestion chips, icon actions and a restyled sidebar, composer, messages and settings
+- The accent color is now optional; without one the theme's own accent is used
+
+### Added
+
+- Configurable suggestion chips on the start screen
+- A working indicator while waiting for the first token of a reply
+
 ## [0.1.0] - 2026-12-16
 
 First public release.

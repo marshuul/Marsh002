@@ -12,6 +12,17 @@ export const settingsSchema = z.object({
     .object({
       name: z.string().trim().min(1).max(40).default("Void"),
       systemPrompt: z.string().max(20_000).default("You are a helpful, concise assistant."),
+      /** Quick-start chips on the empty screen. */
+      suggestions: z
+        .array(z.string().trim().min(1).max(80))
+        .max(8)
+        .default([
+          "Explain a concept",
+          "Summarize some text",
+          "Help me write something",
+          "Debug my code",
+          "Brainstorm ideas",
+        ]),
     })
     .prefault({}),
   provider: z
@@ -28,7 +39,7 @@ export const settingsSchema = z.object({
       accent: z
         .string()
         .regex(/^#[0-9a-fA-F]{6}$/)
-        .default("#8b5cf6"),
+        .optional(),
     })
     .prefault({}),
   limits: z
