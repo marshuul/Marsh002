@@ -1,8 +1,15 @@
-import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type PointerEvent,
+  type ReactNode,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 interface MshScrollRowProps {
   children: ReactNode;
-  /** Which side the items sit on while they all fit. */
+  /** The side the items sit on, and where the row starts when it has to scroll. */
   align?: "start" | "end";
   className?: string;
 }
@@ -23,6 +30,9 @@ export default function MshScrollRow({
   const [more, setMore] = useState({ left: false, right: false });
   const drag = useRef({ active: false, moved: false, startX: 0, startScroll: 0 });
 
+  // An end-aligned row stays at its right edge until the person scrolls away from it.
+  const pinnedToEnd = useRef(align === "end");
+
   const measure = useCallback(() => {
     const element = scrollRef.current;
     if (!element) return;
@@ -33,12 +43,16 @@ export default function MshScrollRow({
     );
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = scrollRef.current;
     const content = contentRef.current;
     if (!element || !content) return;
-    measure();
-    const observer = new ResizeObserver(measure);
+    const onResize = () => {
+      if (pinnedToEnd.current) element.scrollLeft = element.scrollWidth;
+      measure();
+    };
+    onResize();
+    const observer = new ResizeObserver(onResize);
     observer.observe(element);
     observer.observe(content);
     return () => observer.disconnect();
@@ -76,7 +90,11 @@ export default function MshScrollRow({
       dir="ltr"
       data-more-left={more.left}
       data-more-right={more.right}
-      onScroll={measure}
+      onScroll={({ currentTarget: row }) => {
+        pinnedToEnd.current =
+          align === "end" && row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
+        measure();
+      }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}

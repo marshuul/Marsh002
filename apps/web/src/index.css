@@ -250,10 +250,10 @@ textarea:focus-visible {
     --fade-right 300ms ease;
 }
 .msh-scroll-row[data-more-left="true"] {
-  --fade-left: 48px;
+  --fade-left: 80px;
 }
 .msh-scroll-row[data-more-right="true"] {
-  --fade-right: 48px;
+  --fade-right: 80px;
 }
 
 /* Palette buttons in Settings: half color, half darker version. */
