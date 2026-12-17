@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { AddIcon, DeleteIcon, SparkIcon } from "../../../../assets/icons";
 import { useAgentAppearanceSettings } from "../../../../contexts/SettingsContext";
 import { useTranslation } from "../../../../lib/i18n";
+import BlockLabel from "../../BlockLabel";
 import { buttonClassName, inputClassName } from "../../fields";
 import { SettingField } from "../../SettingField";
 
@@ -55,12 +56,9 @@ export default function ThinkingWordsBlock() {
     <SettingField id="agent-conversation-thinking-words">
       <div className="w-full flex flex-col gap-[14px] bg-[var(--solid)] border border-[var(--border)] rounded-[24px] p-[14px]">
         <div>
-          <p className="text-[12px] font-[500] text-[var(--gray)]">{t("settings.thinkingWords")}</p>
+          <BlockLabel label={t("settings.thinkingWords")} hint={t("settings.thinkingWordsHint")} />
           <p className="text-[16px] font-[500] text-[var(--black)]">
             {filled(rows).length === 1 ? "1 phrase" : `${filled(rows).length} phrases`}
-          </p>
-          <p className="text-[12px] font-[500] text-[var(--gray)] mt-[2px]">
-            {t("settings.thinkingWordsHint")}
           </p>
         </div>
 
@@ -93,13 +91,13 @@ export default function ThinkingWordsBlock() {
                 // Keeps the field from tidying itself away before the click lands.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => update(rows.filter((other) => other.id !== row.id))}
-                className={`${buttonClassName} !w-[40px] !px-0 flex items-center justify-center`}
+                className="w-[40px] h-[40px] flex items-center justify-center rounded-[14px] bg-[var(--error-background)] text-[var(--error-text)] outline-none hover:bg-[var(--error-shade)] transition-colors disabled:opacity-40 disabled:pointer-events-none"
               >
-                <DeleteIcon width={18} height={18} color="var(--black)" />
+                <DeleteIcon width={20} height={20} color="var(--error-text)" />
               </button>
               <div
                 aria-hidden="true"
-                className="h-[40px] min-w-0 flex items-center gap-[8px] px-[12px] rounded-[14px] bg-[var(--white)] border border-[var(--border)] @max-[560px]:col-span-2"
+                className="h-[40px] min-w-0 flex items-center gap-[8px] px-[6px] @max-[560px]:h-auto @max-[560px]:pb-[6px] @max-[560px]:col-span-2"
               >
                 <span className="shrink-0 animate-[iconPulse_2.5s_ease-in-out_infinite] motion-reduce:animate-none">
                   <SparkIcon width={18} height={18} color="var(--gray)" />

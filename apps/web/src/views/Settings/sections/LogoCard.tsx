@@ -8,7 +8,7 @@ import { buttonClassName } from "../fields";
 /** Replaces the ring everywhere the assistant shows up. */
 export default function LogoCard() {
   const { settings, updateSettings } = useAuth();
-  const { logo, name } = settings.assistant;
+  const { logo } = settings.assistant;
   const fileRef = useRef<HTMLInputElement>(null);
 
   const setLogo = (next: string | null) =>
@@ -32,14 +32,12 @@ export default function LogoCard() {
 
   return (
     <div className="w-full flex items-center gap-[16px] @max-[560px]:flex-col @max-[560px]:items-start bg-[var(--solid)] border border-[var(--border)] rounded-[24px] p-[14px]">
-      <div className="shrink-0 w-[96px] h-[96px] flex items-center justify-center rounded-[22px] bg-[var(--hover)] border border-[var(--focus)]">
+      {/* As tall as the text beside it, so the space around it is the same on every side. */}
+      <div className="shrink-0 self-stretch aspect-square min-h-[96px] @max-[560px]:self-start flex items-center justify-center rounded-[22px] bg-[var(--hover)] border border-[var(--focus)]">
         <AgentLogo className="w-[64px] h-[64px]" />
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-[16px] font-[500] leading-[20px] text-[var(--black)]">Logo</p>
-        <p className="text-[14px] font-[500] leading-[20px] text-[var(--text)]">
-          Shown wherever {name} appears.
-        </p>
         <ul className="mt-[8px] flex flex-col gap-[2px] list-disc ps-[16px] text-[13px] font-[500] leading-[18px] text-[var(--gray)]">
           {LOGO_RULES.map((rule) => (
             <li key={rule}>{rule}</li>

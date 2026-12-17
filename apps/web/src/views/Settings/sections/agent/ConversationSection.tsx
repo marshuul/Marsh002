@@ -16,6 +16,7 @@ import {
   resolveChatFontClassName,
 } from "../../../../lib/chatFont";
 import { useTranslation } from "../../../../lib/i18n";
+import BlockLabel from "../../BlockLabel";
 import { SettingField } from "../../SettingField";
 import ToggleBlock from "../../ToggleBlock";
 import ThinkingWordsBlock from "./ThinkingWordsBlock";
@@ -272,19 +273,12 @@ function ConversationSection() {
         <SettingField id="agent-conversation-chat-size">
           <div className="w-full h-auto flex flex-col bg-[var(--solid)] border border-[var(--border)] rounded-[24px] p-[10px]">
             <div className="flex flex-col mx-[4px] mb-[14px]">
-              <div className="flex items-center gap-[6px]">
-                <label className="text-[12px] font-[500] text-[var(--gray)] whitespace-nowrap">
-                  {t("settings.chatThreadTextSize", "Chat thread text size")}
-                </label>
-              </div>
+              <BlockLabel
+                label={t("settings.chatThreadTextSize", "Chat thread text size")}
+                hint={t("settings.chatThreadTextSizeHint")}
+              />
               <p className="text-[16px] text-[var(--black)] font-[500] whitespace-nowrap">
                 {sizeLabels[chatFontSize]}
-              </p>
-              <p className="text-[12px] text-[var(--gray)] font-[500] mt-[2px]">
-                {t(
-                  "settings.chatThreadTextSizeHint",
-                  "Makes everything {{assistant}} writes, and everything you type, a bit smaller or bigger, so it's easier on your eyes.",
-                )}
               </p>
             </div>
 

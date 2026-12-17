@@ -26,8 +26,7 @@ export const strings: Readonly<Record<string, string>> = {
   "settings.chatSuggestionColor": "Suggestion color",
   "settings.chatThreadFont": "Chat thread font",
   "settings.chatThreadTextSize": "Chat thread text size",
-  "settings.chatThreadTextSizeHint":
-    "Makes everything {{assistant}} writes, and everything you type, a bit smaller or bigger, so it's easier on your eyes.",
+  "settings.chatThreadTextSizeHint": "Makes messages smaller or bigger.",
   "settings.color": "Accent Color",
   "settings.customization": "Customizations",
   "settings.floatingSidebar": "Floating sidebar",
@@ -37,8 +36,7 @@ export const strings: Readonly<Record<string, string>> = {
   "settings.thinkingGlow": "Moving glow while {{assistant}} is thinking",
   "settings.startSuggestions": "Suggestions on the start screen",
   "settings.thinkingWords": "Thinking words",
-  "settings.thinkingWordsHint":
-    "{{assistant}} shows one of these, picked at random, while working on a reply.",
+  "settings.thinkingWordsHint": "One is picked at random for each reply.",
   "settings.showOrb": "Show {{assistant}}'s orb below the last reply",
   "settings.disabled": "Disabled",
   "settings.enabled": "Enabled",
