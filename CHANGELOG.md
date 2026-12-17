@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- One button below the message box for the model and its effort. Its menu has the provider's main
+- One button at the message box for the model and its effort. Its menu has the provider's main
   models, models from other providers, the effort levels the model supports, and a searchable list
   of everything
 - Models that can't be used right now say why, such as when Ollama isn't running
@@ -17,7 +17,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- The AI notice is shorter, and shows on the start screen too
+- The AI notice below the message box is shorter
 
 ### Fixed
 

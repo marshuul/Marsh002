@@ -78,6 +78,7 @@ import ComposerFooter from "./ComposerFooter";
 import ComposerPlaceholder, { type ComposerPlaceholderTip } from "./ComposerPlaceholder";
 import ComposerTray from "./ComposerTray";
 import ImageAttachmentBlock from "./ImageAttachmentBlock";
+import ModelButton from "./ModelButton";
 import PastedContentModal from "./PastedContentModal";
 import PastedContentRow from "./PastedContentRow";
 
@@ -1051,6 +1052,8 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
   const sendButtonMode: "send" | "disabled" = canSend ? "send" : "disabled";
 
   const handleContainerClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Clicks inside a menu opened from here also arrive, although it is drawn elsewhere.
+    if (!e.currentTarget.contains(e.target as Node)) return;
     if ((e.target as HTMLElement).closest("button, [role='button']")) return;
     ref.current?.focus();
   };
@@ -1235,6 +1238,11 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
           </div>
 
           <div className="flex items-center pb-[1px] shrink-0 @max-[700px]:hidden">
+            {emptyState && (
+              <div className="flex me-[8px]">
+                <ModelButton variant="composer" />
+              </div>
+            )}
             <div
               aria-hidden={!streaming}
               className="overflow-hidden shrink-0 transition-[width,margin] duration-200 ease-out"
@@ -1304,7 +1312,12 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
                 </button>
               )}
             />
-            <div className="flex items-center ms-auto">
+            <div className="flex items-center ms-auto min-w-0">
+              {emptyState && (
+                <div className="flex min-w-0 me-[8px]">
+                  <ModelButton variant="composer" />
+                </div>
+              )}
               <div
                 aria-hidden={!streaming}
                 className="overflow-hidden shrink-0 transition-[width,margin] duration-200 ease-out"
@@ -1350,7 +1363,7 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
         </div>
       </div>
 
-      <ComposerFooter />
+      {!emptyState && <ComposerFooter />}
 
       <input
         ref={attachInputRef}
