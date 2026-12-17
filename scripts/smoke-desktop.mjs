@@ -90,14 +90,19 @@ try {
   await first.evaluate("document.querySelector('textarea').focus()");
   await first.command("Input.insertText", { text: "hello from the desktop" });
   await sleep(500);
-  for (const type of ["keyDown", "keyUp"])
-    await first.command("Input.dispatchKeyEvent", {
-      type,
-      key: "Enter",
-      code: "Enter",
-      windowsVirtualKeyCode: 13,
-      ...(type === "keyDown" ? { text: "\r" } : {}),
-    });
+  // A freshly started virtual screen can swallow the first key press, so press until it arrives.
+  for (let press = 0; press < 5; press += 1) {
+    for (const type of ["keyDown", "keyUp"])
+      await first.command("Input.dispatchKeyEvent", {
+        type,
+        key: "Enter",
+        code: "Enter",
+        windowsVirtualKeyCode: 13,
+        ...(type === "keyDown" ? { text: "\r" } : {}),
+      });
+    await sleep(1_000);
+    if (!(await first.evaluate("document.querySelector('textarea')?.value"))) break;
+  }
   await first.until("a reply arrives", "/demo mode/.test(document.body.innerText)");
   await sleep(4_000);
   await first.close();
