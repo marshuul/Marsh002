@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-17
+
+Models: pick any of them from one menu, and choose how long they think.
+
 ### Added
 
 - One button at the message box for the model and its effort. Its menu has the provider's main

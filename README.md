@@ -20,15 +20,17 @@ computer.
 
 ![The same conversation in the light theme](docs/images/chat-light.webp)
 
+![The model menu: models, effort and a searchable list of everything](docs/images/models.webp)
+
 ![Choosing a provider from the menu](docs/images/providers.webp)
 
 ![Color palettes and fonts in the Customizations page](docs/images/customizations.webp)
 
 </details>
 
-_The replies in these screenshots are sample text from a local test server._
+_The replies and model lists in these screenshots are samples from a local test server._
 
-> **Status: early (0.4).** Gemini has been tried with a real account: chat, images and diagrams. The other
+> **Status: early (0.5).** Gemini has been tried with a real account: chat, images and diagrams. The other
 > providers are tested against simulated replies. If one breaks with your account, please
 > [open an issue](https://github.com/marshuul/Marsh002/issues). See the [roadmap](docs/ROADMAP.md).
 
@@ -52,8 +54,10 @@ _The replies in these screenshots are sample text from a local test server._
 
 - OpenAI, Anthropic, Gemini, xAI, OpenRouter, Groq, Mistral, DeepSeek, Ollama, LM Studio, or any server
   that speaks the OpenAI chat format
+- One menu to switch between models from every provider you use, with an effort level where the model
+  supports it
 - A monthly spending limit that is checked before each request, and message limits per minute and hour
-- Token details for every reply
+- Token and timing details for every reply
 - Light and dark themes, 47 color palettes, your own custom theme, and fonts for the app and the conversation
 - Switches for the floating sidebar and every animation, if you want it calm or fast
 
