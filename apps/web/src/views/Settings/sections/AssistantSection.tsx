@@ -16,7 +16,7 @@ export default function AssistantSection() {
       <div className="flex flex-col gap-[10px]">
         <LogoCard />
         <Card title="Names">
-          <div className="flex flex-wrap gap-[10px]">
+          <div className="flex flex-wrap items-end gap-[10px]">
             <LabeledInput
               label="Assistant's name"
               maxLength={40}

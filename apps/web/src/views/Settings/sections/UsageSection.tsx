@@ -1,5 +1,6 @@
 import type { ModelPrice } from "@marsh002/core";
 import { useEffect, useState } from "react";
+import { InfoIcon } from "../../../assets/icons";
 import { useAuth } from "../../../contexts/AuthContext";
 import { providerLabel } from "../../../lib/providers";
 import { type AgentSessionPolicy, fetchSessionPolicy } from "../../../services/agent";
@@ -89,10 +90,16 @@ export default function UsageSection() {
               ? `${usd(usage.spentUsd)}${usage.limitUsd === null ? "" : ` of ${usd(usage.limitUsd)}`}`
               : "…"
           }
+          hintClassName="mt-[6px] flex items-start gap-[6px]"
           hint={
-            usage?.limitUsd != null
-              ? `Resets on ${new Date(usage.resetsAt).toLocaleDateString()}.`
-              : "Calculated from the tokens each provider reports and the prices below. Your provider's bill is the final word."
+            <>
+              <InfoIcon width={18} height={18} color="var(--text)" className="shrink-0 mt-[1px]" />
+              <span>
+                {usage?.limitUsd != null
+                  ? `Resets on ${new Date(usage.resetsAt).toLocaleDateString()}.`
+                  : "Calculated from the tokens each provider reports and the prices below. Your provider's bill is the final word."}
+              </span>
+            </>
           }
         >
           {usage && usage.limitUsd !== null && (
@@ -108,7 +115,7 @@ export default function UsageSection() {
           title="Limits"
           hint="A reply only starts when its worst-case cost still fits in the spending limit."
         >
-          <div className="flex flex-wrap gap-[10px]">
+          <div className="flex flex-wrap items-end gap-[10px]">
             <NumberField
               label="Spending limit per month (USD)"
               placeholder="No limit"
@@ -159,9 +166,10 @@ export default function UsageSection() {
             key={model}
             title="Price"
             value={model}
+            hintClassName="mt-[20px]"
             hint={`USD per million tokens for your ${providerLabel(policy.defaultProvider)} model. ${policy.priceKnown ? "" : "Without a price, costs can't be tracked and a spending limit blocks this model."}`}
           >
-            <div className="flex flex-wrap gap-[10px]">
+            <div className="flex flex-wrap items-end gap-[10px]">
               <NumberField
                 label="Input"
                 placeholder={policy.price ? String(policy.price.inputPerMTok) : "0"}
