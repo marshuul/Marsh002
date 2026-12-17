@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-17
+
+Make it yours: simpler settings, more providers, and more ways to change how it looks.
+
 ### Added
 
 - The open chat's name in the header. Click it to rename
@@ -19,9 +23,11 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - The Providers page has one menu with logos and shows only the form of the provider you pick
+- Shorter, clearer explanations across Settings
 
 ### Fixed
 
+- Category arrows in the sidebar turn when a category is collapsed
 - Services that repeat their usage with every piece of a reply are no longer counted several times
 
 ## [0.3.0] - 2026-12-17

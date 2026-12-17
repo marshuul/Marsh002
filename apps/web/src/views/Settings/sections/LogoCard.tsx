@@ -33,7 +33,7 @@ export default function LogoCard() {
   return (
     <div className="w-full flex items-center gap-[16px] @max-[560px]:flex-col @max-[560px]:items-start bg-[var(--solid)] border border-[var(--border)] rounded-[24px] p-[14px]">
       {/* As tall as the text beside it, so the space around it is the same on every side. */}
-      <div className="shrink-0 self-stretch aspect-square min-h-[96px] @max-[560px]:self-start flex items-center justify-center rounded-[22px] bg-[var(--hover)] border border-[var(--focus)]">
+      <div className="shrink-0 self-stretch aspect-square min-h-[96px] @max-[560px]:self-start flex items-center justify-center rounded-[18px] bg-[var(--hover)] border border-[var(--focus)]">
         <AgentLogo className="w-[64px] h-[64px]" />
       </div>
       <div className="flex-1 min-w-0">

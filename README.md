@@ -1,9 +1,13 @@
 # Marsh002
 
-A local-first, bring-your-own-key chat shell for your own AI agent.
+A chat app for your own AI assistant. Any model, your name and logo on it, and your chats stay on your
+computer.
 
-Give your assistant a name, connect a provider, and you get a polished chat app that runs entirely
-on your machine. Chats live in a local SQLite file, and your API key never reaches the browser.
+- **Yours.** Chats live in a file on your machine. Messages only go to the provider you pick, and your
+  API key never reaches the browser.
+- **Any AI, one place.** Gemini, Claude, GPT and Grok with your own key, hundreds more through
+  OpenRouter, or free models on your own computer with Ollama.
+- **Made to be changed.** Its name, logo, colors and fonts, down to what it says while it's thinking.
 
 ![The start screen, with the assistant's ring, a message box and suggestion chips](docs/images/home.webp)
 
@@ -16,14 +20,16 @@ on your machine. Chats live in a local SQLite file, and your API key never reach
 
 ![The same conversation in the light theme](docs/images/chat-light.webp)
 
-![Settings, with the menu and the color palettes](docs/images/settings.webp)
+![Choosing a provider from the menu](docs/images/providers.webp)
+
+![Color palettes and fonts in the Customizations page](docs/images/customizations.webp)
 
 </details>
 
 _The replies in these screenshots are sample text from a local test server._
 
-> **Status: early (0.3).** The app works and its core is tested, but the provider adapters are
-> tested against simulated responses. If something breaks with your real account, please
+> **Status: early (0.4).** Gemini has been tried with a real account: chat, images and diagrams. The other
+> providers are tested against simulated replies. If one breaks with your account, please
 > [open an issue](https://github.com/marshuul/Marsh002/issues). See the [roadmap](docs/ROADMAP.md).
 
 ## Features
@@ -38,7 +44,7 @@ _The replies in these screenshots are sample text from a local test server._
 
 **Your assistant**
 
-- Its own name, instructions and suggestion chips
+- Its own name, logo, instructions, suggestion chips and thinking words
 - A memory you can read and delete, and recall of past chats
 - Tools for diagrams, quick questions with clickable answers, and live web search where the provider has it
 
@@ -49,6 +55,7 @@ _The replies in these screenshots are sample text from a local test server._
 - A monthly spending limit that is checked before each request, and message limits per minute and hour
 - Token details for every reply
 - Light and dark themes, 47 color palettes, your own custom theme, and fonts for the app and the conversation
+- Switches for the floating sidebar and every animation, if you want it calm or fast
 
 ## Download
 

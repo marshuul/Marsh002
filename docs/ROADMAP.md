@@ -20,7 +20,7 @@ Ordered roughly by priority. Contributions are welcome on any item.
 
 **Customization**
 
-- [ ] Custom assistant avatar
+- [x] Your own logo and thinking words
 - [ ] User-defined tools
 - [ ] Translations, including right-to-left languages
 
