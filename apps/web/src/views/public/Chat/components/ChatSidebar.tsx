@@ -502,20 +502,12 @@ function ChatSidebar({
             }`}
           >
             <AgentLogo className="w-[32px] h-[32px] shrink-0 object-contain" />
-            <div className="h-full items-start justify-start flex flex-col gap-y-[4px] mt-[7px]">
-              <span
-                className="text-[16px] uppercase leading-none text-[var(--primary)] whitespace-nowrap"
-                style={{ fontFamily: "var(--jet-font)" }}
-              >
-                {assistantName}
-              </span>
-              <span
-                className="text-[12px] uppercase leading-none text-[var(--text)] whitespace-nowrap"
-                style={{ fontFamily: "var(--jet-font)" }}
-              >
-                Marsh002
-              </span>
-            </div>
+            <span
+              className="text-[16px] uppercase leading-none text-[var(--primary)] whitespace-nowrap"
+              style={{ fontFamily: "var(--jet-font)" }}
+            >
+              {assistantName}
+            </span>
           </div>
 
           <div className="shrink-0 @max-[830px]:hidden flex items-center gap-[2px]">

@@ -93,7 +93,7 @@ export default function ThinkingWordsBlock() {
                 onClick={() => update(rows.filter((other) => other.id !== row.id))}
                 className="w-[40px] h-[40px] flex items-center justify-center rounded-[14px] bg-[var(--error-background)] text-[var(--error-text)] outline-none hover:bg-[var(--error-shade)] transition-colors disabled:opacity-40 disabled:pointer-events-none"
               >
-                <DeleteIcon width={20} height={20} color="var(--error-text)" />
+                <DeleteIcon width={24} height={24} color="var(--error-text)" />
               </button>
               <div
                 aria-hidden="true"
@@ -117,7 +117,7 @@ export default function ThinkingWordsBlock() {
             disabled={rows.length >= MAX_WORDS || rows.some((row) => !row.text.trim())}
             className={`${buttonClassName} flex items-center gap-[6px]`}
           >
-            <AddIcon width={18} height={18} color="var(--black)" />
+            <AddIcon width={26} height={26} color="var(--black)" />
             Add More
           </button>
           {filled(rows).join("\n") !== DEFAULT_THINKING_WORDS.join("\n") && (

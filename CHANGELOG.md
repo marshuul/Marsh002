@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The open chat's name in the header. Click it to rename
 - Your own logo in place of the ring
 - Your own thinking words, with a live preview of each
 - Switches for a floating sidebar, the start screen's background, glow and suggestions, the glow while

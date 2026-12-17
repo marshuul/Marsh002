@@ -21,6 +21,7 @@ import { fetchSessionPolicy } from "../../../services/agent";
 import type { ModelChoice, ProviderId } from "../../../types/agent";
 import { useAgentData } from "./AgentDataContext";
 import ChatSidebar from "./components/ChatSidebar";
+import ChatTitle from "./components/ChatTitle";
 import { dragDropState } from "./lib/dragDropState";
 
 export default function AgentLayout({ children }: { children?: React.ReactNode }) {
@@ -123,6 +124,9 @@ export default function AgentLayout({ children }: { children?: React.ReactNode }
   const [focusInputSignal] = useState(0);
 
   const hasMessages = !!activeConversation && activeConversation.messages.length > 0;
+
+  const showChatTitle =
+    activeConversation !== null && hasMessages && !isTemporary && pathname === "/";
 
   const isEmptyState = !activeConversation && pathname === "/";
   const showTemporaryToggle = !hasMessages || isTemporary || pathname !== "/";
@@ -291,7 +295,7 @@ export default function AgentLayout({ children }: { children?: React.ReactNode }
           />
 
           <div className="absolute top-0 left-0 right-0 h-[60px] flex items-center justify-between px-[16px] z-20 pointer-events-none">
-            <div className="items-center jusitfy-center flex gap-[4px] p-[4px] bg-[var(--white)] rounded-[16px] pointer-events-auto">
+            <div className="min-w-0 items-center flex gap-[4px] p-[4px] bg-[var(--white)] rounded-[16px] pointer-events-auto">
               <div className="hidden @max-[830px]/agent:flex">
                 <button
                   type="button"
@@ -302,6 +306,14 @@ export default function AgentLayout({ children }: { children?: React.ReactNode }
                   <AiMenuIcon color="var(--primary)" width={19} height={19} />
                 </button>
               </div>
+              {showChatTitle && (
+                <ChatTitle
+                  key={activeConversation.id}
+                  title={activeConversation.title}
+                  generating={generatingTitleForId === activeConversation.id}
+                  onRename={(title) => void rename(activeConversation.id, title)}
+                />
+              )}
               {availableProviders.length > 1 && (
                 <div className="@max-[700px]:hidden">
                   <MshDropdown
@@ -337,7 +349,7 @@ export default function AgentLayout({ children }: { children?: React.ReactNode }
               )}
             </div>
 
-            <div className="flex items-center gap-[6px] bg-[var(--white)] rounded-[16px] p-[4px] pointer-events-auto">
+            <div className="shrink-0 flex items-center gap-[6px] bg-[var(--white)] rounded-[16px] p-[4px] pointer-events-auto">
               <MshTooltip label={t("agent.newChat", "New Chat")}>
                 <button
                   type="button"

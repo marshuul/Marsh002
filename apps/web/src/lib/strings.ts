@@ -245,6 +245,7 @@ export const strings: Readonly<Record<string, string>> = {
   "agent.removeImage": "Remove image",
   "agent.removePastedContent": "Remove pasted content",
   "agent.removeQueued": "Remove from queue",
+  "agent.renameChat": "Rename this chat",
   "agent.rename": "Rename",
   "agent.requestUncertain":
     "The response was interrupted. Its cost was estimated because the final usage could not be confirmed. Retrying starts a new request.",
