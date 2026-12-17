@@ -1,10 +1,15 @@
-import { COMPATIBLE_PROVIDERS, isLocalProvider, type PresetProviderId } from "@marsh002/core";
+import {
+  COMPATIBLE_PROVIDERS,
+  DEFAULT_CLAUDE_MODEL,
+  isLocalProvider,
+  type PresetProviderId,
+} from "@marsh002/core";
 import { runtime } from "../../../runtime.js";
 import type { ProviderId } from "./types.js";
 
 /** Only Claude has a built-in default. The other providers need a model id from Settings. */
 const DEFAULT_MODELS: Partial<Record<ProviderId, string>> = {
-  anthropic: "claude-opus-5-5",
+  anthropic: DEFAULT_CLAUDE_MODEL,
   echo: "demo",
 };
 

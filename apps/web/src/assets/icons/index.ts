@@ -53,3 +53,4 @@ export { default as TopIcon } from "./top/TopIcon";
 export { default as TxtIcon } from "./txt/TxtIcon";
 export { default as UsageIcon } from "./usage/UsageIcon";
 export { default as VerticalIcon } from "./vertical/VerticalIcon";
+export { default as WarningIcon } from "./warning/WarningIcon";

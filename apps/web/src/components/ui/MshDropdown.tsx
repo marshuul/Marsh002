@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState
 import { createPortal } from "react-dom";
 import ArrowIcon from "../../assets/icons/arrow/ArrowIcon";
 import CloseIcon from "../../assets/icons/close/CloseIcon";
+import WarningIcon from "../../assets/icons/warning/WarningIcon";
 import { useDropdownScrollLock } from "../../hooks/useDropdownScrollLock";
 import { useExitPresence } from "../../hooks/useExitPresence";
 import { useMobileDropdownSubmenus } from "../../hooks/useMobileDropdownSubmenus";
@@ -13,6 +14,7 @@ import { useTranslation } from "../../lib/i18n";
 import { getIphoneSafeAreaInsets } from "../../lib/iphoneSafeArea";
 import DropdownScrollArea from "./DropdownScrollArea";
 import { MshSheet } from "./MshSheet";
+import MshTooltip from "./MshTooltip";
 import { type MenuBackground, menuSurfaces } from "./menuSurface";
 
 // ─── Public types ─────────────────────────────────────────────────────────────
@@ -31,6 +33,8 @@ export interface MshDropdownItem {
   variant?: "default" | "destructive";
   badge?: React.ReactNode;
   disabled?: boolean;
+  /** Why a disabled item can't be used. Shows a warning sign that says so on hover. */
+  warning?: string;
   active?: boolean;
   checked?: boolean;
   keepOpen?: boolean;
@@ -94,6 +98,35 @@ const dropdownSurfaces = {
     blur: "",
   },
 };
+
+/** The row stays hoverable, so the reason can be read. A disabled button would ignore the mouse. */
+function explain(warning: string | undefined, key: React.Key, row: React.ReactElement) {
+  if (!warning) return row;
+  return (
+    <MshTooltip
+      key={key}
+      label={warning}
+      multiline
+      touchable
+      side="top"
+      align="end"
+      className="!flex w-full"
+    >
+      {row}
+    </MshTooltip>
+  );
+}
+
+function WarningSign() {
+  return (
+    <WarningIcon
+      aria-hidden="true"
+      width={18}
+      height={18}
+      className="shrink-0 text-[var(--warning)]"
+    />
+  );
+}
 
 function separatorClass(background: SmartDropdownBackground): string {
   return background === "solid" ? "border-[var(--border)]" : "border-[var(--secondary-hover)]";
@@ -628,12 +661,18 @@ function DesktopPanel({
                       )}
                 </span>
               );
-              const labelNode = <span className="flex-1 truncate">{item.label}</span>;
+              const labelNode = (
+                <span className={`flex-1 truncate ${item.warning ? "opacity-40" : ""}`}>
+                  {item.label}
+                </span>
+              );
               const badgeNode = item.badge && (
                 <span className="shrink-0 text-[var(--gray)]">{item.badge}</span>
               );
 
-              return (
+              return explain(
+                item.warning,
+                item.key ?? i,
                 <Control
                   key={item.key ?? i}
                   id={getItemId(i)}
@@ -647,7 +686,8 @@ function DesktopPanel({
                   }
                   href={Control === "a" ? item.href : undefined}
                   type={Control === "button" ? "button" : undefined}
-                  disabled={Control === "button" ? item.disabled : undefined}
+                  disabled={Control === "button" ? item.disabled && !item.warning : undefined}
+                  aria-disabled={item.warning ? true : undefined}
                   tabIndex={
                     isOpen &&
                     !item.disabled &&
@@ -694,7 +734,7 @@ function DesktopPanel({
                     "text-[15px] font-[500] text-start outline-none focus:outline-none focus-visible:outline-none",
                     "transition-colors duration-100",
                     item.disabled
-                      ? "opacity-40 cursor-not-allowed"
+                      ? `cursor-not-allowed ${item.warning ? "" : "opacity-40"}`
                       : isDestructive
                         ? "cursor-pointer hover:bg-[var(--error-background)]"
                         : isSearchActive
@@ -726,6 +766,7 @@ function DesktopPanel({
                       {badgeNode}
                     </>
                   )}
+                  {item.warning && <WarningSign />}
                   {item.submenu && (
                     <ArrowIcon
                       aria-hidden="true"
@@ -734,7 +775,7 @@ function DesktopPanel({
                       className="shrink-0 rotate-180 rtl:rotate-0"
                     />
                   )}
-                </Control>
+                </Control>,
               );
             })}
           </DropdownScrollArea>
@@ -762,6 +803,7 @@ function DesktopPanel({
           onClose={onClose}
           onDismiss={dismissSubmenu}
           focusOnOpen={focusSubmenu}
+          maxHeight={submenu.maxHeight}
           searchable={submenu.searchable}
           searchPlaceholder={submenu.searchPlaceholder}
           background={submenu.background ?? background}
@@ -1061,110 +1103,118 @@ function MobileSheet({
                     }`}
                   />
                 )}
-                <Control
-                  id={getItemId(i)}
-                  data-smart-dropdown-item={item.disabled ? undefined : i}
-                  role={item.checked === undefined ? "menuitem" : "menuitemcheckbox"}
-                  aria-checked={item.checked}
-                  aria-pressed={item.checked}
-                  aria-haspopup={item.submenu ? "menu" : undefined}
-                  aria-expanded={item.submenu ? false : undefined}
-                  href={Control === "a" ? item.href : undefined}
-                  type={Control === "button" ? "button" : undefined}
-                  disabled={Control === "button" ? item.disabled : undefined}
-                  tabIndex={
-                    isOpen &&
-                    !item.disabled &&
-                    (!levelSearchable || i === (activeIndex >= 0 ? activeIndex : firstIndex))
-                      ? 0
-                      : -1
-                  }
-                  onContextMenu={(event: React.MouseEvent<HTMLElement>) => {
-                    if (event.currentTarget instanceof HTMLButtonElement)
-                      item.onContextMenu?.(event as React.MouseEvent<HTMLButtonElement>);
-                  }}
-                  onFocus={() => setFocusedIndex(i)}
-                  onClick={(event: React.MouseEvent<HTMLElement>) => {
-                    if (item.disabled) return;
-                    if (item.submenu) {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      openSubmenu(item, i, event.detail === 0);
-                      return;
+                {explain(
+                  item.warning,
+                  "row",
+                  <Control
+                    id={getItemId(i)}
+                    data-smart-dropdown-item={item.disabled ? undefined : i}
+                    role={item.checked === undefined ? "menuitem" : "menuitemcheckbox"}
+                    aria-checked={item.checked}
+                    aria-pressed={item.checked}
+                    aria-haspopup={item.submenu ? "menu" : undefined}
+                    aria-expanded={item.submenu ? false : undefined}
+                    href={Control === "a" ? item.href : undefined}
+                    type={Control === "button" ? "button" : undefined}
+                    disabled={Control === "button" ? item.disabled && !item.warning : undefined}
+                    aria-disabled={item.warning ? true : undefined}
+                    tabIndex={
+                      isOpen &&
+                      !item.disabled &&
+                      (!levelSearchable || i === (activeIndex >= 0 ? activeIndex : firstIndex))
+                        ? 0
+                        : -1
                     }
-                    if (
-                      item.href &&
-                      (event.button !== 0 ||
-                        event.ctrlKey ||
-                        event.metaKey ||
-                        event.shiftKey ||
-                        event.altKey)
-                    )
-                      return;
-                    if (item.href && item.onClick) event.preventDefault();
-                    if (item.disabled) return;
-                    item.onClick?.(onClose);
-                    if (!item.keepOpen) onClose();
-                  }}
-                  className={[
-                    "min-h-[48px] w-full flex items-center gap-[12px] px-[16px] rounded-[18px]",
-                    "text-[15px] font-[500] text-start outline-none",
-                    "transition-all duration-100 active:scale-[0.98]",
-                    item.disabled
-                      ? "opacity-40 cursor-not-allowed"
-                      : isDestructive
-                        ? "hover:bg-[var(--error-background)] active:bg-[var(--error-background)]"
+                    onContextMenu={(event: React.MouseEvent<HTMLElement>) => {
+                      if (event.currentTarget instanceof HTMLButtonElement)
+                        item.onContextMenu?.(event as React.MouseEvent<HTMLButtonElement>);
+                    }}
+                    onFocus={() => setFocusedIndex(i)}
+                    onClick={(event: React.MouseEvent<HTMLElement>) => {
+                      if (item.disabled) return;
+                      if (item.submenu) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        openSubmenu(item, i, event.detail === 0);
+                        return;
+                      }
+                      if (
+                        item.href &&
+                        (event.button !== 0 ||
+                          event.ctrlKey ||
+                          event.metaKey ||
+                          event.shiftKey ||
+                          event.altKey)
+                      )
+                        return;
+                      if (item.href && item.onClick) event.preventDefault();
+                      if (item.disabled) return;
+                      item.onClick?.(onClose);
+                      if (!item.keepOpen) onClose();
+                    }}
+                    className={[
+                      "min-h-[48px] w-full flex items-center gap-[12px] px-[16px] rounded-[18px]",
+                      "text-[15px] font-[500] text-start outline-none",
+                      "transition-all duration-100 active:scale-[0.98]",
+                      item.disabled
+                        ? `cursor-not-allowed ${item.warning ? "" : "opacity-40"}`
+                        : isDestructive
+                          ? "hover:bg-[var(--error-background)] active:bg-[var(--error-background)]"
+                          : isSearchActive
+                            ? "hover:bg-[var(--transparency)] active:bg-[var(--transparency)]"
+                            : "hover:bg-[var(--focus)] active:bg-[var(--secondary-focus)]",
+                      isActive
+                        ? levelSearchable
+                          ? "bg-[var(--transparency)]"
+                          : "bg-[var(--focus)]"
+                        : "",
+                      levelSearchable && isOpen && i === activeIndex && !isActive
+                        ? "!bg-[var(--secondary-hover)]"
+                        : "",
+                      isDestructive
+                        ? "text-[var(--bad)]"
                         : isSearchActive
-                          ? "hover:bg-[var(--transparency)] active:bg-[var(--transparency)]"
-                          : "hover:bg-[var(--focus)] active:bg-[var(--secondary-focus)]",
-                    isActive
-                      ? levelSearchable
-                        ? "bg-[var(--transparency)]"
-                        : "bg-[var(--focus)]"
-                      : "",
-                    levelSearchable && isOpen && i === activeIndex && !isActive
-                      ? "!bg-[var(--secondary-hover)]"
-                      : "",
-                    isDestructive
-                      ? "text-[var(--bad)]"
-                      : isSearchActive
-                        ? "text-[var(--color)]"
-                        : "text-[var(--black)]",
-                    item.noClickEffect ? "no-click-effect" : "",
-                    levelItemClassName ?? "",
-                  ].join(" ")}
-                >
-                  {item.icon && (
-                    <span
-                      style={{
-                        ...(item.iconNaturalWidth
-                          ? {}
-                          : {
-                              width: item.mobileIconSize ?? item.iconSize ?? 24,
-                            }),
-                        height: item.mobileIconSize ?? item.iconSize ?? 24,
-                      }}
-                      className={[
-                        "shrink-0 flex items-center justify-center",
-                        isDestructive ? "text-[var(--bad)]" : "text-[var(--gray)]",
-                      ].join(" ")}
-                    >
-                      {item.icon}
+                          ? "text-[var(--color)]"
+                          : "text-[var(--black)]",
+                      item.noClickEffect ? "no-click-effect" : "",
+                      levelItemClassName ?? "",
+                    ].join(" ")}
+                  >
+                    {item.icon && (
+                      <span
+                        style={{
+                          ...(item.iconNaturalWidth
+                            ? {}
+                            : {
+                                width: item.mobileIconSize ?? item.iconSize ?? 24,
+                              }),
+                          height: item.mobileIconSize ?? item.iconSize ?? 24,
+                        }}
+                        className={[
+                          "shrink-0 flex items-center justify-center",
+                          isDestructive ? "text-[var(--bad)]" : "text-[var(--gray)]",
+                        ].join(" ")}
+                      >
+                        {item.icon}
+                      </span>
+                    )}
+                    <span className={`flex-1 ${item.warning ? "opacity-40" : ""}`}>
+                      {item.label}
                     </span>
-                  )}
-                  <span className="flex-1">{item.label}</span>
-                  {item.badge && (
-                    <span className="shrink-0 text-[var(--gray)] text-[14px]">{item.badge}</span>
-                  )}
-                  {item.submenu && (
-                    <ArrowIcon
-                      aria-hidden="true"
-                      width={18}
-                      height={18}
-                      className="shrink-0 rotate-180 rtl:rotate-0"
-                    />
-                  )}
-                </Control>
+                    {item.badge && (
+                      <span className="shrink-0 text-[var(--gray)] text-[14px]">{item.badge}</span>
+                    )}
+                    {item.warning && <WarningSign />}
+                    {item.submenu && (
+                      <ArrowIcon
+                        aria-hidden="true"
+                        width={18}
+                        height={18}
+                        className="shrink-0 rotate-180 rtl:rotate-0"
+                      />
+                    )}
+                  </Control>,
+                )}
               </React.Fragment>
             );
           })}

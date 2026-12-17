@@ -5,7 +5,7 @@ import ProviderLogo from "../../../components/logo/ProviderLogo";
 import { candyBarState } from "../../../components/ui/candyBar/candyBarState";
 import { MshDropdown } from "../../../components/ui/MshDropdown";
 import { useAuth } from "../../../contexts/AuthContext";
-import { useModelItems } from "../../../hooks/useModelItems";
+import { useModelMenu } from "../../../hooks/useModelMenu";
 import { useTranslation } from "../../../lib/i18n";
 import { type ConfigurableProvider, PROVIDER_CHOICES, PROVIDERS } from "../../../lib/providers";
 import { buttonClassName, inputClassName, LabeledInput } from "../fields";
@@ -118,7 +118,7 @@ function KeyField({ provider, required }: { provider: ConfigurableProvider; requ
 export default function ProviderSection() {
   const { t } = useTranslation();
   const { settings, updateSettings } = useAuth();
-  const { load, itemsFor } = useModelItems();
+  const { load, allItems } = useModelMenu();
   const { providers } = settings;
   const selected = providers.default === "echo" ? FIRST_CHOICE : providers.default;
   const { label, description, modelPlaceholder, modelOptional, key } = PROVIDERS[selected];
@@ -199,7 +199,7 @@ export default function ProviderSection() {
               searchable
               maxHeight={380}
               onOpenChange={(open) => open && load(selected)}
-              items={itemsFor(selected)}
+              items={allItems(selected)}
               trigger={
                 <button
                   type="button"

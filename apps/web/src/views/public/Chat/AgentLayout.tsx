@@ -18,12 +18,11 @@ import type { ProviderId } from "../../../types/agent";
 import { useAgentData } from "./AgentDataContext";
 import ChatSidebar from "./components/ChatSidebar";
 import ChatTitle from "./components/ChatTitle";
-import ModelPicker from "./components/ModelPicker";
 import { dragDropState } from "./lib/dragDropState";
 
 export default function AgentLayout({ children }: { children?: React.ReactNode }) {
   const { t } = useTranslation();
-  const { settings, settingsVersion } = useAuth();
+  const { settings } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const {
@@ -56,24 +55,6 @@ export default function AgentLayout({ children }: { children?: React.ReactNode }
   const isTemporaryChatLabelHidden = useMaxViewportWidth(1023);
 
   const { webSearchEnabled, toggleWebSearch } = useAgentWebSearch();
-  const [availableProviders, setAvailableProviders] = useState<ProviderId[]>([]);
-  const [serverDefault, setServerDefault] = useState<{ provider: ProviderId; model: string }>();
-
-  // Re-read after every settings change: a new API key makes its provider pickable.
-  useEffect(() => {
-    let active = true;
-    void fetchSessionPolicy()
-      .then((policy) => {
-        if (!active) return;
-        setAvailableProviders(policy.availableProviders);
-        setServerDefault({ provider: policy.defaultProvider, model: policy.defaultModel });
-      })
-      // The picker then only shows what is saved in Settings.
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [settingsVersion]);
 
   const handleToast = useCallback(() => {
     candyBarState.show({
@@ -255,7 +236,11 @@ export default function AgentLayout({ children }: { children?: React.ReactNode }
           />
 
           <div className="absolute top-0 left-0 right-0 h-[60px] flex items-center justify-between px-[16px] z-20 pointer-events-none">
-            <div className="min-w-0 items-center flex gap-[4px] p-[4px] bg-[var(--white)] rounded-[16px] pointer-events-auto">
+            <div
+              className={`min-w-0 items-center gap-[4px] p-[4px] bg-[var(--white)] rounded-[16px] pointer-events-auto ${
+                showChatTitle ? "flex" : "hidden @max-[830px]/agent:flex"
+              }`}
+            >
               <div className="hidden @max-[830px]/agent:flex">
                 <button
                   type="button"
@@ -274,16 +259,9 @@ export default function AgentLayout({ children }: { children?: React.ReactNode }
                   onRename={(title) => void rename(activeConversation.id, title)}
                 />
               )}
-              <ModelPicker
-                available={availableProviders}
-                defaultModel={
-                  serverDefault?.provider === settings.providers.default ? serverDefault.model : ""
-                }
-                compact={showChatTitle}
-              />
             </div>
 
-            <div className="shrink-0 flex items-center gap-[6px] bg-[var(--white)] rounded-[16px] p-[4px] pointer-events-auto">
+            <div className="ms-auto shrink-0 flex items-center gap-[6px] bg-[var(--white)] rounded-[16px] p-[4px] pointer-events-auto">
               <MshTooltip label={t("agent.newChat", "New Chat")}>
                 <button
                   type="button"

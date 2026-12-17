@@ -357,6 +357,7 @@ export default function MshTooltip({
           <div
             ref={tooltipRef}
             role="tooltip"
+            data-touchable={touchable || undefined}
             dir={multilineDirection}
             style={{
               top: pos ? pos.top : 0,

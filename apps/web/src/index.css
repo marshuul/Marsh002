@@ -161,7 +161,7 @@
 
 @media (hover: none), (pointer: coarse) {
   .app-tooltip,
-  [role="tooltip"] {
+  [role="tooltip"]:not([data-touchable]) {
     display: none !important;
   }
 }

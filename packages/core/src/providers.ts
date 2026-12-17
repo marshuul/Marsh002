@@ -36,6 +36,9 @@ export const PROVIDER_IDS = [
 export const providerIdSchema = z.enum(PROVIDER_IDS);
 export type ProviderId = z.infer<typeof providerIdSchema>;
 
+/** Used until another Claude model is chosen. The other providers have no default. */
+export const DEFAULT_CLAUDE_MODEL = "claude-opus-5-5";
+
 /** True for apps on the person's own computer, which need no key and cost nothing. */
 export const isLocalProvider = (id: ProviderId): boolean =>
   id in COMPATIBLE_PROVIDERS && COMPATIBLE_PROVIDERS[id as PresetProviderId].local;

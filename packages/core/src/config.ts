@@ -40,7 +40,7 @@ export const modelPriceSchema = z.object({
 export type ModelPrice = z.infer<typeof modelPriceSchema>;
 
 /** How long a model may think before it answers. "auto" leaves it to the model. */
-export const THINKING_LEVELS = ["auto", "low", "medium", "high"] as const;
+export const THINKING_LEVELS = ["auto", "low", "medium", "high", "xhigh", "max"] as const;
 export type ThinkingLevel = (typeof THINKING_LEVELS)[number];
 
 export const DEFAULT_THINKING_WORDS = ["Cooking...", "Brewing ideas...", "Vibing..."] as const;

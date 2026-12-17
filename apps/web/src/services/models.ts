@@ -1,8 +1,13 @@
+import type { ThinkingLevel } from "@marsh002/core";
 import type { ConfigurableProvider } from "../lib/providers";
 
 export interface ListedModel {
   id: string;
   name?: string;
+  /** When it came out, in seconds. */
+  created?: number;
+  /** The thinking levels it takes, where that is known. */
+  efforts?: Exclude<ThinkingLevel, "auto">[];
 }
 
 /** Why a list couldn't be loaded, in the same codes as a chat request. */
@@ -25,13 +30,19 @@ async function request(provider: ConfigurableProvider): Promise<ListedModel[]> {
 }
 
 /** Loads a provider's models once per address. A failed attempt is forgotten, so it can be retried. */
-export function fetchModels(provider: ConfigurableProvider, address = ""): Promise<ListedModel[]> {
+export function fetchModels(
+  provider: ConfigurableProvider,
+  address = "",
+  fresh = false,
+): Promise<ListedModel[]> {
   const key = `${provider} ${address}`;
   const known = lists.get(key);
-  if (known) return known;
+  if (known && !fresh) return known;
   const list = request(provider);
   lists.set(key, list);
-  list.catch(() => lists.delete(key));
+  list.catch(() => {
+    if (lists.get(key) === list) lists.delete(key);
+  });
   return list;
 }
 

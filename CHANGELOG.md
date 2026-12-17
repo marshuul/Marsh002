@@ -8,9 +8,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Pick a model from the provider's own list, beside the chat's name or in Settings
-- A thinking level next to the message box: Auto, Low, Medium or High
+- One button below the message box for the model and its effort. Its menu has the provider's main
+  models, models from other providers, the effort levels the model supports, and a searchable list
+  of everything
+- Models that can't be used right now say why, such as when Ollama isn't running
+- Pick a model from the provider's own list in Settings
 - Response details show how long the first word took, the total time, and tokens spent on thinking
+
+### Changed
+
+- The AI notice is shorter, and shows on the start screen too
 
 ### Fixed
 

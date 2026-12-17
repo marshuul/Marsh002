@@ -190,22 +190,6 @@ export default function Chat() {
                 focusSignal={focusInputSignal}
                 chatJustStarted={chatJustStarted}
               />
-              <div
-                className="grid transition-[grid-template-rows] duration-300 ease-in-out overflow-hidden"
-                style={{ gridTemplateRows: nearBottom ? "1fr" : "0fr" }}
-              >
-                <div className="min-h-0 overflow-hidden">
-                  <p
-                    className="text-center text-[12px] font-[500] text-[var(--black)] mt-[8px] transition-opacity duration-300 ease-in-out @max-[415px]:w-[300px] @max-[415px]:mx-auto"
-                    style={{ opacity: nearBottom ? 1 : 0 }}
-                  >
-                    <span className="@max-[500px]:hidden">{t("agent.aiDisclaimer")}</span>
-                    <span className="hidden @max-[500px]:inline">
-                      {t("agent.aiDisclaimerShort")}
-                    </span>
-                  </p>
-                </div>
-              </div>
             </div>
           </div>
         </>
