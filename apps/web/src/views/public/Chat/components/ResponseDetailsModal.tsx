@@ -18,6 +18,19 @@ function fmt(n: number): string {
   return n.toLocaleString("en-US");
 }
 
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+
+function Fact({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
+  return (
+    <div
+      className={`rounded-[12px] border border-[var(--focus)] bg-[var(--hover)] px-[12px] py-[10px] ${wide ? "col-span-2" : ""}`}
+    >
+      <p className="text-[11px] text-[var(--gray)]">{label}</p>
+      <p className="text-[13px] font-[600] text-[var(--black)]">{value}</p>
+    </div>
+  );
+}
+
 export default function ResponseDetailsModal({ isOpen, onClose, meta }: ResponseDetailsModalProps) {
   const { t } = useTranslation();
 
@@ -79,6 +92,19 @@ export default function ResponseDetailsModal({ isOpen, onClose, meta }: Response
                   {fmt(meta.completionTokens)}
                 </p>
               </div>
+              {meta.firstTokenMs !== undefined && (
+                <Fact label={t("agent.responseDetailsFirst")} value={seconds(meta.firstTokenMs)} />
+              )}
+              {meta.totalMs !== undefined && (
+                <Fact label={t("agent.responseDetailsTime")} value={seconds(meta.totalMs)} />
+              )}
+              {!!meta.reasoningTokens && (
+                <Fact
+                  wide
+                  label={t("agent.responseDetailsThinking")}
+                  value={`${fmt(meta.reasoningTokens)} ${t("agent.responseDetailsTokens", "tokens")}`}
+                />
+              )}
               {meta.cachedTokens > 0 && (
                 <div className="rounded-[12px] border border-[var(--focus)] bg-[var(--hover)] px-[12px] py-[10px] col-span-2">
                   <p className="text-[11px] text-[var(--gray)]">

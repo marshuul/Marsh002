@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { fallbackConversationTitle, PROVIDER_IDS } from "@marsh002/core";
 import type { ApiRequest, ApiResponse } from "../http.js";
-import { LOCAL_USER_ID } from "../runtime.js";
+import { LOCAL_USER_ID, runtime } from "../runtime.js";
 import { InvalidProviderOverrideError, resolveAccountPolicy } from "./_lib/agent/accountPolicy.js";
 import {
   configuredModel,
@@ -254,6 +254,9 @@ async function handleRequest(
   let confirmedCost: number | undefined;
   let dispatchedAt = 0;
   let receivedCharacters = 0;
+  const { thinking } = runtime().settings.get();
+  const requestedAt = Date.now();
+  let firstTokenAt: number | undefined;
   let estimateInterrupted: (() => number) | undefined;
   let providerReceipt: Promise<void> = Promise.resolve();
   try {
@@ -389,6 +392,7 @@ async function handleRequest(
             }),
             webSearch: effectiveWebSearch,
             includeConversationTitle: request.includeConversationTitle,
+            ...(thinking === "auto" ? {} : { thinking }),
             getToolConfiguration,
             onProviderDispatch: async () => {
               checkProviderDeadline();
@@ -474,6 +478,8 @@ async function handleRequest(
         }
         const event = next.value;
         resetIdleTimeout();
+        if (event.type === "text_delta" || event.type === "tool_started")
+          firstTokenAt ??= Date.now();
         if (event.type === "text_delta") {
           receivedCharacters += event.text.length;
           writeEvent(res, event);
@@ -515,6 +521,9 @@ async function handleRequest(
         promptTokens: usage.inputTokens,
         completionTokens: usage.outputTokens,
         cachedTokens: usage.cachedInputTokens,
+        reasoningTokens: usage.reasoningTokens,
+        ...(firstTokenAt === undefined ? {} : { firstTokenMs: firstTokenAt - requestedAt }),
+        totalMs: Date.now() - requestedAt,
         historyMessages: request.messages.length,
         historyChars: request.messages.reduce((sum, message) => sum + message.content.length, 0),
         historyImages: request.messages.reduce(

@@ -277,6 +277,7 @@ export function createResponsesProvider(provider: "openai" | "xai"): ProviderAda
       }
 
       let outputRemaining = request.maximumOutputTokens;
+      let { thinking } = request;
       let disableTools = false;
       let webAvailable = request.webSearch;
       const maximumRounds = Math.max(
@@ -302,6 +303,7 @@ export function createResponsesProvider(provider: "openai" | "xai"): ProviderAda
             .join("\n"),
           input,
           max_output_tokens: Math.max(1, outputRemaining),
+          ...(thinking ? { reasoning: { effort: thinking } } : {}),
           ...(request.cacheKey ? { prompt_cache_key: request.cacheKey } : {}),
           store: false,
           stream: true,
@@ -325,7 +327,19 @@ export function createResponsesProvider(provider: "openai" | "xai"): ProviderAda
         dispatchSignal.throwIfAborted();
         await request.onProviderDispatch?.();
         dispatchSignal.throwIfAborted();
-        return providerFetch(provider, makeBody(), dispatchSignal);
+        try {
+          return await providerFetch(provider, makeBody(), dispatchSignal);
+        } catch (error) {
+          // Not every model can think. It should still answer.
+          const refused =
+            thinking &&
+            error instanceof ProviderRequestError &&
+            error.providerStatus === 400 &&
+            /reason|effort/i.test(error.message);
+          if (!refused) throw error;
+          thinking = undefined;
+          return providerFetch(provider, makeBody(), dispatchSignal);
+        }
       };
       const initialResponse = await dispatch(signal);
       const providerRequestId = initialResponse.headers.get("x-request-id") ?? undefined;

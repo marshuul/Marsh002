@@ -68,6 +68,7 @@ export const createCompatibleProvider = (provider: CompatibleProviderId): Provid
     // Small local models often cannot use tools. If the server says so, answer without them.
     let toolsSupported = true;
     let imagesSupported = true;
+    let { thinking } = request;
 
     const dispatch = async (allowTools: boolean): Promise<Response> => {
       const configuration = request.getToolConfiguration?.();
@@ -95,6 +96,7 @@ export const createCompatibleProvider = (provider: CompatibleProviderId): Provid
               ...history,
             ],
             max_tokens: request.maximumOutputTokens,
+            ...(thinking ? { reasoning_effort: thinking } : {}),
             stream: true,
             // Mistral always reports usage and refuses fields it doesn't know.
             ...(provider === "mistral" ? {} : { stream_options: { include_usage: true } }),
@@ -120,6 +122,11 @@ export const createCompatibleProvider = (provider: CompatibleProviderId): Provid
       }
       if (response.ok) return response;
       const detail = await response.text().catch(() => "");
+      if (thinking && response.status < 500 && /reason|think|effort/i.test(detail)) {
+        // Not every model can think. It should still answer.
+        thinking = undefined;
+        return dispatch(allowTools);
+      }
       if (imagesSupported && response.status < 500 && /image|vision|multimodal/i.test(detail)) {
         // A chat can contain pictures from another model. A text-only model still gets the words.
         imagesSupported = false;
@@ -213,8 +220,14 @@ export const createCompatibleProvider = (provider: CompatibleProviderId): Provid
           }
         }
         if (counts) {
-          usage.inputTokens += numberValue(counts.prompt_tokens);
-          usage.outputTokens += numberValue(counts.completion_tokens);
+          const prompt = numberValue(counts.prompt_tokens);
+          const completion = numberValue(counts.completion_tokens);
+          // Gemini leaves thinking out of the completion and only adds it to the total.
+          const hidden = Math.max(0, numberValue(counts.total_tokens) - prompt - completion);
+          usage.inputTokens += prompt;
+          usage.outputTokens += completion + hidden;
+          usage.reasoningTokens +=
+            numberValue(recordValue(counts.completion_tokens_details)?.reasoning_tokens) || hidden;
           usage.cachedInputTokens += numberValue(
             recordValue(counts.prompt_tokens_details)?.cached_tokens,
           );

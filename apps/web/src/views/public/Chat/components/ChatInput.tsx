@@ -79,6 +79,7 @@ import ComposerTray from "./ComposerTray";
 import ImageAttachmentBlock from "./ImageAttachmentBlock";
 import PastedContentModal from "./PastedContentModal";
 import PastedContentRow from "./PastedContentRow";
+import ThinkingPicker from "./ThinkingPicker";
 
 const stashCardVariants = {
   enter: { opacity: 0, y: 56 },
@@ -190,8 +191,7 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
 ) {
   const { t } = useTranslation();
   const { user, userProfile } = useAuth();
-  const { selectedModel, webSearchAvailable, webSearchEnabled, onToggleWebSearch } =
-    useAgentOutlet();
+  const { webSearchAvailable, webSearchEnabled, onToggleWebSearch } = useAgentOutlet();
   const [value, setValue] = useState("");
   const [draftRevision] = useState(() => getStorageRevision(user?.uid ?? null));
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -1012,7 +1012,7 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
       void saveImageDraft(user.uid, draftKey, [], draftRevision);
     }
     onSend(trimmed, {
-      modelId: selectedModel,
+      modelId: "default",
       webSearch: webSearchEnabled,
       pastedContents: pendingPastes.length ? pendingPastes : undefined,
       images: pendingImages.length ? pendingImages : undefined,
@@ -1235,6 +1235,9 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
           </div>
 
           <div className="flex items-center pb-[1px] shrink-0 @max-[700px]:hidden">
+            <div className="me-[8px] empty:hidden">
+              <ThinkingPicker tooltipSide={atBottom ? "top" : "bottom"} />
+            </div>
             <div
               aria-hidden={!streaming}
               className="overflow-hidden shrink-0 transition-[width,margin] duration-200 ease-out"
@@ -1305,6 +1308,9 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput
               )}
             />
             <div className="flex items-center ms-auto">
+              <div className="me-[8px] empty:hidden">
+                <ThinkingPicker tooltipSide="top" />
+              </div>
               <div
                 aria-hidden={!streaming}
                 className="overflow-hidden shrink-0 transition-[width,margin] duration-200 ease-out"

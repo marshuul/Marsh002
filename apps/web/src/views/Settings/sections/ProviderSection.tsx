@@ -5,6 +5,8 @@ import ProviderLogo from "../../../components/logo/ProviderLogo";
 import { candyBarState } from "../../../components/ui/candyBar/candyBarState";
 import { MshDropdown } from "../../../components/ui/MshDropdown";
 import { useAuth } from "../../../contexts/AuthContext";
+import { useModelItems } from "../../../hooks/useModelItems";
+import { useTranslation } from "../../../lib/i18n";
 import { type ConfigurableProvider, PROVIDER_CHOICES, PROVIDERS } from "../../../lib/providers";
 import { buttonClassName, inputClassName, LabeledInput } from "../fields";
 import SettingsPageLayout from "../SettingsPageLayout";
@@ -114,7 +116,9 @@ function KeyField({ provider, required }: { provider: ConfigurableProvider; requ
 }
 
 export default function ProviderSection() {
+  const { t } = useTranslation();
   const { settings, updateSettings } = useAuth();
+  const { load, itemsFor } = useModelItems();
   const { providers } = settings;
   const selected = providers.default === "echo" ? FIRST_CHOICE : providers.default;
   const { label, description, modelPlaceholder, modelOptional, key } = PROVIDERS[selected];
@@ -170,24 +174,43 @@ export default function ProviderSection() {
           {selected in ADDRESS_SETTINGS && (
             <AddressField provider={selected as keyof typeof ADDRESS_SETTINGS} />
           )}
-          <LabeledInput
-            label="Model"
-            required={!modelOptional}
-            spellCheck={false}
-            maxLength={200}
-            placeholder={modelPlaceholder}
-            value={providers.models[selected]}
-            onChange={(event) =>
-              updateSettings((current) => ({
-                ...current,
-                providers: {
-                  ...current.providers,
-                  default: selected,
-                  models: { ...current.providers.models, [selected]: event.target.value },
-                },
-              }))
-            }
-          />
+          <div className="flex items-end gap-[8px]">
+            <LabeledInput
+              label="Model"
+              required={!modelOptional}
+              spellCheck={false}
+              maxLength={200}
+              placeholder={modelPlaceholder}
+              value={providers.models[selected]}
+              onChange={(event) =>
+                updateSettings((current) => ({
+                  ...current,
+                  providers: {
+                    ...current.providers,
+                    default: selected,
+                    models: { ...current.providers.models, [selected]: event.target.value },
+                  },
+                }))
+              }
+            />
+            <MshDropdown
+              title={t("models.title")}
+              align="end"
+              searchable
+              maxHeight={380}
+              onOpenChange={(open) => open && load(selected)}
+              items={itemsFor(selected)}
+              trigger={
+                <button
+                  type="button"
+                  aria-label={t("models.browse")}
+                  className={`${buttonClassName} flex items-center gap-[6px]`}
+                >
+                  {t("models.browse")}
+                </button>
+              }
+            />
+          </div>
           {key !== "none" && <KeyField provider={selected} required={key === "required"} />}
         </div>
       </div>

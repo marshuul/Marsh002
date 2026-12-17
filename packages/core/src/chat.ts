@@ -16,6 +16,11 @@ export interface ResponseDebugMeta {
   promptTokens: number;
   completionTokens: number;
   cachedTokens: number;
+  /** Output tokens spent on thinking, where the provider reports them. */
+  reasoningTokens?: number;
+  /** Milliseconds until something appeared, and until the reply was complete. */
+  firstTokenMs?: number;
+  totalMs?: number;
   historyMessages: number;
   historyChars: number;
   historyImages: number;

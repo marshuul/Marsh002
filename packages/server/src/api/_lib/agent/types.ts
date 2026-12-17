@@ -1,4 +1,4 @@
-import type { ActionReceipt, ProviderId, ResponseDebugMeta } from "@marsh002/core";
+import type { ActionReceipt, ProviderId, ResponseDebugMeta, ThinkingLevel } from "@marsh002/core";
 import type { ChatMessage } from "../types.js";
 
 export type { ProviderId } from "@marsh002/core";
@@ -46,6 +46,8 @@ export interface ProviderRequest {
   maximumOutputTokens: number;
   webSearch: boolean;
   includeConversationTitle: boolean;
+  /** Left out when the model decides by itself. */
+  thinking?: Exclude<ThinkingLevel, "auto">;
   tools?: AgentToolDefinition[];
   /** Read server-owned tool activation after a skill load, before each round. */
   getToolConfiguration?: () => AgentToolConfiguration;

@@ -62,6 +62,7 @@ export const anthropicProvider: ProviderAdapter = {
     const maximumRounds = Math.max(1, Math.min(request.maximumToolRounds ?? 4, 8));
     const maximumCalls = Math.max(0, Math.min(request.maximumToolCalls ?? 6, 12));
     let outputRemaining = request.maximumOutputTokens;
+    let { thinking } = request;
     let callsUsed = 0;
     let resultByteBudget = toolResultByteBudget(request.tools);
     let resultBytesRemaining = resultByteBudget;
@@ -94,18 +95,32 @@ export const anthropicProvider: ProviderAdapter = {
             });
           await request.onProviderDispatch?.();
           signal.throwIfAborted();
-          const stream = client.messages.stream(
-            {
-              model,
-              max_tokens: Math.max(1, outputRemaining),
-              system: [request.systemInstruction, configuration?.additionalInstruction]
-                .filter(Boolean)
-                .join("\n"),
-              messages,
-              ...(tools.length ? { tools } : {}),
-            },
-            { signal },
-          );
+          const open = () =>
+            client.messages.stream(
+              {
+                model,
+                max_tokens: Math.max(1, outputRemaining),
+                system: [request.systemInstruction, configuration?.additionalInstruction]
+                  .filter(Boolean)
+                  .join("\n"),
+                messages,
+                ...(tools.length ? { tools } : {}),
+                ...(thinking ? { output_config: { effort: thinking } } : {}),
+              },
+              { signal },
+            );
+          let stream = open();
+          if (thinking) {
+            try {
+              await stream.withResponse();
+            } catch (error) {
+              // Not every Claude model takes a thinking level. It should still answer.
+              if (!(error instanceof Anthropic.BadRequestError) || !/effort/i.test(error.message))
+                throw error;
+              thinking = undefined;
+              stream = open();
+            }
+          }
           const startedCalls = new Map<number, { id: string; name: string; arguments: string }>();
           for await (const event of stream) {
             signal.throwIfAborted();
@@ -178,6 +193,7 @@ export const anthropicProvider: ProviderAdapter = {
           usage.cachedInputTokens += cached;
           usage.cacheWriteTokens += cacheWrite;
           usage.outputTokens += nextUsage.output_tokens;
+          usage.reasoningTokens += nextUsage.output_tokens_details?.thinking_tokens ?? 0;
           usage.toolCalls += nextUsage.server_tool_use?.web_search_requests ?? 0;
           await request.onUsageCheckpoint?.({ ...usage });
           if (titleStream) yield* titleStream.flush();

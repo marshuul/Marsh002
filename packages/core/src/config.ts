@@ -39,6 +39,10 @@ export const modelPriceSchema = z.object({
 });
 export type ModelPrice = z.infer<typeof modelPriceSchema>;
 
+/** How long a model may think before it answers. "auto" leaves it to the model. */
+export const THINKING_LEVELS = ["auto", "low", "medium", "high"] as const;
+export type ThinkingLevel = (typeof THINKING_LEVELS)[number];
+
 export const DEFAULT_THINKING_WORDS = ["Cooking...", "Brewing ideas...", "Vibing..."] as const;
 
 export const DEFAULT_INSTRUCTIONS =
@@ -146,6 +150,7 @@ export const settingsSchema = z.object({
       lmstudioBaseUrl: baseUrl,
     })
     .prefault({}),
+  thinking: z.enum(THINKING_LEVELS).default("auto"),
   limits: z
     .object({
       requestsPerMinute: z.number().int().min(1).max(1_000).default(60),

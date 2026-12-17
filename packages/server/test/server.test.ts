@@ -86,6 +86,20 @@ describe("an OpenAI-compatible server", () => {
         body += chunk;
       });
       req.on("end", () => {
+        if (req.url?.endsWith("/models")) {
+          res.end(
+            JSON.stringify({
+              data: [
+                { id: "models/chat-10", display_name: "Chat 10" },
+                { id: "chat-2" },
+                { id: "text-embedding-3" },
+                { id: "chat-2-tts" },
+                { id: 5 },
+              ],
+            }),
+          );
+          return;
+        }
         received.push({ headers: req.headers, body });
         if (!seesPictures && body.includes("image_url")) {
           res.writeHead(400).end("this model does not support image input");
@@ -117,6 +131,32 @@ describe("an OpenAI-compatible server", () => {
   afterEach(async () => {
     provider.closeAllConnections();
     await new Promise((resolve) => provider.close(resolve));
+  });
+
+  it("lists the models that can chat, in a readable order", async () => {
+    const list = await fetch(`${server.url}/api/models?provider=compatible`);
+    expect(await list.json()).toEqual({
+      models: [{ id: "chat-2" }, { id: "chat-10", name: "Chat 10" }],
+    });
+    const models = (provider: string) => fetch(`${server.url}/api/models?provider=${provider}`);
+    expect(await (await models("openai")).json()).toEqual({ code: "provider_not_configured" });
+    expect((await models("https://evil.example")).status).toBe(400);
+  });
+
+  it("sends the thinking level, and says how long the reply took", async () => {
+    await (await chat("hello")).text();
+    expect(received[0]?.body).not.toContain("reasoning_effort");
+    const { settings } = (await (await fetch(`${server.url}/api/settings`)).json()) as {
+      settings: Settings;
+    };
+    await save({ ...settings, thinking: "low" });
+    const reply = await events(await chat("hello"));
+    expect(JSON.parse(received[1]?.body ?? "{}")).toMatchObject({ reasoning_effort: "low" });
+    const { meta } = reply.find((event) => event.type === "response_meta") as unknown as {
+      meta: { firstTokenMs: number; totalMs: number };
+    };
+    expect(meta.firstTokenMs).toBeGreaterThanOrEqual(0);
+    expect(meta.totalMs).toBeGreaterThanOrEqual(meta.firstTokenMs);
   });
 
   it("charges exactly the usage it reports", async () => {

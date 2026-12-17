@@ -1,6 +1,6 @@
 import type { CustomColors } from "@marsh002/core";
 import { MoonIcon, SunIcon, RefreshCw as SyncIcon } from "lucide-react";
-import React, { memo, useCallback, useState } from "react";
+import { memo, useCallback, useState } from "react";
 import { EditIcon } from "../../../assets/icons";
 import ColorSwatch from "../../../components/ui/ColorSwatch";
 import ThemePreview from "../../../components/ui/ThemePreview";

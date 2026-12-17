@@ -197,6 +197,32 @@ it("OpenAI runs a tool call and continues the same response", async () => {
   expect(events.at(-1)).toMatchObject({ usage: { inputTokens: 65, outputTokens: 15 } });
 });
 
+describe("a model that can't think", () => {
+  const refuse = () =>
+    Response.json({ error: { message: "reasoning effort is not supported" } }, { status: 400 });
+  const asked = { ...request, includeConversationTitle: false, thinking: "high" as const };
+
+  it.each([
+    [
+      "OpenAI",
+      openAiProvider,
+      () => sse([completed({ usage: { input_tokens: 1, output_tokens: 1 } })]),
+    ],
+    [
+      "a compatible server",
+      createCompatibleProvider("ollama"),
+      () => sse([{ choices: [{ delta: { content: "Hi" }, finish_reason: "stop" }] }]),
+    ],
+    ["Claude", anthropicProvider, () => claude("Hi")],
+  ])("%s is asked again without the level", async (_name, provider, answer) => {
+    const bodies = mockFetch(refuse, answer);
+    const { events } = await provider.sendRequest(asked, signal());
+    expect((await collect(events)).at(-1)?.type).toBe("usage");
+    expect(JSON.stringify(bodies[0])).toContain('"high"');
+    expect(JSON.stringify(bodies[1])).not.toContain('"high"');
+  });
+});
+
 describe("providers in the OpenAI format", () => {
   const piece = (delta: object, usage?: object, finish_reason?: string) => ({
     choices: [{ delta, finish_reason }],
@@ -250,6 +276,22 @@ describe("providers in the OpenAI format", () => {
     expect(bodies[0]).toHaveProperty("stream_options");
     await createCompatibleProvider("mistral").sendRequest(request, signal());
     expect(bodies[1]).not.toHaveProperty("stream_options");
+  });
+
+  it("counts Gemini's hidden thinking as output", async () => {
+    mockFetch(() =>
+      sse([
+        piece(
+          { content: "Hi" },
+          { prompt_tokens: 10, completion_tokens: 5, total_tokens: 45 },
+          "stop",
+        ),
+      ]),
+    );
+    const { events } = await createCompatibleProvider("gemini").sendRequest(request, signal());
+    expect((await collect(events)).at(-1)).toMatchObject({
+      usage: { inputTokens: 10, outputTokens: 35, reasoningTokens: 30 },
+    });
   });
 
   it("says when the server isn't running", async () => {

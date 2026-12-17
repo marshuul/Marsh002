@@ -13,14 +13,8 @@ import { MAX_QUEUED_MESSAGES } from "./useAgent";
 
 export default function Chat() {
   const { t } = useTranslation();
-  const {
-    onToast,
-    scrollToMessageId,
-    onScrollComplete,
-    focusInputSignal,
-    selectedModel,
-    webSearchEnabled,
-  } = useAgentOutlet();
+  const { onToast, scrollToMessageId, onScrollComplete, focusInputSignal, webSearchEnabled } =
+    useAgentOutlet();
   const {
     activeConversation,
     streaming,
@@ -61,11 +55,11 @@ export default function Chat() {
   const sendSuggestion = useCallback(
     (text: string) => {
       send(text, {
-        modelId: selectedModel,
+        modelId: "default",
         webSearch: webSearchEnabled,
       });
     },
-    [send, selectedModel, webSearchEnabled],
+    [send, webSearchEnabled],
   );
 
   const hasMessages = !!activeConversation && activeConversation.messages.length > 0;
@@ -109,7 +103,7 @@ export default function Chat() {
               onSend={sendSuggestion}
               onRetryLastMessage={() =>
                 retryLastMessage({
-                  modelId: selectedModel,
+                  modelId: "default",
                   webSearch: webSearchEnabled,
                 })
               }

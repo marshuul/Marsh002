@@ -220,7 +220,7 @@ function ChatMessage({
     "--suggestion-color": resolveChatSuggestionColorValue(userProfile?.agentChatSuggestionColor),
   } as React.CSSProperties;
   const { archivedIds, toggleArchive } = useArchive();
-  const { selectedModel, webSearchEnabled } = useAgentOutlet();
+  const { webSearchEnabled } = useAgentOutlet();
   const isUser = message.role === "user";
   const isArchived = archivedIds.has(message.id);
 
@@ -426,7 +426,7 @@ function ChatMessage({
               onSave={(text) => {
                 setIsEditing(false);
                 onEditMessage?.(message.id, text, {
-                  modelId: selectedModel,
+                  modelId: "default",
                   webSearch: webSearchEnabled,
                 });
               }}
@@ -512,7 +512,7 @@ function ChatMessage({
                           <button
                             onClick={() => {
                               onRegenerate?.(nextAssistantMessageId, {
-                                modelId: selectedModel,
+                                modelId: "default",
                                 webSearch: webSearchEnabled,
                               });
                             }}
@@ -744,7 +744,7 @@ function ChatMessage({
                 disabled={busy}
                 onClick={() => {
                   onRegenerate?.(message.id, {
-                    modelId: selectedModel,
+                    modelId: "default",
                     webSearch: webSearchEnabled,
                   });
                 }}

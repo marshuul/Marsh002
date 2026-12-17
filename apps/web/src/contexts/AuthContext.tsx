@@ -25,6 +25,7 @@ import {
   writeStoredTheme,
   writeStoredWorkspaceFont,
 } from "../lib/preferences";
+import { forgetModels } from "../services/models";
 import {
   fetchSettings,
   type SettingsResponse,
@@ -174,6 +175,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setApiKey = useCallback(async (provider: ProviderId, apiKey: string | null) => {
     const response = await saveApiKey(provider, apiKey);
+    forgetModels();
     setKeys(response.keys);
     setSettingsVersion((version) => version + 1);
   }, []);

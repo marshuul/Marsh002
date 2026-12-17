@@ -12,6 +12,7 @@ import conversations from "./api/conversations.js";
 import feedback from "./api/feedback.js";
 import images from "./api/images.js";
 import memories from "./api/memories.js";
+import models from "./api/models.js";
 import settings, { keyHandler } from "./api/settings.js";
 import { type ApiHandler, runHandler } from "./http.js";
 import { accessTokenGuard, hostAndOriginGuard, type SecurityOptions } from "./security.js";
@@ -30,6 +31,7 @@ const ROUTES: Record<string, ApiHandler> = {
   "/api/conversations": conversations,
   "/api/images": images,
   "/api/memories": memories,
+  "/api/models": models,
   "/api/archives": archives,
   "/api/feedback": feedback,
   "/api/settings": settings,

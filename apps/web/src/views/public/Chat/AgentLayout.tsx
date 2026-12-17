@@ -1,13 +1,9 @@
-import { PanelLeft } from "lucide-react";
 import type React from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { AiMenuIcon, BottomIcon, CreateIcon, TemporaryIcon } from "../../../assets/icons";
-import { AgentLogo } from "../../../components/logo/AgentLogo";
-import ProviderLogo from "../../../components/logo/ProviderLogo";
+import { AiMenuIcon, CreateIcon, TemporaryIcon } from "../../../assets/icons";
 import { agentCandyAnchorStore } from "../../../components/ui/candyBar/agentCandyAnchor";
 import { candyBarState } from "../../../components/ui/candyBar/candyBarState";
-import { MshDropdown, type MshDropdownItem } from "../../../components/ui/MshDropdown";
 import MshTooltip from "../../../components/ui/MshTooltip";
 import { useAgentLayout } from "../../../contexts/AgentLayoutContext";
 import { AgentOutletContext } from "../../../contexts/AgentOutletContext";
@@ -16,17 +12,18 @@ import { useAuth } from "../../../contexts/AuthContext";
 import { useAgentWebSearch } from "../../../hooks/useAgentWebSearch";
 import { useMaxViewportWidth } from "../../../hooks/useMaxViewportWidth";
 import { useTranslation } from "../../../lib/i18n";
-import { providerLabel, WEB_SEARCH_PROVIDERS } from "../../../lib/providers";
+import { WEB_SEARCH_PROVIDERS } from "../../../lib/providers";
 import { fetchSessionPolicy } from "../../../services/agent";
-import type { ModelChoice, ProviderId } from "../../../types/agent";
+import type { ProviderId } from "../../../types/agent";
 import { useAgentData } from "./AgentDataContext";
 import ChatSidebar from "./components/ChatSidebar";
 import ChatTitle from "./components/ChatTitle";
+import ModelPicker from "./components/ModelPicker";
 import { dragDropState } from "./lib/dragDropState";
 
 export default function AgentLayout({ children }: { children?: React.ReactNode }) {
   const { t } = useTranslation();
-  const { assistantName, settingsVersion } = useAuth();
+  const { settings, settingsVersion } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const {
@@ -56,13 +53,11 @@ export default function AgentLayout({ children }: { children?: React.ReactNode }
   } = agentData;
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [modelBtnBounce, setModelBtnBounce] = useState(0);
   const isTemporaryChatLabelHidden = useMaxViewportWidth(1023);
 
-  const [selectedModel, setSelectedModel] = useState<ModelChoice>("default");
   const { webSearchEnabled, toggleWebSearch } = useAgentWebSearch();
   const [availableProviders, setAvailableProviders] = useState<ProviderId[]>([]);
-  const [defaultProvider, setDefaultProvider] = useState<ProviderId>("anthropic");
+  const [serverDefault, setServerDefault] = useState<{ provider: ProviderId; model: string }>();
 
   // Re-read after every settings change: a new API key makes its provider pickable.
   useEffect(() => {
@@ -71,47 +66,14 @@ export default function AgentLayout({ children }: { children?: React.ReactNode }
       .then((policy) => {
         if (!active) return;
         setAvailableProviders(policy.availableProviders);
-        setDefaultProvider(policy.defaultProvider);
-        setSelectedModel((current) =>
-          current === "default" || policy.availableProviders.includes(current)
-            ? current
-            : "default",
-        );
+        setServerDefault({ provider: policy.defaultProvider, model: policy.defaultModel });
       })
-      .catch(() => {
-        if (active) setSelectedModel("default");
-      });
+      // The picker then only shows what is saved in Settings.
+      .catch(() => undefined);
     return () => {
       active = false;
     };
   }, [settingsVersion]);
-
-  const selectModel = (id: ModelChoice) => setSelectedModel(id);
-
-  const activeProvider = selectedModel === "default" ? defaultProvider : selectedModel;
-  const activeModelLabel =
-    activeProvider === defaultProvider ? assistantName : providerLabel(activeProvider);
-  const modelItems = useMemo<MshDropdownItem[]>(
-    () => [
-      {
-        key: "default",
-        label: t("agent.providerDefault"),
-        active: selectedModel === "default",
-        onClick: () => selectModel("default"),
-        icon: <AgentLogo className="w-[22px] h-[22px]" />,
-      },
-      ...availableProviders
-        .filter((id) => id !== defaultProvider)
-        .map((id) => ({
-          key: id,
-          label: providerLabel(id),
-          active: selectedModel === id,
-          onClick: () => selectModel(id),
-          icon: <ProviderLogo id={id} />,
-        })),
-    ],
-    [t, selectedModel, availableProviders, defaultProvider],
-  );
 
   const handleToast = useCallback(() => {
     candyBarState.show({
@@ -273,10 +235,8 @@ export default function AgentLayout({ children }: { children?: React.ReactNode }
                 scrollToMessageId: scrollTarget,
                 onScrollComplete: () => setScrollTarget(null),
                 focusInputSignal,
-                selectedModel,
-                webSearchAvailable: WEB_SEARCH_PROVIDERS.has(activeProvider),
+                webSearchAvailable: WEB_SEARCH_PROVIDERS.has(settings.providers.default),
                 webSearchEnabled,
-                onSelectModel: selectModel,
                 onToggleWebSearch: toggleWebSearch,
               }}
             >
@@ -314,39 +274,13 @@ export default function AgentLayout({ children }: { children?: React.ReactNode }
                   onRename={(title) => void rename(activeConversation.id, title)}
                 />
               )}
-              {availableProviders.length > 1 && (
-                <div className="@max-[700px]:hidden">
-                  <MshDropdown
-                    title={t("agent.provider")}
-                    align="start"
-                    items={modelItems}
-                    trigger={(isOpen) => (
-                      <button
-                        key={modelBtnBounce}
-                        type="button"
-                        onPointerDown={() => setModelBtnBounce((n) => n + 1)}
-                        className={`no-click-effect model-btn-click-bounce h-[32px] flex items-center gap-[6px] px-[10px] rounded-[12px] transition-all duration-150 ${
-                          isOpen
-                            ? "bg-[var(--secondary-focus)]"
-                            : "hover:bg-[var(--secondary-hover)]"
-                        }`}
-                      >
-                        <p className="text-[16px] text-[var(--black)] font-[500]">
-                          {activeModelLabel}
-                        </p>
-                        <BottomIcon
-                          color="var(--text)"
-                          width={22}
-                          height={22}
-                          className={`transition-transform duration-200 ${
-                            isOpen ? "rotate-180" : "rotate-0"
-                          }`}
-                        />
-                      </button>
-                    )}
-                  />
-                </div>
-              )}
+              <ModelPicker
+                available={availableProviders}
+                defaultModel={
+                  serverDefault?.provider === settings.providers.default ? serverDefault.model : ""
+                }
+                compact={showChatTitle}
+              />
             </div>
 
             <div className="shrink-0 flex items-center gap-[6px] bg-[var(--white)] rounded-[16px] p-[4px] pointer-events-auto">

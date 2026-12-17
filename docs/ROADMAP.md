@@ -15,8 +15,8 @@ Ordered roughly by priority. Contributions are welcome on any item.
 
 - [x] OpenAI and xAI Responses API adapters
 - [x] Monthly spending limit with reservations
-- [ ] Pick a model from the provider's own list
-- [ ] Extended thinking controls
+- [x] Pick a model from the provider's own list
+- [x] Thinking levels
 
 **Customization**
 

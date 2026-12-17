@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Pick a model from the provider's own list, beside the chat's name or in Settings
+- A thinking level next to the message box: Auto, Low, Medium or High
+- Response details show how long the first word took, the total time, and tokens spent on thinking
+
+### Fixed
+
+- Thinking that Gemini doesn't list as part of a reply now counts in its cost
+
 ## [0.4.0] - 2026-12-17
 
 Make it yours: simpler settings, more providers, and more ways to change how it looks.
