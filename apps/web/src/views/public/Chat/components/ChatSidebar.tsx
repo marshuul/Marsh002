@@ -870,7 +870,7 @@ function ChatSidebar({
 
         {collapsed && <div className="flex-1" />}
 
-        <div className={`shrink-0 pt-[10px] pb-[2px] flex flex-col gap-y-[6px] px-[8px]`}>
+        <div className={`shrink-0 pt-[10px] pb-[8px] flex flex-col gap-y-[6px] px-[8px]`}>
           <div
             className={`w-[80%] border-t border-[var(--border)] mx-auto ${collapsed ? "hidden" : undefined}`}
           />
