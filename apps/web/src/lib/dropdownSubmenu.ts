@@ -34,8 +34,10 @@ export function isInDropdownBranch(
 
 /** A menu with a width limit may get this narrow before it opens on the other side. */
 const MIN_WIDTH = 170;
+/** A row near the top of the window leaves less than this above it, so its menu hangs lower. */
+const MIN_HEIGHT = 240;
 
-/** Opens at the logical end, flips at viewport edges, and aligns with the row. */
+/** Opens at the logical end, flips at viewport edges, and ends where the row ends. */
 export function calcSubmenuCoords(
   anchor: HTMLElement,
   parent: HTMLElement,
@@ -46,14 +48,16 @@ export function calcSubmenuCoords(
   const row = anchor.getBoundingClientRect();
   const panel = parent.getBoundingClientRect();
   const edge = maxWidth === undefined ? 20 : 12;
-  const gap = 8;
+  const gap = 2;
   const minLeft = edge + safeArea.left;
   const maxRight = window.innerWidth - edge - safeArea.right;
   const minTop = edge + safeArea.top;
-  const maxHeight = Math.max(80, window.innerHeight - minTop - edge);
   const natural = Math.min(menu.offsetWidth || 172, maxRight - minLeft);
   const needed = maxWidth === undefined ? natural : Math.min(natural, MIN_WIDTH);
-  const height = Math.min(menu.scrollHeight, maxHeight);
+  const end = Math.min(
+    Math.max(row.bottom, minTop + Math.min(menu.scrollHeight, MIN_HEIGHT)),
+    window.innerHeight - edge,
+  );
   const rightSpace = maxRight - panel.right - gap;
   const leftSpace = panel.left - gap - minLeft;
   const preferRight = document.documentElement.dir !== "rtl";
@@ -68,10 +72,10 @@ export function calcSubmenuCoords(
     Math.min(openRight ? panel.right + gap : panel.left - gap - width, maxRight - width),
   );
   return {
-    top: Math.max(minTop, Math.min(row.top - 4, window.innerHeight - edge - height)),
+    bottom: window.innerHeight - end,
     left,
-    maxHeight,
+    maxHeight: Math.max(80, end - minTop),
     maxWidth: limit,
-    transformOrigin: `top ${openRight ? "left" : "right"}`,
+    transformOrigin: `bottom ${openRight ? "left" : "right"}`,
   };
 }

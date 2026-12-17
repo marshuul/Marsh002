@@ -17,6 +17,10 @@ interface SubmenuPointerIntentOptions {
   onDismiss: () => void;
 }
 
+const HOVER_DELAY_MS = 120;
+/** On the way to an open submenu the pointer may cross other rows. Stopping on one opens it. */
+const REST_DELAY_MS = 220;
+
 export function useSubmenuPointerIntent(options: SubmenuPointerIntentOptions) {
   const latest = useRef(options);
   latest.current = options;
@@ -32,7 +36,7 @@ export function useSubmenuPointerIntent(options: SubmenuPointerIntentOptions) {
   }, []);
 
   const schedule = useCallback(
-    (index: number | null) => {
+    (index: number | null, delay = HOVER_DELAY_MS) => {
       if (timerRef.current !== null && pendingRef.current === index) return;
       cancel();
       pendingRef.current = index;
@@ -41,7 +45,7 @@ export function useSubmenuPointerIntent(options: SubmenuPointerIntentOptions) {
         timerRef.current = null;
         if (index === null) latest.current.onDismiss();
         else latest.current.onOpen(index, false);
-      }, 120);
+      }, delay);
     },
     [cancel],
   );
@@ -84,6 +88,7 @@ export function useSubmenuPointerIntent(options: SubmenuPointerIntentOptions) {
           isInSubmenuCorridor(point, originRef.current, destination.getBoundingClientRect())
         ) {
           cancel();
+          if (candidate !== null) schedule(candidate, REST_DELAY_MS);
           return;
         }
         // Click mode stays open until toggled, dismissed, or another submenu opens.
