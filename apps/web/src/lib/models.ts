@@ -75,3 +75,34 @@ export const effortLevels = (model?: ListedModel): ThinkingLevel[] => [
   "auto",
   ...(model?.efforts ?? (["low", "medium", "high"] as const)),
 ];
+
+const SPELLINGS: Record<string, string> = {
+  deepseek: "DeepSeek",
+  gpt: "GPT",
+  oss: "OSS",
+  glm: "GLM",
+  vl: "VL",
+  it: "IT",
+};
+
+/** "gemini-4-hydrogen" becomes "Gemini 4 Hydrogen". Only for show: requests need the real id. */
+export function prettyModelName(id: string): string {
+  const words = (id.split("/").at(-1) || id)
+    .replace(/:latest$/, "")
+    .replace(DATE, "")
+    // "llama3.1" is a name and a version, unlike "o3" or "r2".
+    .replace(/([a-z]{3,})(?=\d)/gi, "$1-")
+    // "opus-5-5" means version 5.5.
+    .replace(/(?<![\w.])(\d{1,2})-(\d{1,2})(?![\w.])/g, "$1.$2")
+    .split(/[-_:\s]+/)
+    .filter(Boolean);
+  return words
+    .map((word) => {
+      const lower = word.toLowerCase();
+      if (SPELLINGS[lower]) return SPELLINGS[lower];
+      // Sizes such as 70b, and "o3", which its maker writes small.
+      if (/^\d+(?:\.\d+)?[bkm]$/.test(lower)) return word.toUpperCase();
+      return /^o\d/.test(word) ? word : word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(" ");
+}

@@ -766,6 +766,8 @@ function DesktopPanel({
                           ? "cursor-pointer hover:bg-[var(--secondary-hover)]"
                           : "cursor-pointer hover:bg-[var(--focus)]",
                     isActive ? "bg-[var(--secondary-hover)]" : "",
+                    // Stays lit while its submenu is open, wherever the pointer is.
+                    submenu && openSubmenuIndex === i && !isActive ? "bg-[var(--focus)]" : "",
                     searchable && isOpen && i === activeIndex && !isActive
                       ? "!bg-[var(--focus)]"
                       : "",

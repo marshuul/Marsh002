@@ -14,8 +14,6 @@ type Effort = Exclude<ThinkingLevel, "auto">;
 
 export interface ListedModel {
   id: string;
-  /** A nicer name, when the provider gives one. */
-  name?: string;
   /** When it came out, in seconds, where the provider says so. */
   created?: number;
   /** The thinking levels it takes, where that is known. Empty means none. */
@@ -68,7 +66,7 @@ function createdAt(entry: Record<string, unknown>): number | undefined {
   return Number.isNaN(time) ? undefined : Math.floor(time / 1000);
 }
 
-/** Turns a provider's answer into names the chat can use, in a stable, readable order. */
+/** Turns a provider's answer into ids the chat can use, in a stable, readable order. */
 export function parseModels(provider: ProviderId, body: unknown): ListedModel[] {
   const list = recordValue(body)?.data;
   if (!Array.isArray(list)) return [];
@@ -79,14 +77,12 @@ export function parseModels(provider: ProviderId, body: unknown): ListedModel[] 
     // Gemini writes "models/gemini-…" here but expects the short name in a chat.
     const id = entry.id.replace(/^models\//, "");
     if (!id || id.length > 200 || NOT_FOR_CHAT.test(id)) continue;
-    const label = entry.display_name ?? entry.name;
     const created = createdAt(entry);
     const efforts = knownEfforts(provider, entry);
     models.set(id, {
       id,
       ...(created === undefined ? {} : { created }),
       ...(efforts ? { efforts } : {}),
-      ...(typeof label === "string" && label !== id && label.length <= 200 ? { name: label } : {}),
     });
   }
   return [...models.values()].sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));

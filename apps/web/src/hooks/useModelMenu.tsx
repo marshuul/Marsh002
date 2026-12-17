@@ -85,7 +85,7 @@ export function useModelMenu() {
     const warning = problemWith(id, model.id);
     return {
       key: `${id} ${model.id}`,
-      label: model.name ?? model.id,
+      label: model.id,
       active: id === current && isSameModel(model.id, savedModel(id)),
       onClick: () => choose(id, model),
       ...(warning ? { warning, disabled: true } : {}),

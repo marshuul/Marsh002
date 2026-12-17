@@ -3,7 +3,6 @@ import type { ConfigurableProvider } from "../lib/providers";
 
 export interface ListedModel {
   id: string;
-  name?: string;
   /** When it came out, in seconds. */
   created?: number;
   /** The thinking levels it takes, where that is known. */

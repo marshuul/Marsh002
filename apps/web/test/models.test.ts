@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { effortLevels, isSameModel, topModels } from "../src/lib/models";
+import { effortLevels, isSameModel, prettyModelName, topModels } from "../src/lib/models";
 import type { ConfigurableProvider } from "../src/lib/providers";
 
 const top = (provider: ConfigurableProvider, ids: string[], current = "") =>
@@ -45,5 +45,22 @@ describe("the short list of models", () => {
     expect(effortLevels()).toEqual(["auto", "low", "medium", "high"]);
     expect(effortLevels({ id: "a", efforts: [] })).toEqual(["auto"]);
     expect(effortLevels({ id: "a", efforts: ["low", "max"] })).toEqual(["auto", "low", "max"]);
+  });
+});
+
+describe("model names on the button", () => {
+  it.each([
+    ["gemini-4-hydrogen", "Gemini 4 Hydrogen"],
+    ["claude-opus-5-5", "Claude Opus 5.5"],
+    ["claude-opus-4-20250514", "Claude Opus 4"],
+    ["gpt-5.2-mini", "GPT 5.2 Mini"],
+    ["gpt-4o", "GPT 4o"],
+    ["o3-mini", "o3 Mini"],
+    ["llama3.1:8b", "Llama 3.1 8B"],
+    ["gemma:latest", "Gemma"],
+    ["deepseek/deepseek-r2", "DeepSeek R2"],
+    ["gemma-4-31b-it", "Gemma 4 31B IT"],
+  ])("%s is shown as %s", (id, name) => {
+    expect(prettyModelName(id)).toBe(name);
   });
 });

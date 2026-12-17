@@ -24,7 +24,6 @@ describe("model lists", () => {
     expect(list).toEqual([
       {
         id: "claude-a",
-        name: "Claude A",
         created: 1767225600,
         efforts: ["low", "medium", "high", "max"],
       },

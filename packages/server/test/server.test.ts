@@ -136,7 +136,7 @@ describe("an OpenAI-compatible server", () => {
   it("lists the models that can chat, in a readable order", async () => {
     const list = await fetch(`${server.url}/api/models?provider=compatible`);
     expect(await list.json()).toEqual({
-      models: [{ id: "chat-2" }, { id: "chat-10", name: "Chat 10" }],
+      models: [{ id: "chat-2" }, { id: "chat-10" }],
     });
     const models = (provider: string) => fetch(`${server.url}/api/models?provider=${provider}`);
     expect(await (await models("openai")).json()).toEqual({ code: "provider_not_configured" });

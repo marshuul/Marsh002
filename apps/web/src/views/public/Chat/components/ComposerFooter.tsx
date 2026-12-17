@@ -4,7 +4,7 @@ import { MshDropdown, type MshDropdownItem } from "../../../../components/ui/Msh
 import { useAuth } from "../../../../contexts/AuthContext";
 import { useModelMenu } from "../../../../hooks/useModelMenu";
 import { useTranslation } from "../../../../lib/i18n";
-import { effortLevels } from "../../../../lib/models";
+import { effortLevels, prettyModelName } from "../../../../lib/models";
 import { settingsHref } from "../../../../lib/settingsHref";
 
 /** Below the message box: the AI notice, and one button for the model and its effort. */
@@ -16,7 +16,11 @@ export default function ComposerFooter() {
   const demo = settings.providers.default === "echo";
   const levelName = (level: ThinkingLevel) => t(`effort.${level}`);
   const effort = levelName(settings.thinking);
-  const name = demo ? t("models.demo") : (currentModel?.id.split("/").at(-1) ?? t("models.choose"));
+  const name = demo
+    ? t("models.demo")
+    : currentModel
+      ? prettyModelName(currentModel.id)
+      : t("models.choose");
 
   const more = moreItems();
   const sections: MshDropdownItem[][] = [
@@ -85,12 +89,12 @@ export default function ComposerFooter() {
           <button
             type="button"
             aria-label={demo ? name : `${t("models.title")}: ${name}, ${effort}`}
-            className={`outline-none h-[24px] max-w-full flex items-center gap-[6px] px-[8px] rounded-[8px] text-[12px] font-[500] transition-colors duration-150 ${
+            className={`outline-none h-[24px] max-w-full flex items-center gap-[6px] px-[8px] rounded-[8px] text-[14px] font-[600] transition-colors duration-150 ${
               isOpen ? "bg-[var(--secondary-focus)]" : "hover:bg-[var(--secondary-hover)]"
             }`}
           >
             <span className="truncate text-[var(--black)]">{name}</span>
-            {!demo && <span className="shrink-0 text-[var(--gray)]">{effort}</span>}
+            {!demo && <span className="shrink-0 text-[var(--gray)] ms-[2px]">{effort}</span>}
           </button>
         )}
       />
