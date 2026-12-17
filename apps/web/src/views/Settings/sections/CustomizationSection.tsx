@@ -12,6 +12,7 @@ import { CUSTOM_PALETTE_ID, colorsFromPalette, mixHex } from "../../../lib/custo
 import { useTranslation } from "../../../lib/i18n";
 import { SettingField } from "../SettingField";
 import SettingsPageLayout from "../SettingsPageLayout";
+import ToggleBlock from "../ToggleBlock";
 import CustomThemeModal from "./CustomThemeModal";
 import WorkspaceFontField from "./WorkspaceFontField";
 
@@ -68,6 +69,10 @@ function CustomizationSection({
     [setPendingSettings],
   );
 
+  const surface = { surfaceClassName, surfaceBorderClassName };
+  const change = (patch: Partial<AppSettings>) =>
+    setPendingSettings((prev) => ({ ...prev, ...patch }));
+
   const themeOptions = [
     {
       value: "system" as const,
@@ -88,7 +93,7 @@ function CustomizationSection({
 
   return (
     <SettingsPageLayout
-      title={showTitle ? t("settings.customization", "Themes & Colors") : undefined}
+      title={showTitle ? t("settings.customization", "Customizations") : undefined}
       withTopPadding={withTopPadding}
     >
       <div className="w-full flex flex-col gap-y-[8px]">
@@ -195,6 +200,57 @@ function CustomizationSection({
         <WorkspaceFontField
           surfaceClassName={surfaceClassName}
           surfaceBorderClassName={surfaceBorderClassName}
+        />
+
+        <ToggleBlock
+          id="custom-floating-sidebar"
+          {...surface}
+          options={[
+            {
+              label: t("settings.floatingSidebar"),
+              checked: pendingSettings.floatingSidebar,
+              onChange: (floatingSidebar) => change({ floatingSidebar }),
+            },
+          ]}
+        />
+        <ToggleBlock
+          id="custom-start-background"
+          {...surface}
+          options={[
+            {
+              label: t("settings.startBackground"),
+              hint: t("settings.startBackgroundHint"),
+              checked: pendingSettings.startBackground,
+              onChange: (startBackground) => change({ startBackground }),
+            },
+          ]}
+        />
+        <ToggleBlock
+          id="custom-glow"
+          {...surface}
+          options={[
+            {
+              label: t("settings.startGlow"),
+              checked: pendingSettings.startGlow,
+              onChange: (startGlow) => change({ startGlow }),
+            },
+            {
+              label: t("settings.thinkingGlow"),
+              checked: pendingSettings.thinkingGlow,
+              onChange: (thinkingGlow) => change({ thinkingGlow }),
+            },
+          ]}
+        />
+        <ToggleBlock
+          id="custom-start-suggestions"
+          {...surface}
+          options={[
+            {
+              label: t("settings.startSuggestions"),
+              checked: pendingSettings.startSuggestions,
+              onChange: (startSuggestions) => change({ startSuggestions }),
+            },
+          ]}
         />
 
         <SettingField id="custom-sharp-corners">

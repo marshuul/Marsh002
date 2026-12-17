@@ -1,4 +1,5 @@
 import { PROVIDER_IDS, providerIdSchema, settingsSchema } from "@marsh002/core";
+import { imageSize } from "image-size";
 import { z } from "zod";
 import type { ApiRequest, ApiResponse } from "../http.js";
 import { runtime } from "../runtime.js";
@@ -16,6 +17,19 @@ const keySchema = z.strictObject({
     .nullable(),
 });
 
+/** The browser prepares the logo, but only the picture's own bytes say what it really is. */
+function validLogo(logo: string | null): boolean {
+  if (logo === null) return true;
+  try {
+    const { width, height, type } = imageSize(
+      Buffer.from(logo.slice(logo.indexOf(",") + 1), "base64"),
+    );
+    return (type === "png" || type === "webp") && width === height && width >= 64 && width <= 512;
+  } catch {
+    return false;
+  }
+}
+
 function respond(res: ApiResponse): void {
   const { settings, secrets } = runtime();
   res.status(200).json({
@@ -27,7 +41,7 @@ function respond(res: ApiResponse): void {
 /** GET and PUT the settings. API keys are never part of a response, only where each one comes from. */
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (req.method === "PUT") {
-    if (!boundedBody(req, res, 256 * 1024)) return;
+    if (!boundedBody(req, res, 768 * 1024)) return;
     const parsed = settingsSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
@@ -37,6 +51,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
           message,
         })),
       });
+      return;
+    }
+    if (!validLogo(parsed.data.assistant.logo)) {
+      res.status(400).json({ error: "The logo must be a square PNG or WebP picture." });
       return;
     }
     runtime().settings.set(parsed.data);

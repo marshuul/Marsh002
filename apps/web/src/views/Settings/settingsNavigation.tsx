@@ -43,7 +43,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
       { id: "usage", label: "Usage", icon: <UsageIcon {...icon} />, content: <UsageSection /> },
       {
         id: "customization",
-        label: "Themes & Colors",
+        label: "Customizations",
         icon: <BrushIcon {...icon} />,
         content: <CustomizationSection />,
       },

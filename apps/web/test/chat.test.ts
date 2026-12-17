@@ -35,6 +35,7 @@ import { finishResponseParts, reduceResponseParts } from "../src/lib/agentRespon
 import { createAgentWebSearchStore } from "../src/lib/agentWebSearchStore";
 import { chatBidiProps } from "../src/lib/bidi";
 import { applyCustomColors, mixHex } from "../src/lib/customColors";
+import { importLogo, isSupportedPicture } from "../src/lib/logoImport";
 import type { Conversation } from "../src/types/agent";
 import AgentWorkingStatus from "../src/views/public/Chat/components/AgentWorkingStatus";
 import {
@@ -160,5 +161,23 @@ describe("color palettes", () => {
     applyCustomColors({ light: { ...set, accent: "red}body{display:none" }, dark: set });
     expect(document.getElementById("custom-colors")).toBeNull();
     expect(mixHex("#000000", "#ffffff", 0.5)).toBe("#808080");
+  });
+});
+
+describe("logo files", () => {
+  const bytes = (text: string) => Uint8Array.from(text, (character) => character.charCodeAt(0));
+  it("goes by what is in the file, not by its name", () => {
+    expect(isSupportedPicture(bytes("\x89PNG\r\n\x1a\n\0\0\0\r"))).toBe(true);
+    expect(isSupportedPicture(bytes("\xff\xd8\xff\xe0"))).toBe(true);
+    expect(isSupportedPicture(bytes("RIFF\0\0\0\0WEBP"))).toBe(true);
+    expect(isSupportedPicture(bytes("<svg onload="))).toBe(false);
+    expect(isSupportedPicture(bytes("GIF89a"))).toBe(false);
+  });
+
+  it("refuses the wrong file with a reason", async () => {
+    const svg = new File(["<svg xmlns='x'/>"], "logo.png", { type: "image/png" });
+    await expect(importLogo(svg)).rejects.toThrow(/PNG, JPEG or WebP/);
+    const huge = new File([new Uint8Array(6 * 1024 * 1024)], "logo.png");
+    await expect(importLogo(huge)).rejects.toThrow(/5 MB/);
   });
 });

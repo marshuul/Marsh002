@@ -17,6 +17,8 @@ import {
 } from "../../../../lib/chatFont";
 import { useTranslation } from "../../../../lib/i18n";
 import { SettingField } from "../../SettingField";
+import ToggleBlock from "../../ToggleBlock";
+import ThinkingWordsBlock from "./ThinkingWordsBlock";
 
 const LATIN_PREVIEW_SENTENCE = "A little practice every single day goes a surprisingly long way.";
 const ARABIC_PREVIEW_SENTENCE = "كل يوم قليل من القراءة يقرّبك خطوة من هدفك.";
@@ -361,6 +363,20 @@ function ConversationSection() {
             </div>
           </div>
         </SettingField>
+
+        <ThinkingWordsBlock />
+
+        <ToggleBlock
+          id="agent-conversation-orb"
+          options={[
+            {
+              label: t("settings.showOrb"),
+              checked: pendingAgentAppearanceSettings.showOrb,
+              onChange: (showOrb) =>
+                setPendingAgentAppearanceSettings((current) => ({ ...current, showOrb })),
+            },
+          ]}
+        />
 
         {/* Link & suggestion colors  -  4 swatches each, "Default" is the
             original theme-aware --link-color/--suggestion-color from

@@ -29,7 +29,17 @@ export const strings: Readonly<Record<string, string>> = {
   "settings.chatThreadTextSizeHint":
     "Makes everything {{assistant}} writes, and everything you type, a bit smaller or bigger, so it's easier on your eyes.",
   "settings.color": "Accent Color",
-  "settings.customization": "Customization",
+  "settings.customization": "Customizations",
+  "settings.floatingSidebar": "Floating sidebar",
+  "settings.startBackground": "Animated background on the start screen",
+  "settings.startBackgroundHint": "Turning it off removes it completely, which also saves battery.",
+  "settings.startGlow": "Moving glow behind the message box on the start screen",
+  "settings.thinkingGlow": "Moving glow while {{assistant}} is thinking",
+  "settings.startSuggestions": "Suggestions on the start screen",
+  "settings.thinkingWords": "Thinking words",
+  "settings.thinkingWordsHint":
+    "{{assistant}} shows one of these, picked at random, while working on a reply.",
+  "settings.showOrb": "Show {{assistant}}'s orb below the last reply",
   "settings.disabled": "Disabled",
   "settings.enabled": "Enabled",
   "settings.followAccent": "Follow Color Accent",

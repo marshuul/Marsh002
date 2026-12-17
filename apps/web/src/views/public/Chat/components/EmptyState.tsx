@@ -19,7 +19,8 @@ const USERNAME_RESOLUTION_TIMEOUT_MS = 1800;
 export default function EmptyState({ onSend }: EmptyStateProps) {
   const { t } = useTranslation();
   const { streaming, abort, isTemporary } = useAgentData();
-  const { userProfile, loading: authLoading } = useAuth();
+  const { userProfile, loading: authLoading, settings } = useAuth();
+  const { startBackground, startGlow, startSuggestions } = settings.appearance;
   const [usernameVisible, setUsernameVisible] = useState(false);
   const resolvedUsername = userProfile?.displayName?.trim().split(/\s+/)[0] ?? "";
   // No name is asked for up front, so the greeting only includes one once it is set.
@@ -58,7 +59,7 @@ export default function EmptyState({ onSend }: EmptyStateProps) {
 
   return (
     <div className="flex-1 relative flex flex-col items-center justify-center px-[16px] @max-[830px]/agent:px-0 overflow-hidden">
-      <MarshMatrix opacity={0.8} />
+      {startBackground && <MarshMatrix opacity={0.8} />}
       <div className="relative z-[1] w-full max-w-[680px] flex flex-col items-center gap-[30px] transform-gpu @max-[830px]/agent:absolute @max-[830px]/agent:inset-0 @max-[830px]/agent:justify-center @max-[830px]/agent:gap-[16px] @max-[830px]/agent:px-[20px] @max-[830px]/agent:mx-auto">
         <div className="chat-intro text-center flex flex-col items-center @max-[830px]/agent:pb-[214px]">
           <AgentLogo className="w-[44px] h-[44px] mb-[34px]" />
@@ -81,7 +82,7 @@ export default function EmptyState({ onSend }: EmptyStateProps) {
         </div>
 
         <div className="relative w-full @max-[830px]/agent:fixed @max-[830px]/agent:inset-x-0 @max-[830px]/agent:bottom-0 @max-[830px]/agent:w-auto @max-[830px]/agent:px-[20px] @max-[830px]/agent:pb-[10px] @max-[830px]/agent:pt-[6px] @max-[830px]/agent:z-[40]">
-          <AgentBlur active={false} sinkBottom grayscale={isTemporary} fadeIn />
+          {startGlow && <AgentBlur active={false} sinkBottom grayscale={isTemporary} fadeIn />}
           <ChatInput
             onSend={onSend}
             autoFocus
@@ -94,9 +95,11 @@ export default function EmptyState({ onSend }: EmptyStateProps) {
           />
         </div>
 
-        <div className="chat-intro relative z-[8] w-full @max-[830px]/agent:hidden">
-          <SuggestionChips onSelect={onSend} />
-        </div>
+        {startSuggestions && (
+          <div className="chat-intro relative z-[8] w-full @max-[830px]/agent:hidden">
+            <SuggestionChips onSelect={onSend} />
+          </div>
+        )}
       </div>
     </div>
   );

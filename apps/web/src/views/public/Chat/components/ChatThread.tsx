@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAuth } from "../../../../contexts/AuthContext";
 import { useTranslation } from "../../../../lib/i18n";
 import type { Conversation } from "../../../../types/agent";
 import type { SendOptions } from "../useAgent";
@@ -84,6 +85,7 @@ export default function ChatThread({
   onNearBottomChange,
   scrollToBottomSignal,
 }: ChatThreadProps) {
+  const { showOrb } = useAuth().settings.appearance;
   const bottomRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const isAtBottomRef = useRef(true);
@@ -238,9 +240,11 @@ export default function ChatThread({
           <ChatRetryFallback onRetry={onRetryLastMessage} />
         ) : null}
         {rateLimitedUntil ? <RateLimitCountdown until={rateLimitedUntil} /> : null}
-        <div className="flex justify-start mt-[12px]">
-          <AgentBlob hidden={streaming} />
-        </div>
+        {showOrb && (
+          <div className="flex justify-start mt-[12px]">
+            <AgentBlob hidden={streaming} />
+          </div>
+        )}
         <div ref={bottomRef} />
       </div>
     </div>

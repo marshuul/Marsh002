@@ -163,7 +163,8 @@ function ChatSidebar({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { assistantName } = useAuth();
+  const { assistantName, settings } = useAuth();
+  const isFloating = settings.appearance.floatingSidebar;
   const accountLocalStorage = useAccountStorage();
   const groups = useMemo(() => groupConversations(index), [index]);
   const isSearch = pathname === "/chats";
@@ -468,7 +469,11 @@ function ChatSidebar({
         style={{ width: collapsed ? 54 : sidebarWidth }}
         className={`page relative shrink-0 h-full bg-[var(--solid)] flex flex-col shadow-md transition-[width] duration-200 ease z-30 ${
           isResizing ? "!transition-none select-none" : ""
-        } ${isResizeExpanding ? "!duration-100" : ""} @[831px]:border-e @[831px]:border-[var(--border)] @max-[830px]:absolute @max-[830px]:inset-y-0 @max-[830px]:start-0 @max-[830px]:z-40 @max-[830px]:w-[260px] @max-[830px]:!max-w-[80vw] @max-[830px]:border-e @max-[830px]:border-[var(--border)] @max-[830px]:transition-transform @max-[830px]:duration-300 @max-[830px]:ease ${
+        } ${isResizeExpanding ? "!duration-100" : ""} ${
+          isFloating
+            ? "@[831px]:h-auto @[831px]:my-[6px] @[831px]:ms-[6px] @[831px]:me-[6px] @[831px]:rounded-[20px] @[831px]:border @[831px]:border-[var(--border)]"
+            : "@[831px]:border-e @[831px]:border-[var(--border)]"
+        } @max-[830px]:absolute @max-[830px]:inset-y-0 @max-[830px]:start-0 @max-[830px]:z-40 @max-[830px]:w-[260px] @max-[830px]:!max-w-[80vw] @max-[830px]:border-e @max-[830px]:border-[var(--border)] @max-[830px]:transition-transform @max-[830px]:duration-300 @max-[830px]:ease ${
           mobileOpen
             ? "@max-[830px]:translate-x-0"
             : "@max-[830px]:-translate-x-full @max-[830px]:rtl:translate-x-full"

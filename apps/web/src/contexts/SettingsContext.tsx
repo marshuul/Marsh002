@@ -8,11 +8,27 @@ export const CompactSettingsContext = createContext(false);
 type Appearance = Settings["appearance"];
 export type AppSettings = Pick<
   Appearance,
-  "theme" | "color" | "customColors" | "followAccent" | "sharpCorners" | "workspaceFont"
+  | "theme"
+  | "color"
+  | "customColors"
+  | "followAccent"
+  | "sharpCorners"
+  | "workspaceFont"
+  | "floatingSidebar"
+  | "startBackground"
+  | "startGlow"
+  | "startSuggestions"
+  | "thinkingGlow"
 >;
 export type AgentAppearanceSettings = Pick<
   Appearance,
-  "chatFont" | "chatFontSize" | "chatLinkColor" | "chatSuggestionColor" | "chatArabicFont"
+  | "chatFont"
+  | "chatFontSize"
+  | "chatLinkColor"
+  | "chatSuggestionColor"
+  | "chatArabicFont"
+  | "thinkingWords"
+  | "showOrb"
 >;
 
 export type ChatFont = Appearance["chatFont"];

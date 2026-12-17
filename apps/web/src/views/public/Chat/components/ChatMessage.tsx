@@ -87,11 +87,11 @@ const USER_BUBBLE_LINE_HEIGHT = 16 * 1.4;
 const USER_BUBBLE_MAX_LINES = 9;
 const USER_BUBBLE_MAX_HEIGHT = USER_BUBBLE_LINE_HEIGHT * USER_BUBBLE_MAX_LINES;
 
-const THINKING_PHRASES = ["Cooking...", "Brewing ideas...", "Vibing..."];
-
 function ShimmerStatus({ icon, phrase: fixedPhrase }: { icon: React.ReactNode; phrase?: string }) {
+  const { thinkingWords } = useAuth().settings.appearance;
+  // Picked once, so the phrase doesn't change in the middle of a reply.
   const phrase = useRef(
-    fixedPhrase ?? THINKING_PHRASES[Math.floor(Math.random() * THINKING_PHRASES.length)],
+    fixedPhrase ?? thinkingWords[Math.floor(Math.random() * thinkingWords.length)],
   ).current;
   return (
     <div className="flex items-center gap-[8px] py-[6px]" dir="ltr">

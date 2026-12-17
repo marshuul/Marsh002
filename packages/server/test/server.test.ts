@@ -197,6 +197,28 @@ describe("settings and keys", () => {
       expect(statSync(join(directory.path, "secrets.json")).mode & 0o777).toBe(0o600);
   });
 
+  it("only accepts a logo that really is a small square picture", async () => {
+    const withLogo = (logo: string) => ({
+      ...defaultSettings,
+      assistant: { ...defaultSettings.assistant, logo },
+    });
+    const png = (width: number, height: number) => {
+      // Only the header is read, so the picture needs no pixels.
+      const header = Buffer.alloc(33);
+      header.write("\x89PNG\r\n\x1a\n", 0, "latin1");
+      header.writeUInt32BE(13, 8);
+      header.write("IHDR", 12, "latin1");
+      header.writeUInt32BE(width, 16);
+      header.writeUInt32BE(height, 20);
+      return `data:image/png;base64,${header.toString("base64")}`;
+    };
+    const svg = `data:image/svg+xml;base64,${Buffer.from("<svg/>").toString("base64")}`;
+    const script = `data:image/png;base64,${Buffer.from("<script>alert(1)</script>").toString("base64")}`;
+    expect((await save(withLogo(png(256, 256)))).status).toBe(200);
+    for (const bad of [png(256, 200), png(4_000, 4_000), svg, script, "https://example.com/a.png"])
+      expect((await save(withLogo(bad))).status, bad.slice(0, 40)).toBe(400);
+  });
+
   it("rejects invalid settings and keeps the old ones", async () => {
     const bad = await fetch(
       `${server.url}/api/settings`,

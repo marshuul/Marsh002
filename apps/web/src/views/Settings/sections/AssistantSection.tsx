@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../../../contexts/AuthContext";
 import { Card, inputClassName, LabeledInput } from "../fields";
 import SettingsPageLayout from "../SettingsPageLayout";
+import LogoCard from "./LogoCard";
 
 export default function AssistantSection() {
   const { settings, updateSettings } = useAuth();
@@ -13,6 +14,7 @@ export default function AssistantSection() {
   return (
     <SettingsPageLayout title="Assistant">
       <div className="flex flex-col gap-[10px]">
+        <LogoCard />
         <Card title="Names">
           <div className="flex flex-wrap gap-[10px]">
             <LabeledInput

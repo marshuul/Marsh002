@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Your own logo in place of the ring
+- Your own thinking words, with a live preview of each
+- Switches for a floating sidebar, the start screen's background, glow and suggestions, the glow while
+  thinking, and the orb below the last reply
 - Gemini, OpenRouter, Groq, Mistral, DeepSeek, Ollama and LM Studio as ready-made providers
 - Clear messages for a rejected key, an unknown model and a server that isn't running
 

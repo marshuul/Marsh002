@@ -39,6 +39,8 @@ export const modelPriceSchema = z.object({
 });
 export type ModelPrice = z.infer<typeof modelPriceSchema>;
 
+export const DEFAULT_THINKING_WORDS = ["Cooking...", "Brewing ideas...", "Vibing..."] as const;
+
 export const DEFAULT_INSTRUCTIONS =
   "You are a capable, thoughtful assistant. Be concise by default and give detail when it helps or is asked for. Answer the substance of the message directly, and say so when you are unsure.";
 
@@ -56,6 +58,13 @@ export const settingsSchema = z.object({
   assistant: z
     .object({
       name: z.string().trim().min(1).max(40).default("Assistant"),
+      /** A small square picture as a data URL, or null for the built-in ring. */
+      logo: z
+        .string()
+        .max(420_000)
+        .regex(/^data:image\/(?:png|webp);base64,[A-Za-z0-9+/]+={0,2}$/)
+        .nullable()
+        .default(null),
       instructions: z.string().max(20_000).default(DEFAULT_INSTRUCTIONS),
       /** Quick-start chips on the empty screen. */
       suggestions: z
@@ -78,6 +87,20 @@ export const settingsSchema = z.object({
       customColors: customColorsSchema.nullable().default(null),
       followAccent: z.boolean().default(true),
       sharpCorners: z.boolean().default(false),
+      floatingSidebar: z.boolean().default(false),
+      /** The start screen's animated characters, the glow behind its message box, and its chips. */
+      startBackground: z.boolean().default(true),
+      startGlow: z.boolean().default(true),
+      startSuggestions: z.boolean().default(true),
+      thinkingGlow: z.boolean().default(true),
+      /** One of these is shown while the assistant is thinking. */
+      thinkingWords: z
+        .array(z.string().trim().min(1).max(60))
+        .min(1)
+        .max(20)
+        .default([...DEFAULT_THINKING_WORDS]),
+      /** The assistant's logo below the last reply. */
+      showOrb: z.boolean().default(true),
       workspaceFont: z.enum(FONTS).default("playful"),
       chatFont: z
         .enum([

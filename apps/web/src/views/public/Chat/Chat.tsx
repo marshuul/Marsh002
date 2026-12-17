@@ -2,6 +2,7 @@ import { ArrowUp } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatIcon } from "../../../assets/icons";
 import { useAgentOutlet } from "../../../contexts/AgentOutletContext";
+import { useAuth } from "../../../contexts/AuthContext";
 import { useTranslation } from "../../../lib/i18n";
 import { useAgentData } from "./AgentDataContext";
 import AgentBlur from "./components/AgentBlur";
@@ -39,6 +40,7 @@ export default function Chat() {
     retryLastMessage,
     isTemporary,
   } = useAgentData();
+  const { appearance } = useAuth().settings;
 
   const [atBottom, setAtBottom] = useState(true);
   const [nearBottom, setNearBottom] = useState(true);
@@ -173,12 +175,14 @@ export default function Chat() {
                   />
                 </button>
               </div>
-              <AgentBlur
-                active={streaming}
-                sinkBottom
-                visible={streaming}
-                grayscale={isTemporary}
-              />
+              {appearance.thinkingGlow && (
+                <AgentBlur
+                  active={streaming}
+                  sinkBottom
+                  visible={streaming}
+                  grayscale={isTemporary}
+                />
+              )}
               {error && (
                 <p className="text-[14px] text-[var(--error-text)] mb-[8px] text-center">{error}</p>
               )}

@@ -1,4 +1,4 @@
-import { defaultSettings, type Settings } from "@marsh002/core";
+import type { Settings } from "@marsh002/core";
 import {
   createContext,
   type ReactNode,
@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { candyBarState } from "../components/ui/candyBar/candyBarState";
+import { readCachedLook, writeCachedLook } from "../lib/cachedSettings";
 import { applyCustomColors, writeStoredCustomColors } from "../lib/customColors";
 import { setAssistantName } from "../lib/i18n";
 import { LOCAL_USER_ID } from "../lib/localUser";
@@ -90,11 +91,12 @@ function applyAppearance({
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<Settings>(defaultSettings);
+  const [settings, setSettings] = useState<Settings>(readCachedLook);
   const [keys, setKeys] = useState<SettingsResponse["keys"] | null>(null);
   const [loading, setLoading] = useState(true);
   const [settingsVersion, setSettingsVersion] = useState(0);
   const settingsRef = useRef(settings);
+  const loadedRef = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const adopt = useCallback((next: Settings) => {
@@ -102,6 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSettings(next);
     setAssistantName(next.assistant.name);
     applyAppearance(next.appearance);
+    writeCachedLook(next);
   }, []);
 
   useEffect(() => {
@@ -109,6 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     fetchSettings()
       .then((response) => {
         if (!active) return;
+        loadedRef.current = true;
         adopt(response.settings);
         setKeys(response.keys);
         setLoading(false);
@@ -150,6 +154,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updateSettings = useCallback(
     (update: (current: Settings) => Settings) => {
+      // Saving before the real settings have arrived would overwrite them.
+      if (!loadedRef.current) return;
       adopt(update(settingsRef.current));
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => void save(), 300);
