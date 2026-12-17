@@ -1,4 +1,4 @@
-import type { ProviderId } from "./config";
+import type { ProviderId } from "./providers";
 
 /** What the user picked: the server's default, or one provider explicitly. */
 export type ModelChoice = "default" | ProviderId;

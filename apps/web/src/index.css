@@ -694,6 +694,8 @@ input[type="range"]:active::-moz-range-thumb {
 
 /* Portaled menus sit above Electron draggable titlebar regions. */
 [data-smart-dropdown-panel] {
+  /* The highlighted item already shows where the keyboard is. */
+  outline: none;
   -webkit-app-region: no-drag;
 }
 /* Font scopes are explicit so switching fonts never needs a DOM scan. */

@@ -44,7 +44,8 @@ _The replies in these screenshots are sample text from a local test server._
 
 **Control**
 
-- Anthropic, OpenAI, xAI, and any OpenAI-compatible server (Ollama, LM Studio, vLLM, OpenRouter)
+- OpenAI, Anthropic, Gemini, xAI, OpenRouter, Groq, Mistral, DeepSeek, Ollama, LM Studio, or any server
+  that speaks the OpenAI chat format
 - A monthly spending limit that is checked before each request, and message limits per minute and hour
 - Token details for every reply
 - Light and dark themes, 47 color palettes, your own custom theme, and fonts for the app and the conversation
@@ -82,13 +83,13 @@ pnpm dev:desktop    # Electron window that shows the dev UI
 
 Everything is edited in Settings. Environment variables (see [.env.example](.env.example)) cover the rest:
 
-| Variable                                             | Purpose                                                      |
-| ---------------------------------------------------- | ------------------------------------------------------------ |
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY` | Provider keys. They win over a key saved in Settings.        |
-| `MARSH002_COMPATIBLE_API_KEY`                        | Key for the OpenAI-compatible server, if it needs one.       |
-| `MARSH002_DATA_DIR`                                  | Where chats, settings and keys are stored.                   |
-| `MARSH002_PORT` / `MARSH002_HOST`                    | Listen address (default `127.0.0.1:4317`).                   |
-| `MARSH002_ACCESS_TOKEN`                              | Required for every API call. **Mandatory** beyond localhost. |
+| Variable                                                   | Purpose                                                                            |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, … | Provider keys. They win over a key saved in Settings. Full list in `.env.example`. |
+| `MARSH002_COMPATIBLE_API_KEY`                              | Key for the custom server, if it needs one.                                        |
+| `MARSH002_DATA_DIR`                                        | Where chats, settings and keys are stored.                                         |
+| `MARSH002_PORT` / `MARSH002_HOST`                          | Listen address (default `127.0.0.1:4317`).                                         |
+| `MARSH002_ACCESS_TOKEN`                                    | Required for every API call. **Mandatory** beyond localhost.                       |
 
 ## Security
 

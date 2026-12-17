@@ -220,7 +220,11 @@ export const strings: Readonly<Record<string, string>> = {
   "agent.provider": "Development provider",
   "agent.providerDefault": "Default provider",
   "agent.providerNotConfigured":
-    "This provider isn't set up yet. Add its API key and model in Settings.",
+    "This provider isn't set up yet. Finish it in Settings, under Providers.",
+  "agent.providerKeyRejected": "The provider rejected your API key. Check it in Settings.",
+  "agent.providerModelUnknown": "The provider doesn't know this model. Check its name in Settings.",
+  "agent.providerUnreachable":
+    "Couldn't reach the provider. If it runs on this computer, make sure it's open.",
   "agent.providerTimeout": "{{assistant}} took too long to respond. You can try again.",
   "agent.providerUnfunded":
     "Your provider account is out of credits. Add credits there to continue.",

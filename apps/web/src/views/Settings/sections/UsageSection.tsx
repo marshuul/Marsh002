@@ -1,7 +1,7 @@
 import type { ModelPrice } from "@marsh002/core";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../../contexts/AuthContext";
-import { PROVIDER_LABELS } from "../../../lib/providers";
+import { providerLabel } from "../../../lib/providers";
 import { type AgentSessionPolicy, fetchSessionPolicy } from "../../../services/agent";
 import { Card, LabeledInput } from "../fields";
 import SettingsPageLayout from "../SettingsPageLayout";
@@ -159,7 +159,7 @@ export default function UsageSection() {
             key={model}
             title="Price"
             value={model}
-            hint={`USD per million tokens for your ${PROVIDER_LABELS[policy.defaultProvider]} model. ${policy.priceKnown ? "" : "Without a price, costs can't be tracked and a spending limit blocks this model."}`}
+            hint={`USD per million tokens for your ${providerLabel(policy.defaultProvider)} model. ${policy.priceKnown ? "" : "Without a price, costs can't be tracked and a spending limit blocks this model."}`}
           >
             <div className="flex flex-wrap gap-[10px]">
               <NumberField

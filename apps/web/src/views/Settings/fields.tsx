@@ -29,14 +29,23 @@ export function Card({
   );
 }
 
+/** A field with its label. Required fields get a star. */
 export function LabeledInput({
   label,
+  required = false,
   ...props
 }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="flex flex-col gap-[4px] flex-1 min-w-0 text-[12px] font-[500] text-[var(--gray)]">
-      {label}
-      <input {...props} className={inputClassName} />
+    <label className="flex flex-col gap-[4px] flex-1 min-w-0 text-[14px] font-[500] text-[var(--text)]">
+      <span>
+        {label}
+        {required && (
+          <span aria-hidden="true" className="ml-[3px] text-[var(--color)]">
+            *
+          </span>
+        )}
+      </span>
+      <input {...props} aria-required={required || undefined} className={inputClassName} />
     </label>
   );
 }

@@ -19,6 +19,13 @@ describe("settings", () => {
     expect(JSON.stringify(parsed)).not.toContain("secret");
   });
 
+  it("keeps settings saved before newer providers existed", () => {
+    const old = { default: "compatible", models: { compatible: "mine" } };
+    const { providers } = settingsSchema.parse({ providers: old });
+    expect(providers).toMatchObject(old);
+    expect(providers.models.gemini).toBe("");
+  });
+
   it("rejects bad limits and addresses", () => {
     expect(settingsSchema.safeParse({ limits: { requestsPerMinute: 0 } }).success).toBe(false);
     expect(

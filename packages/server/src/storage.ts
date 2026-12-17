@@ -56,6 +56,13 @@ const KEY_VARIABLES: Record<Exclude<ProviderId, "echo">, string> = {
   anthropic: "ANTHROPIC_API_KEY",
   openai: "OPENAI_API_KEY",
   xai: "XAI_API_KEY",
+  ollama: "OLLAMA_API_KEY",
+  lmstudio: "LMSTUDIO_API_KEY",
+  gemini: "GEMINI_API_KEY",
+  openrouter: "OPENROUTER_API_KEY",
+  groq: "GROQ_API_KEY",
+  mistral: "MISTRAL_API_KEY",
+  deepseek: "DEEPSEEK_API_KEY",
   compatible: "MARSH002_COMPATIBLE_API_KEY",
 };
 

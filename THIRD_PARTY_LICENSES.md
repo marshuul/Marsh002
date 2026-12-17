@@ -76,6 +76,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## Lobe Icons (MIT)
+
+Source: https://github.com/lobehub/lobe-icons (package `@lobehub/icons-static-svg`). The provider marks in
+`apps/web/src/components/logo/ProviderLogo.tsx` are copied from this set. The MIT license text is the
+same as the one above, with "Copyright (c) 2023 LobeHub". The marks are trademarks of their owners and
+only show which service is meant.
+
 ## Typefaces (SIL Open Font License 1.1)
 
 The fonts are served from `apps/web/public/fonts`, and the full license text with each copyright

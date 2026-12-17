@@ -694,6 +694,15 @@ export function useAgent(): UseAgent {
         case "provider_not_configured":
           setError(t("agent.providerNotConfigured"));
           break;
+        case "provider_key_rejected":
+          setError(t("agent.providerKeyRejected"));
+          break;
+        case "provider_model_unknown":
+          setError(t("agent.providerModelUnknown"));
+          break;
+        case "provider_unreachable":
+          setError(t("agent.providerUnreachable"));
+          break;
         case "price_unknown":
           setError(t("agent.priceUnknown"));
           break;

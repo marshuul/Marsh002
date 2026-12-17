@@ -2,15 +2,9 @@ import { PanelLeft } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import {
-  AiMenuIcon,
-  BlazeIcon,
-  BottomIcon,
-  CreateIcon,
-  GemIcon,
-  TemporaryIcon,
-} from "../../../assets/icons";
+import { AiMenuIcon, BottomIcon, CreateIcon, TemporaryIcon } from "../../../assets/icons";
 import { AgentLogo } from "../../../components/logo/AgentLogo";
+import ProviderLogo from "../../../components/logo/ProviderLogo";
 import { agentCandyAnchorStore } from "../../../components/ui/candyBar/agentCandyAnchor";
 import { candyBarState } from "../../../components/ui/candyBar/candyBarState";
 import { MshDropdown, type MshDropdownItem } from "../../../components/ui/MshDropdown";
@@ -22,7 +16,7 @@ import { useAuth } from "../../../contexts/AuthContext";
 import { useAgentWebSearch } from "../../../hooks/useAgentWebSearch";
 import { useMaxViewportWidth } from "../../../hooks/useMaxViewportWidth";
 import { useTranslation } from "../../../lib/i18n";
-import { PROVIDER_LABELS, WEB_SEARCH_PROVIDERS } from "../../../lib/providers";
+import { providerLabel, WEB_SEARCH_PROVIDERS } from "../../../lib/providers";
 import { fetchSessionPolicy } from "../../../services/agent";
 import type { ModelChoice, ProviderId } from "../../../types/agent";
 import { useAgentData } from "./AgentDataContext";
@@ -95,7 +89,7 @@ export default function AgentLayout({ children }: { children?: React.ReactNode }
 
   const activeProvider = selectedModel === "default" ? defaultProvider : selectedModel;
   const activeModelLabel =
-    activeProvider === defaultProvider ? assistantName : PROVIDER_LABELS[activeProvider];
+    activeProvider === defaultProvider ? assistantName : providerLabel(activeProvider);
   const modelItems = useMemo<MshDropdownItem[]>(
     () => [
       {
@@ -109,15 +103,10 @@ export default function AgentLayout({ children }: { children?: React.ReactNode }
         .filter((id) => id !== defaultProvider)
         .map((id) => ({
           key: id,
-          label: PROVIDER_LABELS[id],
+          label: providerLabel(id),
           active: selectedModel === id,
           onClick: () => selectModel(id),
-          icon:
-            id === "xai" ? (
-              <GemIcon width={26} height={26} />
-            ) : (
-              <BlazeIcon width={26} height={26} />
-            ),
+          icon: <ProviderLogo id={id} />,
         })),
     ],
     [t, selectedModel, availableProviders, defaultProvider],

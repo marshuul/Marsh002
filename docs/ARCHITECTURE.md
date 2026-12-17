@@ -52,12 +52,15 @@
 
 ## Adding a provider
 
-1. Implement `ProviderAdapter` in `packages/server/src/api/_lib/providers` and register it in
-   `registry.ts`. Call `onProviderDispatch` before each billable request and `onUsageCheckpoint`
-   once the usage is known.
-2. Add its id to `PROVIDER_IDS` in `packages/core/src/config.ts`, and its key variable in
-   `packages/server/src/storage.ts`.
-3. Add a test with a mocked `fetch` in `packages/server/test/providers.test.ts`.
+If it speaks the OpenAI chat format, one line does most of the work:
+
+1. Add it to `COMPATIBLE_PROVIDERS` in `packages/core/src/providers.ts`, and to `models` in `config.ts`.
+2. Add its key variable in `packages/server/src/storage.ts` and register it in `registry.ts`.
+3. Describe it in `apps/web/src/lib/providers.ts` and add its logo to `ProviderLogo.tsx`.
+
+A provider with its own protocol needs an adapter: implement `ProviderAdapter` in
+`packages/server/src/api/_lib/providers`. Call `onProviderDispatch` before each billable request and
+`onUsageCheckpoint` once the usage is known, and add a test with a mocked `fetch`.
 
 ## Desktop
 

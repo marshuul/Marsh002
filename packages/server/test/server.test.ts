@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Settings } from "@marsh002/core";
+import { defaultSettings, type Settings } from "@marsh002/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type RunningServer, startServer } from "../src/index.js";
 import { settingsWith, useDataDir } from "./helpers.js";
@@ -106,7 +106,7 @@ describe("an OpenAI-compatible server", () => {
       settingsWith({
         providers: {
           default: "compatible",
-          models: { anthropic: "", openai: "", xai: "", compatible: "local-model" },
+          models: { ...defaultSettings.providers.models, compatible: "local-model" },
           compatibleBaseUrl: `http://127.0.0.1:${port}/v1`,
         },
         limits: { monthlyBudgetUsd: 100 },

@@ -1,3 +1,4 @@
+import { COMPATIBLE_PROVIDERS, isLocalProvider, type PresetProviderId } from "@marsh002/core";
 import { runtime } from "../../../runtime.js";
 import type { ProviderId } from "./types.js";
 
@@ -6,6 +7,8 @@ const DEFAULT_MODELS: Partial<Record<ProviderId, string>> = {
   anthropic: "claude-opus-5-5",
   echo: "demo",
 };
+
+export type CompatibleProviderId = PresetProviderId | "compatible";
 
 export class ProviderNotConfiguredError extends Error {}
 
@@ -30,19 +33,23 @@ export function providerApiKey(provider: ProviderId): string {
   return key;
 }
 
-/** Base URL of the OpenAI-compatible server, without a trailing slash. */
-export function compatibleBaseUrl(): string {
-  const url = runtime().settings.get().providers.compatibleBaseUrl.replace(/\/+$/, "");
-  if (!url) throw new ProviderNotConfiguredError("No base URL is set for the compatible provider.");
-  return url;
+/** Address of a server in the OpenAI format, without a trailing slash. */
+export function compatibleBaseUrl(provider: CompatibleProviderId): string {
+  const { compatibleBaseUrl, ollamaBaseUrl, lmstudioBaseUrl } = runtime().settings.get().providers;
+  const custom = {
+    compatible: compatibleBaseUrl,
+    ollama: ollamaBaseUrl,
+    lmstudio: lmstudioBaseUrl,
+  }[provider as string];
+  const url = custom || (provider === "compatible" ? "" : COMPATIBLE_PROVIDERS[provider].baseUrl);
+  if (!url) throw new ProviderNotConfiguredError("No base URL is set for the custom provider.");
+  return url.replace(/\/+$/, "");
 }
 
 /** True once the provider has everything a request needs. */
 export function isProviderConfigured(provider: ProviderId): boolean {
   if (provider === "echo") return true;
   if (!configuredModel(provider)) return false;
-  // Local servers usually need no key, so the compatible provider only needs its address.
-  return provider === "compatible"
-    ? runtime().settings.get().providers.compatibleBaseUrl !== ""
-    : runtime().secrets.getApiKey(provider) !== undefined;
+  if (provider === "compatible") return runtime().settings.get().providers.compatibleBaseUrl !== "";
+  return isLocalProvider(provider) || runtime().secrets.getApiKey(provider) !== undefined;
 }

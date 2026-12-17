@@ -1,8 +1,5 @@
 import { z } from "zod";
-
-export const PROVIDER_IDS = ["anthropic", "openai", "xai", "compatible", "echo"] as const;
-export const providerIdSchema = z.enum(PROVIDER_IDS);
-export type ProviderId = z.infer<typeof providerIdSchema>;
+import { providerIdSchema } from "./providers";
 
 const FONTS = [
   "reddit",
@@ -14,6 +11,8 @@ const FONTS = [
   "dynapuff",
   "grandstander",
 ] as const;
+const baseUrl = z.union([z.url({ protocol: /^https?$/ }), z.literal("")]).default("");
+
 /** The colors a person can choose. The interface works out the in-between shades itself. */
 export const CUSTOM_COLOR_KEYS = [
   "accent",
@@ -107,11 +106,21 @@ export const settingsSchema = z.object({
           anthropic: modelId.default(""),
           openai: modelId.default(""),
           xai: modelId.default(""),
+          ollama: modelId.default(""),
+          lmstudio: modelId.default(""),
+          gemini: modelId.default(""),
+          openrouter: modelId.default(""),
+          groq: modelId.default(""),
+          mistral: modelId.default(""),
+          deepseek: modelId.default(""),
           compatible: modelId.default(""),
         })
         .prefault({}),
       /** For "compatible": any server with an OpenAI-style /chat/completions endpoint. */
-      compatibleBaseUrl: z.union([z.url({ protocol: /^https?$/ }), z.literal("")]).default(""),
+      compatibleBaseUrl: baseUrl,
+      /** Empty means the app's usual address on this computer. */
+      ollamaBaseUrl: baseUrl,
+      lmstudioBaseUrl: baseUrl,
     })
     .prefault({}),
   limits: z

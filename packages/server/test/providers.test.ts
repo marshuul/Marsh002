@@ -1,3 +1,4 @@
+import { defaultSettings } from "@marsh002/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
   AgentToolDefinition,
@@ -5,16 +6,33 @@ import type {
   ProviderRequest,
 } from "../src/api/_lib/agent/types.js";
 import { anthropicProvider } from "../src/api/_lib/providers/anthropic.js";
+import { createCompatibleProvider } from "../src/api/_lib/providers/compatible.js";
 import { openAiProvider } from "../src/api/_lib/providers/openai.js";
+import { providerFailureCode } from "../src/api/_lib/providers/provider.js";
 import { xaiProvider } from "../src/api/_lib/providers/xai.js";
 import { setRuntime } from "../src/runtime.js";
 import { collect, settingsWith, useRuntime } from "./helpers.js";
 
 useRuntime(
   settingsWith({
-    providers: { models: { anthropic: "", openai: "my-openai", xai: "my-xai", compatible: "" } },
+    providers: {
+      models: {
+        ...defaultSettings.providers.models,
+        openai: "my-openai",
+        xai: "my-xai",
+        gemini: "my-gemini",
+        mistral: "my-mistral",
+        ollama: "my-ollama",
+      },
+    },
   }),
-  { OPENAI_API_KEY: "test", XAI_API_KEY: "test", ANTHROPIC_API_KEY: "test" },
+  {
+    GEMINI_API_KEY: "test-gemini",
+    MISTRAL_API_KEY: "test",
+    OPENAI_API_KEY: "test",
+    XAI_API_KEY: "test",
+    ANTHROPIC_API_KEY: "test",
+  },
 );
 afterEach(() => vi.restoreAllMocks());
 
@@ -177,6 +195,84 @@ it("OpenAI runs a tool call and continues the same response", async () => {
     "usage",
   ]);
   expect(events.at(-1)).toMatchObject({ usage: { inputTokens: 65, outputTokens: 15 } });
+});
+
+describe("providers in the OpenAI format", () => {
+  const piece = (delta: object, usage?: object, finish_reason?: string) => ({
+    choices: [{ delta, finish_reason }],
+    usage,
+  });
+
+  it("returns Gemini's signature with each call, and counts a repeated total once", async () => {
+    const call = (id: string) => ({
+      id,
+      function: { name: "create_diagram", arguments: "{}" },
+      extra_content: { google: { thought_signature: `signed-${id}` } },
+    });
+    const bodies = mockFetch(
+      () =>
+        sse([
+          piece({ tool_calls: [call("a")] }, { prompt_tokens: 50, completion_tokens: 5 }),
+          piece(
+            { tool_calls: [call("b")] },
+            { prompt_tokens: 50, completion_tokens: 9 },
+            "tool_calls",
+          ),
+        ]),
+      () => sse([piece({ content: "Done" }, { prompt_tokens: 60, completion_tokens: 1 }, "stop")]),
+    );
+    const execution = await createCompatibleProvider("gemini").sendRequest(
+      {
+        ...request,
+        includeConversationTitle: false,
+        tools: [diagram],
+        executeTool: async () => ({ modelOutput: { created: true } }),
+      },
+      signal(),
+    );
+    const events = await collect(execution.events);
+    expect(events.filter((event) => event.type === "tool_finished")).toHaveLength(2);
+    expect(events.at(-1)).toMatchObject({ usage: { inputTokens: 110, outputTokens: 10 } });
+    expect(JSON.stringify(bodies[1])).toContain("signed-a");
+    expect(JSON.stringify(bodies[1])).toContain("signed-b");
+    const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
+    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
+    expect(init?.headers).toMatchObject({ Authorization: "Bearer test-gemini" });
+  });
+
+  it("uses Ollama's usual address without a key, and spares Mistral unknown fields", async () => {
+    const answer = () => sse([piece({ content: "Hi" }, undefined, "stop")]);
+    const bodies = mockFetch(answer, answer);
+    await createCompatibleProvider("ollama").sendRequest(request, signal());
+    const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
+    expect(url).toBe("http://127.0.0.1:11434/v1/chat/completions");
+    expect(init?.headers).not.toHaveProperty("Authorization");
+    expect(bodies[0]).toHaveProperty("stream_options");
+    await createCompatibleProvider("mistral").sendRequest(request, signal());
+    expect(bodies[1]).not.toHaveProperty("stream_options");
+  });
+
+  it("says when the server isn't running", async () => {
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("fetch failed"));
+    await expect(
+      createCompatibleProvider("ollama").sendRequest(request, signal()),
+    ).rejects.toMatchObject({ failureCode: "provider_unreachable", chargePossible: false });
+  });
+
+  it.each([
+    [401, '{"error":{"message":"Unauthorized"}}', "provider_key_rejected"],
+    [
+      400,
+      '[{"error":{"message":"API key not valid. Please pass a valid API key."}}]',
+      "provider_key_rejected",
+    ],
+    [404, '{"error":{"message":"model \\"x\\" not found"}}', "provider_model_unknown"],
+    [402, "{}", "provider_unfunded"],
+    [400, '{"error":{"message":"Something else"}}', undefined],
+    [500, '{"error":{"message":"model not found"}}', undefined],
+  ])("explains status %i %s", (status, body, code) => {
+    expect(providerFailureCode(status, body)).toBe(code);
+  });
 });
 
 describe("Anthropic", () => {

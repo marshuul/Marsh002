@@ -1,5 +1,7 @@
 import type { ModelPrice } from "@marsh002/core";
+import { isLocalProvider } from "@marsh002/core";
 import { runtime } from "../../../runtime.js";
+import { type CompatibleProviderId, compatibleBaseUrl } from "./modelConfig.js";
 import type {
   CostEstimateInput,
   CostUnits,
@@ -19,22 +21,19 @@ const KNOWN_PRICES: Readonly<Record<string, ModelPrice>> = {
 };
 
 /** Fees per web search call and the safety margin per image, which token prices do not cover. */
-const EXTRAS: Readonly<
-  Record<ProviderId, { webSearchUnitsPerCall: CostUnits; imageSafetyUnitsPerImage: CostUnits }>
-> = {
+const NO_EXTRAS = { webSearchUnitsPerCall: 0, imageSafetyUnitsPerImage: 0 };
+const EXTRAS: Readonly<Partial<Record<ProviderId, typeof NO_EXTRAS>>> = {
   anthropic: { webSearchUnitsPerCall: 10_000_000_000, imageSafetyUnitsPerImage: 500_000_000 },
   openai: { webSearchUnitsPerCall: 10_000_000_000, imageSafetyUnitsPerImage: 500_000_000 },
   xai: { webSearchUnitsPerCall: 5_000_000_000, imageSafetyUnitsPerImage: 10_000_000_000 },
-  compatible: { webSearchUnitsPerCall: 0, imageSafetyUnitsPerImage: 0 },
-  echo: { webSearchUnitsPerCall: 0, imageSafetyUnitsPerImage: 0 },
 };
 
 function runsLocally(provider: ProviderId): boolean {
   if (provider === "echo") return true;
-  if (provider !== "compatible") return false;
+  if (provider !== "compatible" && !isLocalProvider(provider)) return false;
   try {
     return /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(
-      new URL(runtime().settings.get().providers.compatibleBaseUrl).hostname,
+      new URL(compatibleBaseUrl(provider as CompatibleProviderId)).hostname,
     );
   } catch {
     return false;
@@ -74,7 +73,7 @@ export function pricingFor(provider: ProviderId, model: string): PricingVersion 
     // Anthropic charges 25% extra to write its prompt cache. The others do not bill cache writes.
     cacheWriteUnitsPerMillionTokens: units(provider === "anthropic" ? input * 1.25 : input),
     outputUnitsPerMillionTokens: units(price?.outputPerMTok ?? 0),
-    ...EXTRAS[provider],
+    ...(EXTRAS[provider] ?? NO_EXTRAS),
   };
 }
 

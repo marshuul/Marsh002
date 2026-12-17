@@ -104,6 +104,9 @@ export type ChatErrorCode =
   | "recovery_unavailable"
   | "response_interrupted"
   | "provider_not_configured"
+  | "provider_key_rejected"
+  | "provider_model_unknown"
+  | "provider_unreachable"
   | "price_unknown"
   | "context_too_large";
 

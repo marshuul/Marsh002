@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Gemini, OpenRouter, Groq, Mistral, DeepSeek, Ollama and LM Studio as ready-made providers
+- Clear messages for a rejected key, an unknown model and a server that isn't running
+
+### Changed
+
+- The Providers page has one menu with logos and shows only the form of the provider you pick
+
+### Fixed
+
+- Services that repeat their usage with every piece of a reply are no longer counted several times
+
 ## [0.3.0] - 2026-12-17
 
 ### Added

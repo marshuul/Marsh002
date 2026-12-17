@@ -77,6 +77,8 @@ export interface AgentToolCall {
   callId: string;
   name: string;
   argumentsJson: string;
+  /** Provider data that must be returned unchanged with this call. */
+  extraContent?: unknown;
 }
 
 /** Presentation metadata for tools that create an artifact, never stored inside its data. */

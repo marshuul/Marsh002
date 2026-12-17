@@ -1,6 +1,10 @@
 import { runtime } from "../../../runtime.js";
 import { ConversationTitleStream } from "../agent/conversationTitle.js";
-import { compatibleBaseUrl, providerModel } from "../agent/modelConfig.js";
+import {
+  type CompatibleProviderId,
+  compatibleBaseUrl,
+  providerModel,
+} from "../agent/modelConfig.js";
 import { calculateTokenCost, estimateMaximumCost } from "../agent/pricing.js";
 import { abortable } from "../agent/timing.js";
 import type { AgentToolCall, NormalizedStreamEvent, ProviderAdapter } from "../agent/types.js";
@@ -41,23 +45,23 @@ function toWire(message: ChatMessage): WireMessage {
  * Any server with an OpenAI-style /chat/completions endpoint: Ollama, LM Studio, vLLM, OpenRouter.
  * It follows the same event order as the other adapters. Web search is not part of this protocol.
  */
-export const compatibleProvider: ProviderAdapter = {
-  provider: "compatible",
+export const createCompatibleProvider = (provider: CompatibleProviderId): ProviderAdapter => ({
+  provider,
   estimateMaximumCost,
   calculateActualCost: calculateTokenCost,
   async sendRequest(request, signal) {
     let url: string;
     let model: string;
     try {
-      url = `${compatibleBaseUrl()}/chat/completions`;
-      model = providerModel("compatible");
+      url = `${compatibleBaseUrl(provider)}/chat/completions`;
+      model = providerModel(provider);
     } catch (error) {
       throw new ProviderRequestError(
         error instanceof Error ? error.message : "Provider configuration failed.",
         false,
       );
     }
-    const apiKey = runtime().secrets.getApiKey("compatible");
+    const apiKey = runtime().secrets.getApiKey(provider);
     const history = request.messages.map(toWire);
     const maximumRounds = Math.max(1, Math.min(request.maximumToolRounds ?? 4, 8));
     const maximumCalls = Math.max(0, Math.min(request.maximumToolCalls ?? 6, 12));
@@ -92,7 +96,8 @@ export const compatibleProvider: ProviderAdapter = {
             ],
             max_tokens: request.maximumOutputTokens,
             stream: true,
-            stream_options: { include_usage: true },
+            // Mistral always reports usage and refuses fields it doesn't know.
+            ...(provider === "mistral" ? {} : { stream_options: { include_usage: true } }),
             ...(tools.length
               ? {
                   tools: tools.map(({ name, description, parameters }) => ({
@@ -106,7 +111,12 @@ export const compatibleProvider: ProviderAdapter = {
         });
       } catch (error) {
         if (signal.aborted) throw error;
-        throw new ProviderRequestError("Could not reach the compatible server.", false);
+        throw new ProviderRequestError(
+          `Could not reach ${url}.`,
+          false,
+          undefined,
+          "provider_unreachable",
+        );
       }
       if (response.ok) return response;
       const detail = await response.text().catch(() => "");
@@ -128,7 +138,7 @@ export const compatibleProvider: ProviderAdapter = {
         return dispatch(false);
       }
       throw new ProviderRequestError(
-        `Compatible server request failed (${response.status}): ${detail.slice(0, 300)}`,
+        `The ${provider} request failed (${response.status}): ${detail.slice(0, 300)}`,
         response.status >= 500,
         response.status,
         providerFailureCode(response.status, detail),
@@ -148,24 +158,17 @@ export const compatibleProvider: ProviderAdapter = {
       for (let round = 0; round < maximumRounds; round += 1) {
         if (!response.body) throw new ProviderRequestError("Provider stream is missing.", true);
         let text = "";
-        let reported = false;
+        let counts: Record<string, unknown> | undefined;
         let finishReason: unknown;
         const calls = new Map<number, AgentToolCall>();
         for await (const event of parseSse(response.body)) {
           if (event.error)
             throw new ProviderRequestError(
-              "The compatible server reported an error while streaming.",
+              `The ${provider} server reported an error while streaming.`,
               true,
             );
-          const counts = recordValue(event.usage);
-          if (counts) {
-            reported = true;
-            usage.inputTokens += numberValue(counts.prompt_tokens);
-            usage.outputTokens += numberValue(counts.completion_tokens);
-            usage.cachedInputTokens += numberValue(
-              recordValue(counts.prompt_tokens_details)?.cached_tokens,
-            );
-          }
+          // Some services repeat a running total with every piece, so only the last one counts.
+          counts = recordValue(event.usage) ?? counts;
           const choice = Array.isArray(event.choices) ? recordValue(event.choices[0]) : undefined;
           const delta = recordValue(choice?.delta);
           finishReason = choice?.finish_reason ?? finishReason;
@@ -181,7 +184,13 @@ export const compatibleProvider: ProviderAdapter = {
           for (const raw of Array.isArray(delta?.tool_calls) ? delta.tool_calls : []) {
             const part = recordValue(raw);
             const details = recordValue(part?.function);
-            const index = numberValue(part?.index);
+            // Gemini sends whole calls without an index. A new id then means a new call.
+            const index =
+              typeof part?.index === "number"
+                ? part.index
+                : typeof part?.id === "string" && part.id
+                  ? ([...calls].find(([, known]) => known.callId === part.id)?.[0] ?? calls.size)
+                  : Math.max(0, calls.size - 1);
             let call = calls.get(index);
             if (!call) {
               call = {
@@ -192,6 +201,8 @@ export const compatibleProvider: ProviderAdapter = {
               };
               calls.set(index, call);
             }
+            // Gemini signs its calls and expects the signature back with the history.
+            if (part?.extra_content !== undefined) call.extraContent = part.extra_content;
             if (typeof details?.name === "string" && details.name && !call.name) {
               call.name = details.name;
               yield { type: "tool_started", callId: call.callId, name: call.name };
@@ -201,7 +212,13 @@ export const compatibleProvider: ProviderAdapter = {
               throw new ProviderRequestError("Tool arguments exceeded their limit.", true);
           }
         }
-        if (!reported) {
+        if (counts) {
+          usage.inputTokens += numberValue(counts.prompt_tokens);
+          usage.outputTokens += numberValue(counts.completion_tokens);
+          usage.cachedInputTokens += numberValue(
+            recordValue(counts.prompt_tokens_details)?.cached_tokens,
+          );
+        } else {
           // Not every local server reports usage. About four characters per token is close enough to track.
           usage.inputTokens += Math.ceil(Buffer.byteLength(JSON.stringify(history), "utf8") / 4);
           usage.outputTokens += Math.ceil(text.length / 4);
@@ -224,6 +241,7 @@ export const compatibleProvider: ProviderAdapter = {
             id: call.callId,
             type: "function",
             function: { name: call.name, arguments: call.argumentsJson || "{}" },
+            ...(call.extraContent === undefined ? {} : { extra_content: call.extraContent }),
           })),
         });
         let finish = requested.every(finishesResponse);
@@ -298,4 +316,4 @@ export const compatibleProvider: ProviderAdapter = {
     }
     return { events: events() };
   },
-};
+});
