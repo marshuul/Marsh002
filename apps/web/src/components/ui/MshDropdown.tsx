@@ -2,6 +2,7 @@ import { SearchIcon } from "lucide-react";
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import ArrowIcon from "../../assets/icons/arrow/ArrowIcon";
+import BottomIcon from "../../assets/icons/bottom/BottomIcon";
 import CloseIcon from "../../assets/icons/close/CloseIcon";
 import WarningIcon from "../../assets/icons/warning/WarningIcon";
 import { useDropdownScrollLock } from "../../hooks/useDropdownScrollLock";
@@ -83,6 +84,8 @@ export interface SmartDropdownSubmenu
     "trigger" | "align" | "triggerClassName" | "closeOnScroll" | "forceDropdown"
   > {
   openOn?: "hover" | "click";
+  /** Longer labels are cut. The menu then also shrinks to stay at the end side while it can. */
+  maxWidth?: number;
 }
 
 const dropdownSurfaces = {
@@ -117,6 +120,12 @@ function explain(warning: string | undefined, key: React.Key, row: React.ReactEl
   );
 }
 
+/** A label that was cut can still be read by hovering it. */
+function showFullLabel({ currentTarget }: React.PointerEvent<HTMLElement>) {
+  const cut = currentTarget.scrollWidth > currentTarget.clientWidth;
+  currentTarget.title = cut ? (currentTarget.textContent ?? "") : "";
+}
+
 function WarningSign() {
   return (
     <WarningIcon
@@ -137,6 +146,7 @@ interface MenuCoords {
   bottom?: number;
   left: number;
   maxHeight: number;
+  maxWidth?: number;
   transformOrigin: string;
 }
 
@@ -225,6 +235,7 @@ function calcCoords(
 interface DesktopPanelProps {
   placement?: "auto" | "right";
   maxHeight?: number;
+  maxWidth?: number;
   isOpen: boolean;
   items: MshDropdownItem[];
   align: "start" | "end" | "center";
@@ -251,6 +262,7 @@ interface DesktopPanelProps {
 function DesktopPanel({
   placement = "auto",
   maxHeight,
+  maxWidth,
   isOpen,
   items,
   align,
@@ -445,10 +457,16 @@ function DesktopPanel({
     );
     setCoords(
       parentPanelRef?.current
-        ? calcSubmenuCoords(trigger, parentPanelRef.current, menu, getIphoneSafeAreaInsets())
+        ? calcSubmenuCoords(
+            trigger,
+            parentPanelRef.current,
+            menu,
+            getIphoneSafeAreaInsets(),
+            maxWidth,
+          )
         : calcCoords(trigger, menu, align, placement),
     );
-  }, [align, placement, triggerRef, parentPanelRef, menuRef]);
+  }, [align, placement, triggerRef, parentPanelRef, menuRef, maxWidth]);
 
   useLayoutEffect(() => {
     if (!isOpen) {
@@ -558,7 +576,8 @@ function DesktopPanel({
             transformOrigin: coords.transformOrigin,
             ...(parentPanelRef
               ? {
-                  maxWidth: "calc(100vw - 40px - var(--sal, 0px) - var(--sar, 0px))",
+                  maxWidth:
+                    coords.maxWidth ?? "calc(100vw - 40px - var(--sal, 0px) - var(--sar, 0px))",
                 }
               : {}),
           }}
@@ -631,7 +650,6 @@ function DesktopPanel({
 
               const isDestructive = item.variant === "destructive";
               const isActive = item.active && !isDestructive;
-              const isSearchActive = searchable && isActive;
               const Control = item.href && !item.disabled && !item.submenu ? "a" : "button";
 
               const iconNode = item.icon && (
@@ -644,7 +662,11 @@ function DesktopPanel({
                   }}
                   className={[
                     "shrink-0 flex items-center justify-center",
-                    isDestructive ? "text-[var(--error-text)]" : "text-[var(--gray)]",
+                    isDestructive
+                      ? "text-[var(--error-text)]"
+                      : isActive
+                        ? "text-[var(--primary)]"
+                        : "text-[var(--gray)]",
                   ].join(" ")}
                 >
                   {item.iconNaturalWidth || !React.isValidElement(item.icon)
@@ -662,7 +684,10 @@ function DesktopPanel({
                 </span>
               );
               const labelNode = (
-                <span className={`flex-1 truncate ${item.warning ? "opacity-40" : ""}`}>
+                <span
+                  onPointerEnter={showFullLabel}
+                  className={`flex-1 truncate ${item.warning ? "opacity-40" : ""}`}
+                >
                   {item.label}
                 </span>
               );
@@ -737,17 +762,17 @@ function DesktopPanel({
                       ? `cursor-not-allowed ${item.warning ? "" : "opacity-40"}`
                       : isDestructive
                         ? "cursor-pointer hover:bg-[var(--error-background)]"
-                        : isSearchActive
-                          ? "cursor-pointer hover:bg-[var(--transparency)]"
+                        : isActive
+                          ? "cursor-pointer hover:bg-[var(--secondary-hover)]"
                           : "cursor-pointer hover:bg-[var(--focus)]",
-                    isActive ? (searchable ? "bg-[var(--transparency)]" : "bg-[var(--focus)]") : "",
+                    isActive ? "bg-[var(--secondary-hover)]" : "",
                     searchable && isOpen && i === activeIndex && !isActive
-                      ? "!bg-[var(--secondary-hover)]"
+                      ? "!bg-[var(--focus)]"
                       : "",
                     isDestructive
                       ? "text-[var(--error-text)]"
-                      : isSearchActive
-                        ? "text-[var(--color)]"
+                      : isActive
+                        ? "text-[var(--primary)]"
                         : "text-[var(--black)]",
                     item.noClickEffect ? "no-click-effect" : "",
                     itemClassName ?? "",
@@ -768,11 +793,11 @@ function DesktopPanel({
                   )}
                   {item.warning && <WarningSign />}
                   {item.submenu && (
-                    <ArrowIcon
+                    <BottomIcon
                       aria-hidden="true"
-                      width={16}
-                      height={16}
-                      className="shrink-0 rotate-180 rtl:rotate-0"
+                      width={18}
+                      height={18}
+                      className="shrink-0 -rotate-90 rtl:rotate-90"
                     />
                   )}
                 </Control>,
@@ -804,6 +829,7 @@ function DesktopPanel({
           onDismiss={dismissSubmenu}
           focusOnOpen={focusSubmenu}
           maxHeight={submenu.maxHeight}
+          maxWidth={submenu.maxWidth}
           searchable={submenu.searchable}
           searchPlaceholder={submenu.searchPlaceholder}
           background={submenu.background ?? background}
@@ -1086,7 +1112,6 @@ function MobileSheet({
 
             const isDestructive = item.variant === "destructive";
             const isActive = item.active && !isDestructive;
-            const isSearchActive = levelSearchable && isActive;
             const Control = item.href && !item.disabled && !item.submenu ? "a" : "button";
             const prevItem = i > 0 ? displayedItems[i - 1] : null;
             const showAutoSep =
@@ -1160,21 +1185,17 @@ function MobileSheet({
                         ? `cursor-not-allowed ${item.warning ? "" : "opacity-40"}`
                         : isDestructive
                           ? "hover:bg-[var(--error-background)] active:bg-[var(--error-background)]"
-                          : isSearchActive
-                            ? "hover:bg-[var(--transparency)] active:bg-[var(--transparency)]"
+                          : isActive
+                            ? "hover:bg-[var(--secondary-hover)] active:bg-[var(--secondary-hover)]"
                             : "hover:bg-[var(--focus)] active:bg-[var(--secondary-focus)]",
-                      isActive
-                        ? levelSearchable
-                          ? "bg-[var(--transparency)]"
-                          : "bg-[var(--focus)]"
-                        : "",
+                      isActive ? "bg-[var(--secondary-hover)]" : "",
                       levelSearchable && isOpen && i === activeIndex && !isActive
-                        ? "!bg-[var(--secondary-hover)]"
+                        ? "!bg-[var(--focus)]"
                         : "",
                       isDestructive
                         ? "text-[var(--bad)]"
-                        : isSearchActive
-                          ? "text-[var(--color)]"
+                        : isActive
+                          ? "text-[var(--primary)]"
                           : "text-[var(--black)]",
                       item.noClickEffect ? "no-click-effect" : "",
                       levelItemClassName ?? "",
@@ -1192,13 +1213,17 @@ function MobileSheet({
                         }}
                         className={[
                           "shrink-0 flex items-center justify-center",
-                          isDestructive ? "text-[var(--bad)]" : "text-[var(--gray)]",
+                          isDestructive
+                            ? "text-[var(--bad)]"
+                            : isActive
+                              ? "text-[var(--primary)]"
+                              : "text-[var(--gray)]",
                         ].join(" ")}
                       >
                         {item.icon}
                       </span>
                     )}
-                    <span className={`flex-1 ${item.warning ? "opacity-40" : ""}`}>
+                    <span className={`flex-1 min-w-0 truncate ${item.warning ? "opacity-40" : ""}`}>
                       {item.label}
                     </span>
                     {item.badge && (
@@ -1206,11 +1231,11 @@ function MobileSheet({
                     )}
                     {item.warning && <WarningSign />}
                     {item.submenu && (
-                      <ArrowIcon
+                      <BottomIcon
                         aria-hidden="true"
                         width={18}
                         height={18}
-                        className="shrink-0 rotate-180 rtl:rotate-0"
+                        className="shrink-0 -rotate-90 rtl:rotate-90"
                       />
                     )}
                   </Control>,

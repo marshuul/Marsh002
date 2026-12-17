@@ -45,7 +45,13 @@ export default function ComposerFooter() {
           {
             key: "more",
             label: t("models.more"),
-            submenu: { title: t("models.more"), items: more, searchable: true, maxHeight: 420 },
+            submenu: {
+              title: t("models.more"),
+              items: more,
+              searchable: true,
+              maxHeight: 420,
+              maxWidth: 340,
+            },
           },
         ]
       : [

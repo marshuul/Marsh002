@@ -32,29 +32,37 @@ export function isInDropdownBranch(
   return !path || targetPath === path || Boolean(targetPath?.startsWith(`${path}/`));
 }
 
+/** A menu with a width limit may get this narrow before it opens on the other side. */
+const MIN_WIDTH = 170;
+
 /** Opens at the logical end, flips at viewport edges, and aligns with the row. */
 export function calcSubmenuCoords(
   anchor: HTMLElement,
   parent: HTMLElement,
   menu: HTMLElement,
   safeArea: { top: number; left: number; right: number },
+  maxWidth?: number,
 ) {
   const row = anchor.getBoundingClientRect();
   const panel = parent.getBoundingClientRect();
-  const edge = 20;
+  const edge = maxWidth === undefined ? 20 : 12;
   const gap = 8;
   const minLeft = edge + safeArea.left;
   const maxRight = window.innerWidth - edge - safeArea.right;
   const minTop = edge + safeArea.top;
   const maxHeight = Math.max(80, window.innerHeight - minTop - edge);
-  const width = Math.min(menu.offsetWidth || 172, maxRight - minLeft);
+  const natural = Math.min(menu.offsetWidth || 172, maxRight - minLeft);
+  const needed = maxWidth === undefined ? natural : Math.min(natural, MIN_WIDTH);
   const height = Math.min(menu.scrollHeight, maxHeight);
   const rightSpace = maxRight - panel.right - gap;
   const leftSpace = panel.left - gap - minLeft;
   const preferRight = document.documentElement.dir !== "rtl";
   const openRight = preferRight
-    ? rightSpace >= width || rightSpace >= leftSpace
-    : !(leftSpace >= width || leftSpace >= rightSpace);
+    ? rightSpace >= needed || rightSpace >= leftSpace
+    : !(leftSpace >= needed || leftSpace >= rightSpace);
+  const limit =
+    maxWidth === undefined ? undefined : Math.min(maxWidth, openRight ? rightSpace : leftSpace);
+  const width = Math.min(natural, limit ?? natural);
   const left = Math.max(
     minLeft,
     Math.min(openRight ? panel.right + gap : panel.left - gap - width, maxRight - width),
@@ -63,6 +71,7 @@ export function calcSubmenuCoords(
     top: Math.max(minTop, Math.min(row.top - 4, window.innerHeight - edge - height)),
     left,
     maxHeight,
+    maxWidth: limit,
     transformOrigin: `top ${openRight ? "left" : "right"}`,
   };
 }
